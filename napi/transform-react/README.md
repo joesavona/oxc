@@ -165,6 +165,13 @@ interface ReactCompilerDynamicGating {
 
 Unset environment properties retain the compiler defaults shown here.
 
+The `validateNoSetStateInEffects`, `validateNoDerivedComputationsInEffectsExp`,
+`validateNoJsxInTryStatements`, and `validateStaticComponents` checks are available
+in all output modes. Their findings appear in `result.errors` with
+`reportDiagnostics: true`. Callers can enforce those findings as build errors
+using `error.code` alongside the transform's own `fatal` status.
+SSR removes effect calls before these checks run.
+
 | Option                                          | Type       | Default     | Description                                                                                                     |
 | ----------------------------------------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
 | `customMacros`                                  | `string[]` | Unset       | Name macro-like functions whose calls and operands must stay together during compilation.                       |
@@ -179,11 +186,11 @@ Unset environment properties retain the compiler defaults shown here.
 | `validateRefAccessDuringRender`                 | `boolean`  | `true`      | Validate that ref values are not accessed during render.                                                        |
 | `validateNoSetStateInRender`                    | `boolean`  | `true`      | Validate that state setters are not called unconditionally during render.                                       |
 | `enableUseKeyedState`                           | `boolean`  | `false`     | Recommend keyed state when reporting render-time state resets.                                                  |
-| `validateNoSetStateInEffects`                   | `boolean`  | `false`     | In lint mode, validate that state setters are not called synchronously in effects.                              |
+| `validateNoSetStateInEffects`                   | `boolean`  | `false`     | Report synchronous state setters in effects.                                                                    |
 | `validateNoDerivedComputationsInEffects`        | `boolean`  | `false`     | Validate that effects are not used to calculate data that can be derived during render.                         |
-| `validateNoDerivedComputationsInEffectsExp`     | `boolean`  | `false`     | In lint mode, enable the experimental form of derived-computation validation.                                   |
-| `validateNoJsxInTryStatements`                  | `boolean`  | `false`     | In lint mode, validate against creating JSX inside `try` blocks.                                                |
-| `validateStaticComponents`                      | `boolean`  | `false`     | In lint mode, validate against dynamically creating components during render.                                   |
+| `validateNoDerivedComputationsInEffectsExp`     | `boolean`  | `false`     | Report derived computations in effects using the experimental analysis.                                        |
+| `validateNoJsxInTryStatements`                  | `boolean`  | `false`     | Report JSX created inside `try` blocks.                                                                          |
+| `validateStaticComponents`                      | `boolean`  | `false`     | Report components created dynamically during render.                                                           |
 | `validateNoCapitalizedCalls`                    | `string[]` | Unset       | Validate capitalized function calls. The array adds allowed names; `[]` enables validation without extra names. |
 | `validateBlocklistedImports`                    | `string[]` | Unset       | Bail out files that import any listed module.                                                                   |
 | `validateSourceLocations`                       | `boolean`  | Unsupported | Accepted for upstream option compatibility but currently has no effect.                                         |

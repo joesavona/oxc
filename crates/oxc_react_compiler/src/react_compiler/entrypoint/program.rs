@@ -1000,7 +1000,9 @@ fn log_error(err: &Diagnostics, fn_span: Option<Span>, diagnostics: &mut Diagnos
     }
 
     for diagnostic in err {
-        diagnostics.push(with_fallback_label(diagnostic, fn_span));
+        let mut diagnostic = with_fallback_label(diagnostic, fn_span);
+        diagnostics::add_bailout_note(&mut diagnostic);
+        diagnostics.push(diagnostic);
     }
 }
 

@@ -149,7 +149,7 @@ impl ErrorCategory {
         }
     }
 
-    const fn default_note(self) -> &'static str {
+    const fn bailout_note(self) -> &'static str {
         match self {
             Self::Invariant => {
                 "This is an internal React Compiler error; the component or hook was not optimized"
@@ -205,7 +205,6 @@ fn diagnostic(category: ErrorCategory, reason: impl AsRef<str>) -> OxcDiagnostic
         .with_severity(category.severity())
         .with_error_code(ErrorCategory::CODE_SCOPE, category.as_str())
         .with_help(category.default_help())
-        .with_note(category.default_note())
         .with_url(category.documentation_url())
 }
 
@@ -1947,7 +1946,7 @@ pub fn capitalized_call(name: &str, span: Option<Span>) -> OxcDiagnostic {
             "Render `{name}` with JSX if it is a component; otherwise rename it to start with a lowercase letter or allowlist it in the compiler configuration"
         ))
         .with_note(format!(
-            "`{name}` is treated as a component because it begins with an uppercase letter; React Compiler skipped optimizing this component or hook"
+            "`{name}` is treated as a component because it begins with an uppercase letter"
         ))
         .with_labels(span.map(|span| span.primary_label(format!("`{name}` may be a component"))))
 }
@@ -2687,15 +2686,31 @@ pub struct LintDiagnostic {
     pub diagnostic: OxcDiagnostic,
 }
 
-/// Pair a compiler diagnostic with the category in its structured error code.
-pub(crate) fn categorize(diagnostic: OxcDiagnostic) -> LintDiagnostic {
-    let category = diagnostic
+fn diagnostic_category(diagnostic: &OxcDiagnostic) -> Option<ErrorCategory> {
+    diagnostic
         .code
         .scope
         .as_deref()
         .filter(|scope| *scope == ErrorCategory::CODE_SCOPE)
         .and_then(|_| diagnostic.code.number.as_deref())
-        .and_then(ErrorCategory::from_name);
+        .and_then(ErrorCategory::from_name)
+}
+
+pub(crate) fn add_bailout_note(diagnostic: &mut OxcDiagnostic) {
+    let Some(category) = diagnostic_category(diagnostic) else { return };
+    let bailout_note = category.bailout_note();
+    if let Some(note) = &mut diagnostic.note {
+        let note = note.to_mut();
+        note.push_str("; ");
+        note.push_str(bailout_note);
+    } else {
+        diagnostic.note = Some(bailout_note.into());
+    }
+}
+
+/// Pair a compiler diagnostic with the category in its structured error code.
+pub(crate) fn categorize(diagnostic: OxcDiagnostic) -> LintDiagnostic {
+    let category = diagnostic_category(&diagnostic);
     debug_assert!(category.is_some(), "missing React Compiler diagnostic category");
     LintDiagnostic { category: category.unwrap_or(ErrorCategory::Invariant), diagnostic }
 }
@@ -2786,7 +2801,7 @@ mod tests {
             assert_eq!(diagnostic.message, "Example diagnostic");
             assert!(category.matches(&diagnostic));
             assert!(diagnostic.help.is_some());
-            assert!(diagnostic.note.is_some());
+            assert!(diagnostic.note.is_none());
             assert!(diagnostic.url.is_some());
         }
     }

@@ -213,21 +213,27 @@ pub fn compile_fn<'a, const EMIT: bool>(
             validate_no_set_state_in_render(&hir, &mut env)?;
         }
 
-        if env.config.validate_no_derived_computations_in_effects_exp
-            && env.output_mode == OutputMode::Lint
-        {
+        // Unlike the TS implementation, run these diagnostic-only checks in
+        // emitting modes too, so callers can enforce them alongside compilation.
+        let experimental_effect_check = env.config.validate_no_derived_computations_in_effects_exp;
+        if experimental_effect_check {
             let errors = validate_no_derived_computations_in_effects_exp(&hir, &env)?;
             log_errors_as_events(&errors, context);
-        } else if env.config.validate_no_derived_computations_in_effects {
+        }
+        // Lint prefers the experimental check when both are enabled. Keep the
+        // existing stable check in emitting modes, where it can prevent a rewrite.
+        if env.config.validate_no_derived_computations_in_effects
+            && (env.output_mode != OutputMode::Lint || !experimental_effect_check)
+        {
             validate_no_derived_computations_in_effects(&hir, &mut env)?;
         }
 
-        if env.config.validate_no_set_state_in_effects && env.output_mode == OutputMode::Lint {
+        if env.config.validate_no_set_state_in_effects {
             let errors = validate_no_set_state_in_effects(&hir, &env)?;
             log_errors_as_events(&errors, context);
         }
 
-        if env.config.validate_no_jsx_in_try_statements && env.output_mode == OutputMode::Lint {
+        if env.config.validate_no_jsx_in_try_statements {
             let errors = validate_no_jsx_in_try_statement(&hir, &env.functions);
             log_errors_as_events(&errors, context);
         }
@@ -271,10 +277,7 @@ pub fn compile_fn<'a, const EMIT: bool>(
 
     rewrite_instruction_kinds_based_on_reassignment(&mut hir, &env)?;
 
-    if env.enable_validations()
-        && env.config.validate_static_components
-        && env.output_mode == OutputMode::Lint
-    {
+    if env.enable_validations() && env.config.validate_static_components {
         let errors = validate_static_components(&hir, &env.functions);
         log_errors_as_events(&errors, context);
     }
