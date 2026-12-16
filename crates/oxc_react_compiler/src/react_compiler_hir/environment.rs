@@ -108,8 +108,8 @@ pub struct Environment<'a> {
     pub scopes: IndexVec<ScopeId, ReactiveScope<'a>>,
     pub functions: IndexVec<FunctionId, HirFunction<'a>>,
 
-    // Error accumulation
-    pub errors: Diagnostics,
+    // Diagnostics recorded during this function's compilation.
+    pub diagnostics: Diagnostics,
 
     // Interned diagnostics for aliasing-effect errors (MutateFrozen/MutateGlobal/
     // Impure). Analysis identity is deduplicated separately from source-specific
@@ -160,11 +160,6 @@ pub struct Environment<'a> {
     // `for` initializers.
     pub(crate) promoted_declarations: FxHashSet<DeclarationId>,
 
-    // Config flags for validation passes (kept for backwards compat with existing pipeline code)
-    pub validate_preserve_existing_memoization_guarantees: bool,
-    pub validate_no_set_state_in_render: bool,
-    pub enable_preserve_existing_memoization_guarantees: bool,
-
     // Type system registries
     globals: GlobalRegistry<'a>,
     pub shapes: ShapeRegistry<'a>,
@@ -173,6 +168,7 @@ pub struct Environment<'a> {
 
     // Environment configuration (feature flags, custom hooks, etc.)
     pub config: EnvironmentConfig,
+    pub policies: crate::options::DiagnosticPolicies,
 
     // Cached default hook types (lazily initialized)
     default_nonmutating_hook: Option<Global<'a>>,
@@ -206,7 +202,11 @@ impl<'a> Environment<'a> {
     ///
     /// Initializes the shape and global registries, registers custom hooks,
     /// and sets up the module type cache.
-    pub fn with_config(allocator: &'a Allocator, config: EnvironmentConfig) -> Self {
+    pub fn with_config(
+        allocator: &'a Allocator,
+        config: EnvironmentConfig,
+        policies: crate::options::DiagnosticPolicies,
+    ) -> Self {
         let mut shapes = ShapeRegistry::with_base(globals::base_shapes(), allocator);
         let mut global_registry = GlobalRegistry::with_base(globals::base_globals());
 
@@ -253,7 +253,7 @@ impl<'a> Environment<'a> {
             types: IndexVec::new(),
             scopes: IndexVec::new(),
             functions: IndexVec::new(),
-            errors: Diagnostics::new(),
+            diagnostics: Diagnostics::new(),
             aliasing_diagnostic_dedup: RefCell::new(FxHashMap::default()),
             aliasing_diagnostic_instances: RefCell::new(IndexVec::new()),
             aliasing_diagnostic_instance_dedup: RefCell::new(FxHashMap::default()),
@@ -268,11 +268,7 @@ impl<'a> Environment<'a> {
             renames: FxHashMap::default(),
             hoisted_identifiers: FxHashSet::default(),
             promoted_declarations: FxHashSet::default(),
-            validate_preserve_existing_memoization_guarantees: config
-                .validate_preserve_existing_memoization_guarantees,
-            validate_no_set_state_in_render: config.validate_no_set_state_in_render,
-            enable_preserve_existing_memoization_guarantees: config
-                .enable_preserve_existing_memoization_guarantees,
+            policies,
             globals: global_registry,
             shapes,
             module_types,
@@ -364,15 +360,15 @@ impl<'a> Environment<'a> {
 
     pub fn record_error(&mut self, diagnostic: OxcDiagnostic) -> Result<(), OxcDiagnostic> {
         if ErrorCategory::Invariant.matches(&diagnostic) {
-            self.errors.push(diagnostic.clone());
+            self.diagnostics.push(diagnostic.clone());
             return Err(diagnostic);
         }
-        self.errors.push(diagnostic);
+        self.diagnostics.push(diagnostic);
         Ok(())
     }
 
     pub fn record_diagnostic(&mut self, diagnostic: OxcDiagnostic) {
-        self.errors.push(diagnostic);
+        self.diagnostics.push(diagnostic);
     }
 
     /// Intern an aliasing-effect diagnostic into the environment-owned side tables.
@@ -417,29 +413,21 @@ impl<'a> Environment<'a> {
         self.aliasing_diagnostic_instances.borrow()[diagnostic.instance()].clone()
     }
 
-    pub fn has_errors(&self) -> bool {
-        !self.errors.is_empty()
-    }
-
     /// Check if any recorded errors have Invariant category.
     /// In TS, Invariant errors throw immediately from recordError(),
     /// which aborts the current operation.
     pub fn has_invariant_errors(&self) -> bool {
-        self.errors.iter().any(|d| ErrorCategory::Invariant.matches(d))
-    }
-
-    /// Take the accumulated errors, to be returned at the end of the pipeline.
-    pub fn take_errors(&mut self) -> Diagnostics {
-        take(&mut self.errors)
+        self.diagnostics.iter().any(|d| ErrorCategory::Invariant.matches(d))
     }
 
     /// Take only the Invariant errors, leaving non-Invariant errors in place.
     /// In TS, Invariant errors throw as a separate error, so only the
     /// Invariant error is surfaced.
     pub fn take_invariant_errors(&mut self) -> Diagnostics {
-        let (invariant, remaining): (Vec<_>, Vec<_>) =
-            take(&mut self.errors).into_iter().partition(|d| ErrorCategory::Invariant.matches(d));
-        self.errors = remaining.into();
+        let (invariant, remaining): (Vec<_>, Vec<_>) = take(&mut self.diagnostics)
+            .into_iter()
+            .partition(|d| ErrorCategory::Invariant.matches(d));
+        self.diagnostics = remaining.into();
         invariant.into()
     }
 

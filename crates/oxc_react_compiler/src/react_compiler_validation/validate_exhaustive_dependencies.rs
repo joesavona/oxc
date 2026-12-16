@@ -60,8 +60,18 @@ pub fn validate_exhaustive_dependencies(
     // Callbacks struct holding the mutable state
     let mut callbacks = Callbacks {
         start_memo: &mut start_memo,
-        validate_memo: env.config.validate_exhaustive_memoization_dependencies,
-        validate_effect: env.config.validate_exhaustive_effect_dependencies,
+        validate_memo: env.policies.enabled(ErrorCategory::MemoDependencies),
+        dependency_validation_filter: if env
+            .policies
+            .enabled(ErrorCategory::EffectExhaustiveDependencies)
+        {
+            match env.config.validate_exhaustive_effect_dependencies {
+                ExhaustiveEffectDepsMode::Off => ExhaustiveEffectDepsMode::All,
+                mode => mode,
+            }
+        } else {
+            ExhaustiveEffectDepsMode::Off
+        },
         reactive: &reactive,
         diagnostics: Vec::new(),
         invalid_memo_ids: FxHashSet::default(),
@@ -169,7 +179,7 @@ fn path_to_string(path: &[DependencyPathEntry]) -> String {
 struct Callbacks<'s, 'a> {
     start_memo: &'s mut Option<StartMemoInfo<'a>>,
     validate_memo: bool,
-    validate_effect: ExhaustiveEffectDepsMode,
+    dependency_validation_filter: ExhaustiveEffectDepsMode,
     reactive: &'s FxHashSet<IdentifierId>,
     diagnostics: Vec<OxcDiagnostic>,
     /// manual_memo_ids that had validation errors (to set has_invalid_deps)
@@ -775,7 +785,7 @@ fn collect_dependencies<'a>(
                                     cb.reactive,
                                     sm.deps_span.unwrap_or(None),
                                     ErrorCategory::MemoDependencies,
-                                    "all",
+                                    ExhaustiveEffectDepsMode::All,
                                     identifiers,
                                     types,
                                 )?;
@@ -842,12 +852,11 @@ fn collect_dependencies<'a>(
                 }
                 InstructionValue::CallExpression { callee, args, .. } => {
                     // Check if this is an effect hook call
-                    if let Some(cb) = callbacks.as_mut() {
+                    if let Some(cb) = callbacks.as_mut()
+                        && cb.dependency_validation_filter != ExhaustiveEffectDepsMode::Off
+                    {
                         let callee_ty = get_identifier_type(callee.identifier, identifiers, types);
-                        if is_effect_hook(callee_ty)
-                            && !matches!(cb.validate_effect, ExhaustiveEffectDepsMode::Off)
-                            && args.len() >= 2
-                        {
+                        if is_effect_hook(callee_ty) && args.len() >= 2 {
                             let fn_arg = match &args[0] {
                                 PlaceOrSpread::Place(p) => Some(p),
                                 _ => None,
@@ -869,12 +878,6 @@ fn collect_dependencies<'a>(
                                     }),
                                 ) = (fn_deps, manual_deps)
                                 {
-                                    let effect_report_mode = match &cb.validate_effect {
-                                        ExhaustiveEffectDepsMode::All => "all",
-                                        ExhaustiveEffectDepsMode::MissingOnly => "missing-only",
-                                        ExhaustiveEffectDepsMode::ExtraOnly => "extra-only",
-                                        ExhaustiveEffectDepsMode::Off => unreachable!(),
-                                    };
                                     // Convert manual deps to ManualMemoDependency format
                                     let manual_memo_deps: Vec<ManualMemoDependency> =
                                         manual_dep_list
@@ -921,7 +924,7 @@ fn collect_dependencies<'a>(
                                         cb.reactive,
                                         manual_span,
                                         ErrorCategory::EffectExhaustiveDependencies,
-                                        effect_report_mode,
+                                        cb.dependency_validation_filter,
                                         identifiers,
                                         types,
                                     )?;
@@ -948,12 +951,11 @@ fn collect_dependencies<'a>(
                 }
                 InstructionValue::MethodCall { receiver, property, args, .. } => {
                     // Check if this is an effect hook call
-                    if let Some(cb) = callbacks.as_mut() {
+                    if let Some(cb) = callbacks.as_mut()
+                        && cb.dependency_validation_filter != ExhaustiveEffectDepsMode::Off
+                    {
                         let prop_ty = get_identifier_type(property.identifier, identifiers, types);
-                        if is_effect_hook(prop_ty)
-                            && !matches!(cb.validate_effect, ExhaustiveEffectDepsMode::Off)
-                            && args.len() >= 2
-                        {
+                        if is_effect_hook(prop_ty) && args.len() >= 2 {
                             let fn_arg = match &args[0] {
                                 PlaceOrSpread::Place(p) => Some(p),
                                 _ => None,
@@ -975,12 +977,6 @@ fn collect_dependencies<'a>(
                                     }),
                                 ) = (fn_deps, manual_deps)
                                 {
-                                    let effect_report_mode = match &cb.validate_effect {
-                                        ExhaustiveEffectDepsMode::All => "all",
-                                        ExhaustiveEffectDepsMode::MissingOnly => "missing-only",
-                                        ExhaustiveEffectDepsMode::ExtraOnly => "extra-only",
-                                        ExhaustiveEffectDepsMode::Off => unreachable!(),
-                                    };
                                     let manual_memo_deps: Vec<ManualMemoDependency> =
                                         manual_dep_list
                                             .iter()
@@ -1026,7 +1022,7 @@ fn collect_dependencies<'a>(
                                         cb.reactive,
                                         manual_span,
                                         ErrorCategory::EffectExhaustiveDependencies,
-                                        effect_report_mode,
+                                        cb.dependency_validation_filter,
                                         identifiers,
                                         types,
                                     )?;
@@ -1111,7 +1107,7 @@ fn validate_dependencies(
     reactive: &FxHashSet<IdentifierId>,
     manual_memo_span: Option<Span>,
     category: ErrorCategory,
-    exhaustive_deps_report_mode: &str,
+    filter: ExhaustiveEffectDepsMode,
     identifiers: &IndexSlice<IdentifierId, [Identifier<'_>]>,
     types: &IndexSlice<TypeId, [Type<'_>]>,
 ) -> Result<Option<OxcDiagnostic>, OxcDiagnostic> {
@@ -1288,11 +1284,11 @@ fn validate_dependencies(
         extra.push(dep);
     }
 
-    // Filter based on report mode
+    // The policy enables the check. Only the two narrower modes restrict its findings.
     let filtered_missing: Vec<&InferredDependency> =
-        if exhaustive_deps_report_mode == "extra-only" { Vec::new() } else { missing };
+        if filter == ExhaustiveEffectDepsMode::ExtraOnly { Vec::new() } else { missing };
     let filtered_extra: Vec<&ManualMemoDependency> =
-        if exhaustive_deps_report_mode == "missing-only" { Vec::new() } else { extra };
+        if filter == ExhaustiveEffectDepsMode::MissingOnly { Vec::new() } else { extra };
 
     if filtered_missing.is_empty() && filtered_extra.is_empty() {
         return Ok(None);

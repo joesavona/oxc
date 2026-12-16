@@ -6,9 +6,7 @@
 //! Compiler diagnostics, built directly on [`oxc_diagnostics`].
 //!
 //! Passes construct [`OxcDiagnostic`]s eagerly via cold functions in this module.
-//! Their structured error codes let consumers recover the category for control
-//! flow (Invariant/Config checks, panic-threshold severity) without a parallel
-//! data model.
+//! Structured error codes identify the category for diagnostic policy lookup.
 //!
 //! Errors "thrown" by a pass (TS: exceptions escaping a pass) propagate as a
 //! single `Err(OxcDiagnostic)`; errors accumulated on the Environment and
@@ -20,7 +18,7 @@ use std::fmt::{Debug, Display};
 use oxc_diagnostics::{LabeledSpan, OxcDiagnostic, Severity};
 use oxc_span::Span;
 
-use crate::options::PanicThreshold;
+use crate::options::{DiagnosticPolicies, DiagnosticPolicy};
 
 macro_rules! react_lint_url {
     ($rule:literal) => {
@@ -28,70 +26,86 @@ macro_rules! react_lint_url {
     };
 }
 
-/// Error categories matching the TS `ErrorCategory` enum.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ErrorCategory {
-    Hooks,
-    CapitalizedCalls,
-    StaticComponents,
-    UseMemo,
-    VoidUseMemo,
-    PreserveManualMemo,
-    MemoDependencies,
-    IncompatibleLibrary,
-    Immutability,
-    Globals,
-    Refs,
-    EffectExhaustiveDependencies,
-    EffectSetState,
-    EffectDerivationsOfState,
-    ErrorBoundaries,
-    Purity,
-    RenderSetState,
-    Invariant,
-    Todo,
-    Syntax,
-    UnsupportedSyntax,
-    Config,
-    Gating,
-    Suppression,
+macro_rules! error_categories {
+    ($($category:ident => $default:ident $({ legacy_enabled: $legacy:ident })?,)+) => {
+        /// Error categories matching the TS `ErrorCategory` enum.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub enum ErrorCategory { $($category,)+ }
+
+        impl ErrorCategory {
+            pub(crate) const ALL: &[Self] = &[$(Self::$category,)+];
+
+            pub(crate) const DEFAULT_LEVELS: [DiagnosticPolicy; Self::ALL.len()] =
+                [$(DiagnosticPolicy::$default,)+];
+
+            /// Level selected by an enabled legacy validation switch.
+            pub(crate) const fn legacy_enabled_level(self) -> DiagnosticPolicy {
+                match self {
+                    $($(Self::$category => DiagnosticPolicy::$legacy,)?)+
+                    _ => Self::DEFAULT_LEVELS[self as usize],
+                }
+            }
+
+            pub const fn as_str(self) -> &'static str {
+                match self { $(Self::$category => stringify!($category),)+ }
+            }
+        }
+
+        impl std::str::FromStr for ErrorCategory {
+            type Err = ();
+
+            fn from_str(name: &str) -> Result<Self, Self::Err> {
+                match name {
+                    $(stringify!($category) => Ok(Self::$category),)+
+                    _ => Err(()),
+                }
+            }
+        }
+    };
+}
+
+error_categories! {
+    Hooks => Bailout,
+    CapitalizedCalls => Ignore { legacy_enabled: Bailout },
+    StaticComponents => Ignore { legacy_enabled: Warn },
+    UseMemo => Bailout,
+    VoidUseMemo => Ignore { legacy_enabled: Warn },
+    PreserveManualMemo => Bailout,
+    MemoDependencies => Bailout,
+    IncompatibleLibrary => Bailout,
+    Immutability => Bailout,
+    Globals => Bailout,
+    Refs => Bailout,
+    EffectExhaustiveDependencies => Ignore { legacy_enabled: Bailout },
+    EffectSetState => Ignore { legacy_enabled: Warn },
+    EffectDerivationsOfState => Ignore { legacy_enabled: Bailout },
+    ErrorBoundaries => Ignore { legacy_enabled: Warn },
+    Purity => Ignore { legacy_enabled: Bailout },
+    RenderSetState => Bailout,
+    Invariant => Bailout,
+    Todo => Bailout,
+    Syntax => Bailout,
+    UnsupportedSyntax => Bailout,
+    Config => Error,
+    Gating => Bailout,
+    Suppression => Bailout,
 }
 
 impl ErrorCategory {
     const CODE_SCOPE: &'static str = "react-compiler";
 
-    pub const fn as_str(self) -> &'static str {
+    /// The least restrictive policy accepted for this category.
+    pub const fn minimum_policy(self) -> DiagnosticPolicy {
         match self {
-            Self::Hooks => "Hooks",
-            Self::CapitalizedCalls => "CapitalizedCalls",
-            Self::StaticComponents => "StaticComponents",
-            Self::UseMemo => "UseMemo",
-            Self::VoidUseMemo => "VoidUseMemo",
-            Self::PreserveManualMemo => "PreserveManualMemo",
-            Self::MemoDependencies => "MemoDependencies",
-            Self::IncompatibleLibrary => "IncompatibleLibrary",
-            Self::Immutability => "Immutability",
-            Self::Globals => "Globals",
-            Self::Refs => "Refs",
-            Self::EffectExhaustiveDependencies => "EffectExhaustiveDependencies",
-            Self::EffectSetState => "EffectSetState",
-            Self::EffectDerivationsOfState => "EffectDerivationsOfState",
-            Self::ErrorBoundaries => "ErrorBoundaries",
-            Self::Purity => "Purity",
-            Self::RenderSetState => "RenderSetState",
-            Self::Invariant => "Invariant",
-            Self::Todo => "Todo",
-            Self::Syntax => "Syntax",
-            Self::UnsupportedSyntax => "UnsupportedSyntax",
-            Self::Config => "Config",
-            Self::Gating => "Gating",
-            Self::Suppression => "Suppression",
+            Self::MemoDependencies
+            | Self::PreserveManualMemo
+            | Self::Refs
+            | Self::RenderSetState => DiagnosticPolicy::Ignore,
+            _ => Self::DEFAULT_LEVELS[self as usize],
         }
     }
 
     /// Displayed severity, matching the TS compiler's `getRuleForCategory()`.
-    /// `PreserveManualMemo` displays as an error but does not count towards
-    /// `panicThreshold: critical_errors` (see [`has_critical_errors`]).
     const fn severity(self) -> Severity {
         match self {
             Self::IncompatibleLibrary | Self::UnsupportedSyntax => Severity::Warning,
@@ -149,49 +163,6 @@ impl ErrorCategory {
         }
     }
 
-    const fn default_note(self) -> &'static str {
-        match self {
-            Self::Invariant => {
-                "This is an internal React Compiler error; the component or hook was not optimized"
-            }
-            Self::Config | Self::Gating => {
-                "React Compiler could not continue with this configuration"
-            }
-            _ => "React Compiler skipped optimizing this component or hook",
-        }
-    }
-
-    /// The category whose [`Self::as_str`] is `name`.
-    fn from_name(name: &str) -> Option<Self> {
-        Some(match name {
-            "Hooks" => Self::Hooks,
-            "CapitalizedCalls" => Self::CapitalizedCalls,
-            "StaticComponents" => Self::StaticComponents,
-            "UseMemo" => Self::UseMemo,
-            "VoidUseMemo" => Self::VoidUseMemo,
-            "PreserveManualMemo" => Self::PreserveManualMemo,
-            "MemoDependencies" => Self::MemoDependencies,
-            "IncompatibleLibrary" => Self::IncompatibleLibrary,
-            "Immutability" => Self::Immutability,
-            "Globals" => Self::Globals,
-            "Refs" => Self::Refs,
-            "EffectExhaustiveDependencies" => Self::EffectExhaustiveDependencies,
-            "EffectSetState" => Self::EffectSetState,
-            "EffectDerivationsOfState" => Self::EffectDerivationsOfState,
-            "ErrorBoundaries" => Self::ErrorBoundaries,
-            "Purity" => Self::Purity,
-            "RenderSetState" => Self::RenderSetState,
-            "Invariant" => Self::Invariant,
-            "Todo" => Self::Todo,
-            "Syntax" => Self::Syntax,
-            "UnsupportedSyntax" => Self::UnsupportedSyntax,
-            "Config" => Self::Config,
-            "Gating" => Self::Gating,
-            "Suppression" => Self::Suppression,
-            _ => return None,
-        })
-    }
-
     /// Whether a diagnostic was built for this category.
     pub fn matches(self, diagnostic: &OxcDiagnostic) -> bool {
         diagnostic.code.scope.as_deref() == Some(Self::CODE_SCOPE)
@@ -200,12 +171,11 @@ impl ErrorCategory {
 }
 
 #[cold]
-fn diagnostic(category: ErrorCategory, reason: impl AsRef<str>) -> OxcDiagnostic {
+pub(crate) fn diagnostic(category: ErrorCategory, reason: impl AsRef<str>) -> OxcDiagnostic {
     OxcDiagnostic::error(reason.as_ref().to_string())
         .with_severity(category.severity())
         .with_error_code(ErrorCategory::CODE_SCOPE, category.as_str())
         .with_help(category.default_help())
-        .with_note(category.default_note())
         .with_url(category.documentation_url())
 }
 
@@ -1103,7 +1073,7 @@ pub fn todo_build_hir_lower_statement_handle_try_statement_without_catch_clause(
         "`try`/`finally` without `catch` is not supported by React Compiler",
     )
     .with_help(
-        "React Compiler cannot analyze this control flow. Refactor the cleanup to avoid `finally`, or suppress this warning if this function should remain uncompiled",
+        "React Compiler cannot analyze this control flow. Refactor the cleanup to avoid `finally`",
     )
     .with_labels(try_span.map(|span| span.primary_label("Unsupported `try` starts here")));
     diagnostic.labels.extend(
@@ -1586,7 +1556,7 @@ pub fn todo_logical_assignment_to_const(name: &str, span: Span) -> OxcDiagnostic
     .with_help(format!(
         "Declare `{name}` with `let` if it may be assigned, or write a nullish/logical expression instead of a logical assignment"
     ))
-    .with_label(span.primary_label(format!("Cannot compile logical assignment to const `{name}`")))
+    .with_label(span.primary_label(format!("Logical assignment to const `{name}`")))
 }
 
 #[cold]
@@ -1934,7 +1904,7 @@ pub fn unvisited_dominator_predecessor(block: impl Debug) -> OxcDiagnostic {
 
 #[cold]
 pub fn suppression(reason: &str, description: String, span: Span) -> OxcDiagnostic {
-    diagnostic(ErrorCategory::Suppression, "React rule suppression prevents optimization")
+    diagnostic(ErrorCategory::Suppression, "Suppressed React rule")
         .with_help("Remove the suppression and address the reported React rule violation")
         .with_note(format!("{reason}. {description}"))
         .with_label(span.primary_label("Found React rule suppression"))
@@ -1947,7 +1917,7 @@ pub fn capitalized_call(name: &str, span: Option<Span>) -> OxcDiagnostic {
             "Render `{name}` with JSX if it is a component; otherwise rename it to start with a lowercase letter or allowlist it in the compiler configuration"
         ))
         .with_note(format!(
-            "`{name}` is treated as a component because it begins with an uppercase letter; React Compiler skipped optimizing this component or hook"
+            "`{name}` is treated as a component because it begins with an uppercase letter"
         ))
         .with_labels(span.map(|span| span.primary_label(format!("`{name}` may be a component"))))
 }
@@ -2393,8 +2363,7 @@ pub fn set_state_in_effect(
 pub fn preserve_memo_mutated_dependency(span: Option<Span>) -> OxcDiagnostic {
     diagnostic(ErrorCategory::PreserveManualMemo, "Existing memoization could not be preserved")
         .with_help(
-            "React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. \
-             This dependency may be mutated later, which could cause the value to change unexpectedly",
+            "This dependency may be mutated later, which could cause the value to change unexpectedly",
         )
         .with_labels(span.map(|span| span.primary_label("This dependency may be modified later")))
 }
@@ -2609,10 +2578,7 @@ pub fn immutable_value(
 pub fn incompatible_library(reason: impl AsRef<str>, span: Option<Span>) -> OxcDiagnostic {
     diagnostic(ErrorCategory::IncompatibleLibrary, "Use of incompatible library")
         .with_help(
-            "This API returns functions which cannot be memoized without leading to stale UI. \
-             To prevent this, by default React Compiler will skip memoizing this component/hook. \
-             However, you may see issues if values from this API are passed to other components/hooks that are \
-             memoized",
+            "Memoizing functions returned by this API or passing them to memoized components or hooks can lead to stale UI",
         )
         .with_labels(span.map(|span| span.primary_label(reason.as_ref().to_string())))
 }
@@ -2673,7 +2639,6 @@ pub fn pipeline_error(span: Option<Span>) -> OxcDiagnostic {
         .with_help(
             "Please report this internal React Compiler error to Oxc with a minimal reproduction",
         )
-        .with_note("The compiler pipeline stopped before this component or hook could be optimized")
         .with_labels(span.map(|span| span.primary_label("The compiler pipeline failed here")))
 }
 
@@ -2687,65 +2652,96 @@ pub struct LintDiagnostic {
     pub diagnostic: OxcDiagnostic,
 }
 
-/// Pair a compiler diagnostic with the category in its structured error code.
-pub(crate) fn categorize(diagnostic: OxcDiagnostic) -> LintDiagnostic {
-    let category = diagnostic
+pub(crate) fn diagnostic_category(diagnostic: &OxcDiagnostic) -> Option<ErrorCategory> {
+    diagnostic
         .code
         .scope
         .as_deref()
         .filter(|scope| *scope == ErrorCategory::CODE_SCOPE)
         .and_then(|_| diagnostic.code.number.as_deref())
-        .and_then(ErrorCategory::from_name);
+        .and_then(|name| name.parse().ok())
+}
+
+pub(crate) fn diagnostic_level(
+    diagnostic: &OxcDiagnostic,
+    policies: &DiagnosticPolicies,
+) -> DiagnosticPolicy {
+    policies.level(diagnostic_category(diagnostic).unwrap_or(ErrorCategory::Invariant))
+}
+
+/// Keep every reportable diagnostic and return the strongest action.
+pub(crate) fn process_diagnostics(
+    diagnostics: &mut oxc_diagnostics::Diagnostics,
+    policies: &DiagnosticPolicies,
+    fn_span: Option<Span>,
+    opted_out: bool,
+    bailout_note: &'static str,
+) -> DiagnosticPolicy {
+    let mut strongest = DiagnosticPolicy::Ignore;
+    diagnostics.retain_mut(|diagnostic| {
+        let mut level = diagnostic_level(diagnostic, policies);
+        if level == DiagnosticPolicy::Ignore {
+            return false;
+        }
+        if level == DiagnosticPolicy::Warn {
+            diagnostic.severity = Severity::Warning;
+            ensure_primary_label(diagnostic);
+            strongest = strongest.max(level);
+            return true;
+        }
+        if is_unexpected_error(diagnostic) {
+            *diagnostic = pipeline_error(fn_span);
+        } else {
+            add_fallback_label(diagnostic, fn_span);
+        }
+        if level == DiagnosticPolicy::Error {
+            diagnostic.severity = Severity::Error;
+            if opted_out {
+                level = DiagnosticPolicy::Bailout;
+            }
+        }
+        strongest = strongest.max(level);
+        let impact = if level == DiagnosticPolicy::Error {
+            "React Compiler aborted compilation of this file"
+        } else {
+            bailout_note
+        };
+        if let Some(note) = &mut diagnostic.note {
+            let note = note.to_mut();
+            note.push_str("; ");
+            note.push_str(impact);
+        } else {
+            diagnostic.note = Some(impact.into());
+        }
+        true
+    });
+    strongest
+}
+
+/// Pair a compiler diagnostic with the category in its structured error code.
+pub(crate) fn categorize(diagnostic: OxcDiagnostic) -> LintDiagnostic {
+    let category = diagnostic_category(&diagnostic);
     debug_assert!(category.is_some(), "missing React Compiler diagnostic category");
     LintDiagnostic { category: category.unwrap_or(ErrorCategory::Invariant), diagnostic }
 }
 
-/// Whether any diagnostic is an error at the TS compiler's *internal*
-/// severity, which decides `panicThreshold: critical_errors`. Internal and
-/// displayed severity agree except for `PreserveManualMemo`, which displays
-/// as an error but is internally a warning (it must not trigger the panic
-/// threshold).
-pub fn has_critical_errors(diagnostics: &[OxcDiagnostic]) -> bool {
-    diagnostics
-        .iter()
-        .any(|d| d.severity == Severity::Error && !ErrorCategory::PreserveManualMemo.matches(d))
-}
-
-/// Whether diagnostics should abort compilation for the configured panic threshold.
-///
-/// Config errors are always fatal, matching the upstream compiler.
-pub fn should_panic(diagnostics: &[OxcDiagnostic], panic_threshold: PanicThreshold) -> bool {
-    diagnostics.iter().any(|d| ErrorCategory::Config.matches(d))
-        || match panic_threshold {
-            PanicThreshold::AllErrors => true,
-            PanicThreshold::CriticalErrors => has_critical_errors(diagnostics),
-            PanicThreshold::None => false,
-        }
-}
-
-/// Owned copy of a diagnostic for the log accumulator. Promote the first
-/// existing location to primary, or use `fallback_span` when the diagnostic has
-/// no source location of its own.
-#[cold]
-pub fn with_fallback_label(
-    diagnostic: &OxcDiagnostic,
-    fallback_span: Option<Span>,
-) -> OxcDiagnostic {
-    let mut diagnostic = diagnostic.clone();
-    if diagnostic.labels.is_empty() {
-        match fallback_span {
-            Some(span) => {
-                let label = diagnostic.message.to_string();
-                diagnostic.with_label(span.primary_label(label))
-            }
-            None => diagnostic,
-        }
-    } else {
-        if !diagnostic.labels.iter().any(LabeledSpan::primary) {
-            diagnostic.labels[0] = primary_label(diagnostic.labels[0].clone());
-        }
-        diagnostic
+pub(crate) fn ensure_primary_label(diagnostic: &mut OxcDiagnostic) {
+    if !diagnostic.labels.iter().any(LabeledSpan::primary)
+        && let Some(first) = diagnostic.labels.first_mut()
+    {
+        *first = primary_label(first.clone());
     }
+}
+
+#[cold]
+fn add_fallback_label(diagnostic: &mut OxcDiagnostic, span: Option<Span>) {
+    if diagnostic.labels.is_empty()
+        && let Some(span) = span
+    {
+        let label = span.primary_label(diagnostic.message.to_string());
+        diagnostic.labels.push(label);
+    }
+    ensure_primary_label(diagnostic);
 }
 
 #[cfg(test)]
@@ -2786,7 +2782,7 @@ mod tests {
             assert_eq!(diagnostic.message, "Example diagnostic");
             assert!(category.matches(&diagnostic));
             assert!(diagnostic.help.is_some());
-            assert!(diagnostic.note.is_some());
+            assert!(diagnostic.note.is_none());
             assert!(diagnostic.url.is_some());
         }
     }
@@ -2822,7 +2818,8 @@ mod tests {
     #[test]
     fn fallback_location_is_labeled_and_primary() {
         let diagnostic = invariant_expected_node_all_scopes();
-        let diagnostic = with_fallback_label(&diagnostic, Some(Span::new(2, 8)));
+        let mut diagnostic = diagnostic;
+        add_fallback_label(&mut diagnostic, Some(Span::new(2, 8)));
 
         assert_eq!(diagnostic.labels.len(), 1);
         assert!(diagnostic.labels[0].primary());
@@ -2834,7 +2831,8 @@ mod tests {
         let diagnostic = todo_support_destructuring_context_variables([Span::new(4, 9)]);
         assert!(!diagnostic.labels[0].primary());
 
-        let diagnostic = with_fallback_label(&diagnostic, Some(Span::new(20, 30)));
+        let mut diagnostic = diagnostic;
+        add_fallback_label(&mut diagnostic, Some(Span::new(20, 30)));
         assert_eq!(diagnostic.labels.len(), 1);
         assert!(diagnostic.labels[0].primary());
         assert_eq!(diagnostic.labels[0].span(), Span::new(4, 9));

@@ -20,7 +20,7 @@ use oxc_diagnostics::Diagnostics;
 use oxc_span::{GetSpan, SPAN, SourceType, Span};
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::diagnostics::{self, should_panic, with_fallback_label};
+use crate::diagnostics;
 use crate::react_compiler_hir::ReactFunctionType;
 use crate::react_compiler_hir::environment_config::EnvironmentConfig;
 use crate::react_compiler_lowering::FunctionNode;
@@ -42,7 +42,7 @@ use super::suppression::filter_suppressions_that_affect_function;
 use super::suppression::find_program_suppressions;
 use super::suppression::suppressions_to_diagnostics;
 use crate::options::{
-    CompilationMode, CompilerOutputMode, GatingConfig, PanicThreshold, PluginOptions,
+    CompilationMode, CompilerOutputMode, DiagnosticPolicy, GatingConfig, ResolvedPluginOptions,
 };
 use oxc_str::{Ident, Str};
 
@@ -101,7 +101,7 @@ enum CompileSourceKind {
 /// Also checks for dynamic gating directives (`use memo if(...)`)
 fn try_find_directive_enabling_memoization<'a>(
     directives: &[BodyDirective<'a>],
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Result<Option<&'a str>, Diagnostics> {
     // Check standard opt-in directives
     let opt_in = directives.iter().find(|d| OPT_IN_DIRECTIVES.contains(&d.value.as_str()));
@@ -139,7 +139,7 @@ struct DynamicGatingResult<'a> {
 /// Returns the directive and gating config if found, or an error if malformed.
 fn find_directives_dynamic_gating<'a>(
     directives: &[BodyDirective<'a>],
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Result<Option<DynamicGatingResult<'a>>, Diagnostics> {
     let dynamic_gating = match &opts.dynamic_gating {
         Some(dg) => dg,
@@ -866,7 +866,7 @@ fn get_react_function_type(
     body_directives: &[BodyDirective<'_>],
     is_declaration: bool,
     parent_callee_name: Option<&str>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
     is_component_declaration: bool,
     is_hook_declaration: bool,
 ) -> Option<ReactFunctionType> {
@@ -988,51 +988,30 @@ pub fn react_wrapper_callee_name<'ast>(callee: &Expression<'ast>) -> Option<&'as
 // Error handling
 // -----------------------------------------------------------------------
 
-/// Push a failed compilation attempt's diagnostics onto the accumulator.
-fn log_error(err: &Diagnostics, fn_span: Option<Span>, diagnostics: &mut Diagnostics) {
-    // Detect simulated unknown exception (throwUnknownException__testonly). In TS,
-    // exceptions that are not compiler errors surface as a pipeline error carrying
-    // the error message rather than a per-detail compiler error.
-    let is_simulated_unknown = err.len() == 1 && err.iter().all(diagnostics::is_unexpected_error);
-    if is_simulated_unknown {
-        diagnostics.push(diagnostics::pipeline_error(fn_span));
-        return;
-    }
+const FUNCTION_BAILOUT_NOTE: &str = "React Compiler skipped optimizing this component or hook";
 
-    for diagnostic in err {
-        diagnostics.push(with_fallback_label(diagnostic, fn_span));
-    }
-}
-
-/// Handle an error according to the panicThreshold setting.
-/// Returns Some(CompileResult::Fatal) if the error should be surfaced as fatal,
-/// otherwise returns None (error was logged only).
 fn handle_error<'a>(
-    err: &Diagnostics,
+    mut function_diagnostics: Diagnostics,
     fn_span: Option<Span>,
-    panic_threshold: PanicThreshold,
-    diagnostics: &mut Diagnostics,
+    options: &ResolvedPluginOptions,
+    file_diagnostics: &mut Diagnostics,
 ) -> Option<CompileResult<'a>> {
-    // Log the error
-    log_error(err, fn_span, diagnostics);
-
-    if should_panic(err, panic_threshold) {
-        // The per-detail diagnostics were already pushed by `log_error`; the fatal
-        // result just carries them. (The old JS-shim summary is dropped.)
-        Some(CompileResult::Fatal { diagnostics: std::mem::take(diagnostics) })
-    } else {
-        None
-    }
+    let level = diagnostics::process_diagnostics(
+        &mut function_diagnostics,
+        &options.diagnostic_levels,
+        fn_span,
+        false,
+        FUNCTION_BAILOUT_NOTE,
+    );
+    file_diagnostics.extend(function_diagnostics);
+    (level == DiagnosticPolicy::Error)
+        .then(|| CompileResult::Fatal { diagnostics: std::mem::take(file_diagnostics) })
 }
 
 // -----------------------------------------------------------------------
 // Compilation pipeline
 // -----------------------------------------------------------------------
 
-/// Attempt to compile a single function.
-///
-/// Returns `CodegenFunction` on success or the failed attempt's diagnostics.
-/// Debug log entries are accumulated on `context.debug_logs`.
 fn try_compile_function<'a, const EMIT: bool>(
     ast: &AstBuilder<'a>,
     source: &CompileSource<'_, 'a>,
@@ -1040,12 +1019,12 @@ fn try_compile_function<'a, const EMIT: bool>(
     output_mode: CompilerOutputMode,
     env_config: &EnvironmentConfig,
     context: &mut ProgramContext<'a>,
-) -> Result<FunctionCompile<'a>, Diagnostics> {
+) -> (Option<FunctionCompile<'a>>, Diagnostics) {
     // Check for suppressions that affect this function before entering the pipeline.
     if let (Some(start), Some(end)) = (source.fn_start, source.fn_end) {
         let affecting = filter_suppressions_that_affect_function(&context.suppressions, start, end);
         if !affecting.is_empty() {
-            return Err(suppressions_to_diagnostics(&affecting, context.source_text));
+            return (None, suppressions_to_diagnostics(&affecting, context.source_text));
         }
     }
 
@@ -1149,9 +1128,9 @@ fn compile_outlined_functions<'a, 'b, 'p, 's, const EMIT: bool>(
         let semantic_ret = SemanticBuilder::new().with_build_nodes(true).build(&program);
         if !semantic_ret.diagnostics.is_empty() {
             if let Some(result) = handle_error(
-                &semantic_ret.diagnostics,
+                semantic_ret.diagnostics,
                 None,
-                context.opts.panic_threshold,
+                &context.opts,
                 &mut context.diagnostics,
             ) {
                 return Err(result);
@@ -1242,18 +1221,17 @@ fn process_fn<'a, const EMIT: bool>(
     // Parse directives from the function body
     let opt_in_result =
         try_find_directive_enabling_memoization(&source.body_directives, &context.opts);
-    let opt_out = find_directive_disabling_memoization(
-        source.body_directives.iter().map(|directive| directive.value.as_str()),
-        context.opts.custom_opt_out_directives.as_deref(),
-    );
-
-    let explicit_opt_out = if context.has_module_scope_opt_out {
-        Some("Module opt-out directive")
-    } else if context.opts.ignore_use_no_forget {
+    let opt_out = if context.opts.ignore_use_no_forget {
         None
     } else {
-        opt_out
+        find_directive_disabling_memoization(
+            source.body_directives.iter().map(|directive| directive.value.as_str()),
+            context.opts.custom_opt_out_directives.as_deref(),
+        )
     };
+
+    let explicit_opt_out =
+        if context.has_module_scope_opt_out { Some("Module opt-out directive") } else { opt_out };
     let mut report = |kind, reason: Option<&str>, memo_slots| {
         if let Some(outcomes) = &mut outcomes
             && let (Some(start), Some(end)) = (source.fn_start, source.fn_end)
@@ -1280,57 +1258,56 @@ fn process_fn<'a, const EMIT: bool>(
                 err.iter().next().map(|diagnostic| diagnostic.message.as_ref()),
                 None,
             );
-            // Apply panic threshold logic (same as compilation errors)
-            if let Some(result) = handle_error(
-                &err,
-                diagnostic_span,
-                context.opts.panic_threshold,
-                &mut context.diagnostics,
-            ) {
+            if let Some(result) =
+                handle_error(err, diagnostic_span, &context.opts, &mut context.diagnostics)
+            {
                 return Err(result);
             }
             return Ok(None);
         }
     };
 
-    // Attempt compilation
-    let compile_result =
+    let (mut candidate, mut recorded) =
         try_compile_function::<EMIT>(ast, source, scope, output_mode, env_config, context);
-
-    match compile_result {
-        Err(err) => {
-            report(
-                FunctionCompilationOutcomeKind::Bailout,
-                err.iter().next().map(|diagnostic| diagnostic.message.as_ref()),
-                None,
-            );
-            if opt_out.is_some() {
-                // If there's an opt-out, just log the error (don't escalate)
-                log_error(&err, diagnostic_span, &mut context.diagnostics);
-            } else {
-                // Apply panic threshold logic
-                if let Some(result) = handle_error(
-                    &err,
-                    diagnostic_span,
-                    context.opts.panic_threshold,
-                    &mut context.diagnostics,
-                ) {
-                    return Err(result);
-                }
-            }
-            Ok(None)
+    let level = diagnostics::process_diagnostics(
+        &mut recorded,
+        &context.opts.diagnostic_levels,
+        diagnostic_span,
+        opt_out.is_some(),
+        FUNCTION_BAILOUT_NOTE,
+    );
+    if level >= DiagnosticPolicy::Bailout {
+        candidate = None;
+    }
+    if candidate.is_none() {
+        let reason = recorded.iter().find(|d| {
+            diagnostics::diagnostic_level(d, &context.opts.diagnostic_levels)
+                >= DiagnosticPolicy::Bailout
+        });
+        report(FunctionCompilationOutcomeKind::Bailout, reason.map(|d| d.message.as_ref()), None);
+    }
+    context.diagnostics.extend(recorded);
+    let Some(output) = candidate else {
+        if level == DiagnosticPolicy::Error {
+            return Err(CompileResult::Fatal {
+                diagnostics: std::mem::take(&mut context.diagnostics),
+            });
         }
-        Ok(FunctionCompile::Skipped(reason)) => {
+        return Ok(None);
+    };
+
+    match output {
+        FunctionCompile::Skipped(reason) => {
             report(FunctionCompilationOutcomeKind::Skipped, Some(reason), None);
             Ok(None)
         }
-        Ok(FunctionCompile::Analyzed) => {
+        FunctionCompile::Analyzed => {
             report(FunctionCompilationOutcomeKind::Analyzed, None, None);
             Ok(None)
         }
-        Ok(FunctionCompile::Compiled(codegen_fn)) => {
+        FunctionCompile::Compiled(codegen_fn) => {
             // Functions opted out via directive are skipped; nothing to emit.
-            if !context.opts.ignore_use_no_forget && opt_out.is_some() {
+            if opt_out.is_some() {
                 report(FunctionCompilationOutcomeKind::OptedOut, opt_out, None);
                 // Do NOT register the memo cache import here — it is registered in
                 // apply_compiled_functions() only for functions actually applied.
@@ -1397,7 +1374,7 @@ fn try_make_compile_source<'b, 'a>(
     name: Option<&str>,
     original_kind: OriginalFnKind,
     parent_callee_name: Option<&str>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
     already_compiled: &mut FxHashSet<ScopeId>,
 ) -> Option<CompileSource<'b, 'a>> {
     let (params, body, span, body_directives) = match fn_node {
@@ -1485,7 +1462,7 @@ fn get_declarator_name<'ast>(decl: &VariableDeclarator<'ast>) -> Option<&'ast st
 /// are entered only structurally (their bodies carry no compilable functions for
 /// discovery — matching the Babel bridge, which extracted no metadata for them).
 struct DiscoveryWalker<'a, 'b, 'ast> {
-    opts: &'a PluginOptions,
+    opts: &'a ResolvedPluginOptions,
     already_compiled: FxHashSet<ScopeId>,
     queue: Vec<CompileSource<'b, 'ast>>,
     scope_stack: Vec<ScopeId>,
@@ -1495,7 +1472,7 @@ struct DiscoveryWalker<'a, 'b, 'ast> {
 }
 
 impl<'a, 'b, 'ast> DiscoveryWalker<'a, 'b, 'ast> {
-    fn new(opts: &'a PluginOptions) -> Self {
+    fn new(opts: &'a ResolvedPluginOptions) -> Self {
         Self {
             opts,
             already_compiled: FxHashSet::default(),
@@ -2116,7 +2093,7 @@ impl<'a, 'b, 'ast> DiscoveryWalker<'a, 'b, 'ast> {
 /// `Program` directly. See [`DiscoveryWalker`] for the traversal semantics.
 fn find_functions_to_compile<'b, 'ast>(
     program: &'b Program<'ast>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Vec<CompileSource<'b, 'ast>> {
     let mut walker = DiscoveryWalker::new(opts);
     walker.walk_program(program);
@@ -2143,7 +2120,11 @@ fn find_functions_to_compile<'b, 'ast>(
 ///
 /// Over-approximation is fine (the walk then finds an empty queue); a missed
 /// witness is not, since a skipped file is never compiled.
-fn may_have_functions_to_compile(semantic: &Semantic, opts: &PluginOptions, precise: bool) -> bool {
+fn may_have_functions_to_compile(
+    semantic: &Semantic,
+    opts: &ResolvedPluginOptions,
+    precise: bool,
+) -> bool {
     // 'all' mode compiles every top-level function; always walk.
     if opts.compilation_mode == CompilationMode::All {
         return true;
@@ -3331,7 +3312,7 @@ pub fn compile_program<'a, const EMIT: bool>(
     allocator: &'a Allocator,
     semantic: &Semantic<'_>,
     program: &Program<'a>,
-    options: PluginOptions,
+    options: ResolvedPluginOptions,
     mut outcomes: Option<&mut Vec<FunctionCompilationOutcome>>,
 ) -> CompileResult<'a> {
     // Find all functions to compile. An empty queue means no work, so return
@@ -3346,15 +3327,16 @@ pub fn compile_program<'a, const EMIT: bool>(
     }
 
     // Compute output mode once, up front
-    let output_mode = CompilerOutputMode::from_opts(&options);
+    let output_mode = options.output_mode();
 
     // Don't check for ESLint suppressions if both validations are enabled: the
     // compiler then validates what the suppressed React rules would have.
     // Ported from upstream `main`: `compiler/crates/react_compiler/src/entrypoint/program.rs`
     // (react@03e775554a, #36173), which ports `Entrypoint/Program.ts` from
     // react@fca172e3f3 (#35184, "Ignore ESLint suppressions when ValidateMemoDeps enabled").
-    let validate_exhaustive = options.environment.validate_exhaustive_memoization_dependencies;
-    let validate_hooks = options.environment.validate_hooks_usage;
+    let validate_exhaustive =
+        options.diagnostic_levels.enabled(crate::ErrorCategory::MemoDependencies);
+    let validate_hooks = options.diagnostic_levels.enabled(crate::ErrorCategory::Hooks);
     let comments = &program.comments;
     let source_text = program.source_text;
     let flow_suppressions = options.flow_suppressions;
@@ -3481,9 +3463,7 @@ pub fn compile_program<'a, const EMIT: bool>(
         if !compiled_fns.is_empty() {
             let err =
                 Diagnostics::from(diagnostics::invariant_unexpected_compiled_functions_when_module_scope_opt_out_present());
-            if let Some(result) =
-                handle_error(&err, None, context.opts.panic_threshold, &mut context.diagnostics)
-            {
+            if let Some(result) = handle_error(err, None, &context.opts, &mut context.diagnostics) {
                 return result;
             }
         }

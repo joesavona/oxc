@@ -4,6 +4,7 @@ use oxc_index::IndexSlice;
 
 use oxc_diagnostics::Diagnostics;
 
+use crate::ErrorCategory;
 use crate::diagnostics;
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::visitors::{
@@ -24,8 +25,8 @@ pub fn validate_use_memo(func: &HirFunction, env: &mut Environment) -> Diagnosti
         func,
         &env.functions,
         &env.identifiers,
-        &mut env.errors,
-        env.config.validate_no_void_use_memo,
+        &mut env.diagnostics,
+        env.policies.enabled(ErrorCategory::VoidUseMemo),
     )
 }
 

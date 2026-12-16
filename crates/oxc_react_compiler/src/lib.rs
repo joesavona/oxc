@@ -28,8 +28,8 @@ pub use crate::react_compiler::entrypoint::program::{CompileOutput, react_wrappe
 
 // Re-exported so integrations needn't depend on the upstream `react_compiler` crates.
 pub use crate::options::{
-    CompilationMode, CompilerOutputMode, CompilerTarget, DynamicGatingConfig, GatingConfig,
-    PanicThreshold, PluginOptions,
+    CompilationMode, CompilerOutputMode, CompilerTarget, DiagnosticPolicy, DynamicGatingConfig,
+    GatingConfig, PanicThreshold, PluginOptions,
 };
 pub use crate::react_compiler_hir::Effect;
 pub use crate::react_compiler_hir::environment_config::{
@@ -51,7 +51,7 @@ pub struct LintResult {
     /// Errors and warnings produced by the compile, paired with their
     /// [`ErrorCategory`] for routing to category-specific lint rules.
     pub diagnostics: Vec<LintDiagnostic>,
-    /// Whether compilation was aborted according to `panic_threshold`.
+    /// Whether compilation was aborted.
     pub fatal: bool,
 }
 
@@ -59,8 +59,8 @@ pub struct LintResult {
 ///
 /// Returns [`CompileResult::Success`] when compilation completed, even if one or
 /// more functions bailed out with diagnostics. Returns
-/// [`CompileResult::Fatal`] only when compilation was aborted according to
-/// [`PluginOptions::panic_threshold`]. Diagnostic severity and fatality are
+/// [`CompileResult::Fatal`] when a diagnostic policy or [`PluginOptions::panic_threshold`]
+/// aborts compilation. Diagnostic severity and fatality are
 /// intentionally separate.
 ///
 /// Must run **first**, on the pristine AST, before any other transform. The
@@ -117,18 +117,29 @@ fn run_compiler<'a, const EMIT: bool>(
     options: PluginOptions,
     outcomes: Option<&mut Vec<FunctionCompilationOutcome>>,
 ) -> CompileResult<'a> {
+    let options = match options.resolve() {
+        Ok(options) => options,
+        Err(error) => return CompileResult::Fatal { diagnostics: error.into() },
+    };
+
     // Check for existing runtime imports (file already compiled).
     if has_memo_cache_function_import(program, &get_react_compiler_runtime_module(&options.target))
     {
         return CompileResult::Success { output: None, diagnostics: Diagnostics::default() };
     }
 
-    // Blocklisted imports bail out the whole file. Whether that aborts the
-    // surrounding transform is controlled by `panic_threshold`.
-    if let Some(diagnostics) =
+    // Blocklisted imports bail out the whole file.
+    if let Some(mut diagnostics) =
         validate_restricted_imports(program, &options.environment.validate_blocklisted_imports)
     {
-        return if diagnostics::should_panic(&diagnostics, options.panic_threshold) {
+        let level = diagnostics::process_diagnostics(
+            &mut diagnostics,
+            &options.diagnostic_levels,
+            None,
+            false,
+            "React Compiler skipped optimizing this file",
+        );
+        return if level == DiagnosticPolicy::Error {
             CompileResult::Fatal { diagnostics }
         } else {
             CompileResult::Success { output: None, diagnostics }

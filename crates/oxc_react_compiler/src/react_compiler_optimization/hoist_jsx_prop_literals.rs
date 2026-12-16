@@ -18,7 +18,7 @@ use oxc_allocator::ArenaVec;
 use oxc_str::format_ident;
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::options::PluginOptions;
+use crate::options::ResolvedPluginOptions;
 use crate::react_compiler::entrypoint::program::find_directive_disabling_memoization;
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::visitors;
@@ -36,7 +36,7 @@ use crate::react_compiler_ssa::enter_ssa::placeholder_function;
 pub fn hoist_jsx_prop_literals<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) {
     // Cheap early exit: nothing to hoist if `func` has no nested FunctionExpressions.
     let has_nested_fn = func.body.blocks.values().any(|block| {
@@ -210,7 +210,7 @@ struct PendingInsertion {
 fn analyze_outer_function(
     func: &HirFunction<'_>,
     env: &Environment<'_>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
     reassigned_decls: &FxHashSet<DeclarationId>,
 ) -> FunctionOuterInfo {
     let dominators = ForwardDominators::compute(func);
@@ -790,7 +790,7 @@ fn remap_mutable_range(
     }
 }
 
-fn should_skip_inner_function(inner_func: &HirFunction<'_>, opts: &PluginOptions) -> bool {
+fn should_skip_inner_function(inner_func: &HirFunction<'_>, opts: &ResolvedPluginOptions) -> bool {
     if inner_func.is_memo_callback || inner_func.is_async || inner_func.generator {
         return true;
     }

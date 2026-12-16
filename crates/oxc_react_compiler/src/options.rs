@@ -5,8 +5,13 @@
 //! `FromStr` impls map the upstream string spellings (used by the snapshot test
 //! pragma parser) onto those enums.
 
-use std::str::FromStr;
+use std::{fmt, str::FromStr};
 
+use oxc_diagnostics::OxcDiagnostic;
+
+use crate::ExhaustiveEffectDepsMode;
+
+use crate::diagnostics::ErrorCategory;
 use crate::react_compiler_hir::environment_config::EnvironmentConfig;
 
 /// Which functions the compiler considers for compilation.
@@ -39,17 +44,49 @@ impl FromStr for CompilationMode {
     }
 }
 
-/// When a compiler error should escalate into a hard failure.
-///
-/// Mirrors the upstream `panicThreshold` option.
+/// Action for a diagnostic category, ordered by strictness.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DiagnosticPolicy {
+    Ignore,
+    Warn,
+    Bailout,
+    Error,
+}
+
+impl fmt::Display for DiagnosticPolicy {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Ignore => "ignore",
+            Self::Warn => "warn",
+            Self::Bailout => "bailout",
+            Self::Error => "error",
+        })
+    }
+}
+
+impl FromStr for DiagnosticPolicy {
+    type Err = ();
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "ignore" => Ok(Self::Ignore),
+            "warn" => Ok(Self::Warn),
+            "bailout" => Ok(Self::Bailout),
+            "error" => Ok(Self::Error),
+            _ => Err(()),
+        }
+    }
+}
+
+/// Which diagnostic levels to promote to file errors.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum PanicThreshold {
-    /// Never fail; skip the offending function (default).
+    /// Use the resolved diagnostic levels (default).
     #[default]
     None,
-    /// Fail on critical errors only.
+    /// Promote bailouts to errors.
     CriticalErrors,
-    /// Fail on any error.
+    /// Promote warnings and bailouts to errors.
     AllErrors,
 }
 
@@ -108,9 +145,15 @@ pub struct PluginOptions {
     /// Which functions the compiler attempts to compile. See [`CompilationMode`].
     pub compilation_mode: CompilationMode,
 
-    /// When a compilation error aborts with a hard failure instead of leaving the
-    /// offending function untouched. See [`PanicThreshold`].
-    pub panic_threshold: PanicThreshold,
+    /// Which resolved diagnostic levels fail the file. See [`PanicThreshold`].
+    #[deprecated(
+        note = "Set categories that should fail the file to DiagnosticPolicy::Error in PluginOptions::diagnostics"
+    )]
+    pub panic_threshold: Option<PanicThreshold>,
+
+    /// Select category policies instead of legacy validation switches.
+    /// Omitted categories retain the default check enablement and bailout behavior.
+    pub diagnostics: Option<crate::FxIndexMap<ErrorCategory, DiagnosticPolicy>>,
 
     /// React version (or Meta-internal runtime) the output targets. Selects which
     /// `react/compiler-runtime` module the memo-cache `c` helper is imported from.
@@ -138,11 +181,8 @@ pub struct PluginOptions {
     pub output_mode: Option<CompilerOutputMode>,
 
     /// ESLint rule names whose `eslint-disable` comments make the compiler skip the
-    /// function they cover. `None` uses the defaults (`react-hooks/exhaustive-deps`
-    /// and `react-hooks/rules-of-hooks`); an empty list disables this behavior.
-    /// Ignored when both `environment.validate_hooks_usage` and
-    /// `environment.validate_exhaustive_memoization_dependencies` are enabled
-    /// (the default), since the compiler then validates those rules itself.
+    /// function they cover when memo dependency validation is disabled. Defaults to
+    /// `react-hooks/exhaustive-deps` and `react-hooks/rules-of-hooks`.
     pub eslint_suppression_rules: Option<Vec<String>>,
 
     /// Whether Flow suppression comments (e.g. `$FlowFixMe`) likewise make the
@@ -170,10 +210,12 @@ pub struct PluginOptions {
 impl Default for PluginOptions {
     /// The compiler's standard defaults. Override fields with struct-update syntax:
     /// `PluginOptions { ..Default::default() }`.
+    #[expect(deprecated, reason = "the default initializer must include the legacy field")]
     fn default() -> Self {
         PluginOptions {
             compilation_mode: CompilationMode::default(),
-            panic_threshold: PanicThreshold::default(),
+            panic_threshold: None,
+            diagnostics: None,
             target: CompilerTarget::default(),
             gating: None,
             dynamic_gating: None,
@@ -223,5 +265,144 @@ impl CompilerOutputMode {
             _ if opts.no_emit => Self::Lint,
             _ => Self::Client,
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct DiagnosticPolicies {
+    levels: [DiagnosticPolicy; ErrorCategory::ALL.len()],
+}
+
+impl Default for DiagnosticPolicies {
+    fn default() -> Self {
+        Self { levels: ErrorCategory::DEFAULT_LEVELS }
+    }
+}
+
+impl DiagnosticPolicies {
+    pub fn set_level(&mut self, category: ErrorCategory, level: DiagnosticPolicy) {
+        self.levels[category as usize] = level;
+    }
+
+    pub fn level(&self, category: ErrorCategory) -> DiagnosticPolicy {
+        self.levels[category as usize]
+    }
+
+    pub fn enabled(&self, category: ErrorCategory) -> bool {
+        self.level(category) != DiagnosticPolicy::Ignore
+    }
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct ResolvedPluginOptions {
+    pub diagnostic_levels: DiagnosticPolicies,
+    output_mode: CompilerOutputMode,
+    pub environment: EnvironmentConfig,
+    pub compilation_mode: CompilationMode,
+    pub target: CompilerTarget,
+    pub gating: Option<GatingConfig>,
+    pub dynamic_gating: Option<DynamicGatingConfig>,
+    pub eslint_suppression_rules: Option<Vec<String>>,
+    pub flow_suppressions: bool,
+    pub ignore_use_no_forget: bool,
+    pub custom_opt_out_directives: Option<Vec<String>>,
+    pub lint_skip_reactive_scope_passes: bool,
+}
+
+impl ResolvedPluginOptions {
+    pub fn output_mode(&self) -> CompilerOutputMode {
+        self.output_mode
+    }
+}
+
+impl PluginOptions {
+    pub(crate) fn resolve(self) -> Result<ResolvedPluginOptions, OxcDiagnostic> {
+        use DiagnosticPolicy::{Bailout, Ignore, Warn};
+        use ErrorCategory as Category;
+
+        let output_mode = CompilerOutputMode::from_opts(&self);
+        let env = self.environment;
+        let mut diagnostic_levels = DiagnosticPolicies::default();
+        if let Some(overrides) = self.diagnostics {
+            for (category, policy) in overrides {
+                diagnostic_levels.set_level(category, policy);
+            }
+        } else {
+            // Legacy options distinguish report-only checks from compilation errors.
+            let mut set = |category: Category, flag: Option<bool>| {
+                if let Some(enabled) = flag {
+                    diagnostic_levels.set_level(
+                        category,
+                        if enabled { category.legacy_enabled_level() } else { Ignore },
+                    );
+                }
+            };
+            set(Category::Hooks, env.validate_hooks_usage);
+            set(Category::Refs, env.validate_ref_access_during_render);
+            set(Category::RenderSetState, env.validate_no_set_state_in_render);
+            set(Category::MemoDependencies, env.validate_exhaustive_memoization_dependencies);
+            set(
+                Category::PreserveManualMemo,
+                env.validate_preserve_existing_memoization_guarantees,
+            );
+            set(Category::Purity, env.validate_no_impure_functions_in_render);
+            set(Category::VoidUseMemo, env.validate_no_void_use_memo);
+            set(
+                Category::EffectDerivationsOfState,
+                env.validate_no_derived_computations_in_effects,
+            );
+
+            if env.validate_no_capitalized_calls.is_some() {
+                set(Category::CapitalizedCalls, Some(true));
+            }
+            if env.validate_exhaustive_effect_dependencies != ExhaustiveEffectDepsMode::Off {
+                set(Category::EffectExhaustiveDependencies, Some(true));
+            }
+            set(Category::EffectSetState, env.validate_no_set_state_in_effects);
+            set(Category::ErrorBoundaries, env.validate_no_jsx_in_try_statements);
+            set(Category::StaticComponents, env.validate_static_components);
+            if env.validate_no_derived_computations_in_effects_exp {
+                // The experimental legacy check is report-only.
+                diagnostic_levels.set_level(Category::EffectDerivationsOfState, Warn);
+            }
+        }
+
+        #[expect(deprecated, reason = "honor thresholds supplied by existing callers")]
+        let threshold = match self.panic_threshold.unwrap_or_default() {
+            PanicThreshold::None => DiagnosticPolicy::Error,
+            PanicThreshold::CriticalErrors => Bailout,
+            PanicThreshold::AllErrors => Warn,
+        };
+        for &category in Category::ALL {
+            let level = &mut diagnostic_levels.levels[category as usize];
+            let minimum = category.minimum_policy();
+            if *level < minimum {
+                return Err(crate::diagnostics::diagnostic(
+                    Category::Config,
+                    format!(
+                        "Invalid React Compiler diagnostics configuration: {} requires at least `{minimum}`",
+                        category.as_str(),
+                    ),
+                ));
+            }
+            if *level >= threshold {
+                *level = DiagnosticPolicy::Error;
+            }
+        }
+
+        Ok(ResolvedPluginOptions {
+            diagnostic_levels,
+            output_mode,
+            environment: env,
+            compilation_mode: self.compilation_mode,
+            target: self.target,
+            gating: self.gating,
+            dynamic_gating: self.dynamic_gating,
+            eslint_suppression_rules: self.eslint_suppression_rules,
+            flow_suppressions: self.flow_suppressions,
+            ignore_use_no_forget: self.ignore_use_no_forget,
+            custom_opt_out_directives: self.custom_opt_out_directives,
+            lint_skip_reactive_scope_passes: self.lint_skip_reactive_scope_passes,
+        })
     }
 }

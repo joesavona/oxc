@@ -16,6 +16,7 @@ use oxc_allocator::ArenaVec;
 use oxc_allocator::CloneIn;
 use oxc_diagnostics::OxcDiagnostic;
 
+use crate::ErrorCategory;
 use crate::diagnostics;
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_inference::infer_mutation_aliasing_effects::infer_mutation_aliasing_effects;
@@ -117,7 +118,7 @@ where
     // Validate their render-time calls without descending into returned handlers.
     if func.is_memo_callback
         && env.enable_validations()
-        && env.config.validate_no_capitalized_calls.is_some()
+        && env.policies.enabled(ErrorCategory::CapitalizedCalls)
     {
         validate_no_capitalized_calls(func, env)?;
     }
@@ -143,7 +144,7 @@ where
 
     // rewriteInstructionKindsBasedOnReassignment
     if let Err(err) = rewrite_instruction_kinds_based_on_reassignment(func, env) {
-        env.errors.push(err);
+        env.diagnostics.push(err);
         return Ok(());
     }
 
