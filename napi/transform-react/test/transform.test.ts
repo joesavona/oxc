@@ -180,6 +180,8 @@ export function Component({ value }: { value: string }) {
   it.each([
     ["compilationMode", { compilationMode: "bogus" }],
     ["panicThreshold", { panicThreshold: "bogus" }],
+    ["diagnostics", { diagnostics: { Unknown: "error" } }],
+    ["diagnostics.EffectSetState", { diagnostics: { EffectSetState: "bogus" } }],
     ["outputMode", { outputMode: "bogus" }],
     ["target", { target: "20" }],
     [
