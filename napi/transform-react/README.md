@@ -60,10 +60,9 @@ processing files concurrently, but can be slower for a single small file.
 
 `TransformResult` contains `code`, an optional source `map`, `errors`, and a
 `fatal` flag. Fatal diagnostics appear in `errors` without producing code.
-Recoverable React Compiler diagnostics are omitted by default;
-set `reactCompiler.reportDiagnostics` to include them in
-`errors` while code is still produced, and use `fatal` to determine whether the
-output is usable.
+Set `reactCompiler.diagnostics` to choose which findings to report, which
+prevent optimization and which fail the transform. Use `fatal` to determine
+whether the output is usable.
 
 ## Options
 
@@ -103,30 +102,29 @@ omitted.
 
 ### React Compiler options
 
-| Option                      | Type                                  | Default                   | Description                                                                                                                                                                                  |
-| --------------------------- | ------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compilationMode`           | `string`                              | `"infer"`                 | Select which functions to compile: `"infer"`, `"syntax"`, `"annotation"`, or `"all"`.                                                                                                        |
-| `panicThreshold`            | `string`                              | `"none"`                  | `"critical_errors"` promotes bailouts to file errors. `"all_errors"` also promotes warnings.                                                                                                 |
-| `reportDiagnostics`         | `boolean`                             | `false`                   | Include recoverable React Compiler diagnostics (skipped functions, rule suppressions, lint findings) in `result.errors` while still emitting code. Fatal diagnostics are always reported.    |
-| `reportCompilationOutcomes` | `boolean`                             | `false`                   | Include a per-function React Compiler decision in `result.compilationOutcomes`.                                                                                                              |
-| `target`                    | `string` or `ReactCompilerMetaTarget` | `"19"`                    | Target React `"17"`, `"18"`, `"19"`, or a Meta-internal runtime.                                                                                                                             |
-| `gating`                    | `ReactCompilerGating`                 | Unset                     | Emit compiled and original functions behind an imported feature flag.                                                                                                                        |
-| `dynamicGating`             | `ReactCompilerDynamicGating`          | Unset                     | Resolve flags in `"use memo if(...)"` directives from an imported module. A directive takes precedence over `gating`.                                                                        |
-| `noEmit`                    | `boolean`                             | `false`                   | Request lint mode without applying React Compiler output. Deprecated; use `outputMode: "lint"`.                                                                                              |
-| `outputMode`                | `string`                              | `"client"`                | Select `"client"`, `"ssr"`, or `"lint"` React Compiler output.                                                                                                                               |
-| `eslintSuppressionRules`    | `string[]`                            | React Hooks rules         | ESLint or Oxlint rule names whose matching suppression comments opt a function out. Defaults to `react-hooks/exhaustive-deps` and `react-hooks/rules-of-hooks`; `[]` disables this behavior. |
-| `flowSuppressions`          | `boolean`                             | `true`                    | Treat `$FlowFixMe...`, `$FlowExpectedError`, or `$FlowIssue` tags immediately followed by `[react-rule` as compiler opt-outs.                                                                |
-| `ignoreUseNoForget`         | `boolean`                             | `false`                   | Compile functions carrying `"use no memo"` or `"use no forget"`.                                                                                                                             |
-| `customOptOutDirectives`    | `string[]`                            | Unset                     | Add directive strings that opt a function or module out of compilation.                                                                                                                      |
-| `sources`                   | `string[]`                            | All except `node_modules` | Only run React Compiler when the filename contains one of the provided strings. Providing this option replaces the default filter.                                                           |
-| `environment`               | `ReactCompilerEnvironmentOptions`     | Compiler defaults         | Override compiler feature flags and validation settings.                                                                                                                                     |
+| Option                      | Type                                  | Default                   | Description                                                                                                                                     |
+| --------------------------- | ------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compilationMode`           | `string`                              | `"infer"`                 | Select which functions to compile: `"infer"`, `"syntax"`, `"annotation"`, or `"all"`.                                                           |
+| `diagnostics`               | category-to-policy map                | Unset                     | Select policies for all React Compiler diagnostics.                                                                                             |
+| `panicThreshold`            | `string`                              | `"none"`                  | `"critical_errors"` promotes bailouts to file errors. `"all_errors"` also promotes warnings.                                                    |
+| `reportDiagnostics`         | `boolean`                             | `false`                   | Deprecated. Include recoverable React Compiler diagnostics in `result.errors` while still emitting code. Fatal diagnostics are always reported. |
+| `reportCompilationOutcomes` | `boolean`                             | `false`                   | Include a per-function React Compiler decision in `result.compilationOutcomes`.                                                                 |
+| `target`                    | `string` or `ReactCompilerMetaTarget` | `"19"`                    | Target React `"17"`, `"18"`, `"19"`, or a Meta-internal runtime.                                                                                |
+| `gating`                    | `ReactCompilerGating`                 | Unset                     | Emit compiled and original functions behind an imported feature flag.                                                                           |
+| `dynamicGating`             | `ReactCompilerDynamicGating`          | Unset                     | Resolve flags in `"use memo if(...)"` directives from an imported module. A directive takes precedence over `gating`.                           |
+| `noEmit`                    | `boolean`                             | `false`                   | Request lint mode without applying React Compiler output. Deprecated; use `outputMode: "lint"`.                                                 |
+| `outputMode`                | `string`                              | `"client"`                | Select `"client"`, `"ssr"`, or `"lint"` React Compiler output.                                                                                  |
+| `eslintSuppressionRules`    | `string[]`                            | React Hooks rules         | ESLint or Oxlint rule names whose matching suppression comments opt a function out.                                                             |
+| `flowSuppressions`          | `boolean`                             | `true`                    | Treat `$FlowFixMe...`, `$FlowExpectedError`, or `$FlowIssue` tags immediately followed by `[react-rule` as compiler opt-outs.                   |
+| `ignoreUseNoForget`         | `boolean`                             | `false`                   | Compile functions carrying `"use no memo"` or `"use no forget"`.                                                                                |
+| `customOptOutDirectives`    | `string[]`                            | Unset                     | Add directive strings that opt a function or module out of compilation.                                                                         |
+| `sources`                   | `string[]`                            | All except `node_modules` | Only run React Compiler when the filename contains one of the provided strings. Providing this option replaces the default filter.              |
+| `environment`               | `ReactCompilerEnvironmentOptions`     | Compiler defaults         | Override compiler feature flags and validation settings.                                                                                        |
 
-Hook validation cannot be disabled. ESLint suppressions apply only when
-`environment.validateExhaustiveMemoizationDependencies` is false.
-
-With `reportDiagnostics: true`, client builds surface the same validation
-findings as lint during a single transform. SSR removes effects before the
-set-state-in-effect and derived-state checks run.
+ESLint suppressions apply only when memo dependency validation is disabled
+(`diagnostics.MemoDependencies: "ignore"` or the equivalent legacy switch).
+The default rules are `react-hooks/exhaustive-deps` and `react-hooks/rules-of-hooks`.
+Pass `eslintSuppressionRules: []` to ignore all such comments.
 
 Despite its upstream-compatible name, `eslintSuppressionRules` recognizes both
 ESLint and Oxlint comments: `eslint-disable`, `eslint-disable-next-line`,
@@ -136,9 +134,9 @@ ESLint and Oxlint comments: `eslint-disable`, `eslint-disable-next-line`,
 `outputMode: "ssr"` takes precedence over `noEmit`. Otherwise, `noEmit: true`
 forces lint output, including when `outputMode: "client"` is set. Lint output
 suppresses only React Compiler rewrites; the downstream Oxc transform still
-removes TypeScript syntax and applies the configured JSX transform. Lint
-findings are recoverable diagnostics, so pair lint output with
-`reportDiagnostics: true` to receive them in `errors`.
+removes TypeScript syntax and applies the configured JSX transform. Use
+`diagnostics` to configure lint findings, or `reportDiagnostics: true` with
+the legacy options.
 
 With `reportCompilationOutcomes: true`, each outcome includes the original function's UTF-16
 range. Outcomes indicate an emitted rewrite, a diagnostic bailout, a skip with a reason, a
@@ -162,9 +160,82 @@ interface ReactCompilerDynamicGating {
 }
 ```
 
+### Diagnostic policies
+
+Use `reactCompiler.diagnostics` to choose what happens when an enabled check
+reports a finding. For example, to fail the transform on a synchronous state
+update in an effect, use the following options.
+
+```ts
+const result = transformSync(filename, source, {
+  reactCompiler: {
+    diagnostics: { EffectSetState: "error" },
+  },
+});
+if (result.fatal) throw new Error(result.errors.map((d) => d.message).join("\n"));
+```
+
+| Policy    | Behavior                                                                     |
+| --------- | ---------------------------------------------------------------------------- |
+| `ignore`  | Skip the check and omit its findings.                                        |
+| `warn`    | Report a warning and allow optimization.                                     |
+| `bailout` | Report the finding and skip optimization of the affected function or file.   |
+| `error`   | Report an error and abort the file transform with `fatal: true` and no code. |
+
+Omitting `diagnostics` uses the legacy validation switches. Supplying it, even as
+`{}`, keeps the compiler's default checks and bailout behavior for categories
+without an override.
+
+| Categories                                                                                                                                                       | Default   | Accepted policies  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------ |
+| `EffectSetState`, `EffectDerivationsOfState`, `EffectExhaustiveDependencies`, `ErrorBoundaries`, `StaticComponents`, `VoidUseMemo`, `Purity`, `CapitalizedCalls` | `ignore`  | All four           |
+| `MemoDependencies`, `PreserveManualMemo`, `Refs`, `RenderSetState`                                                                                               | `bailout` | All four           |
+| `Config`                                                                                                                                                         | `error`   | `error`            |
+| All remaining categories, including `Hooks`                                                                                                                      | `bailout` | `bailout`, `error` |
+
+With `diagnostics`, a capitalized-call allowlist alone does not enable the check. `Purity` also
+controls diagnostics for impure effects declared by function signatures.
+Async components and their nested callbacks are exempt from all `Purity`
+checks, even with an `error` policy. Async hooks retain the configured policy.
+
+Unknown categories, unknown policies and policies below the minimum are
+configuration errors. Non-ignored checks run in emitting and lint modes and
+report their findings in `result.errors`. An honored function opt-out suppresses
+escalation. With `ignoreUseNoForget: true`, a function's opt-out directive has
+no effect on escalation.
+A fatal error discards the file's rewrites and stops analysis of subsequent functions.
+
+SSR optimization removes effects before validation. Set-state-in-effect and
+derived-state checks cannot report findings in those removed effects.
+
+`reportDiagnostics` and the boolean validation switches
+marked deprecated in the TypeScript declarations are ignored across all
+categories when `diagnostics` is supplied. To migrate, set a policy for each
+optional check you want to run and use `error` for categories that should fail
+the transform. Required checks run even if a legacy switch disables them.
+
+Without `diagnostics`, disabling a required check is a configuration error.
+
+`panicThreshold` applies to the levels resolved from `diagnostics` or the
+legacy switches. `"none"` keeps those levels. `"critical_errors"` promotes
+`bailout` to `error`, regardless of displayed severity. `"all_errors"` also
+promotes `warn` to `error`. Ignored checks stay disabled.
+Promoted diagnostics display as errors. All findings collected before a pass
+stops are considered, so an earlier error can still fail the transform.
+A diagnostic's note describes its impact when it prevents optimization or
+aborts compilation.
+
+The following environment options tune active checks.
+
+- `validateNoDerivedComputationsInEffectsExp` selects the experimental analysis
+  for `EffectDerivationsOfState`. The default is the stable analysis.
+- `validateExhaustiveEffectDependencies` can restrict the check to
+  `"missing-only"` or `"extra-only"`. Otherwise it checks both, even with `"off"`.
+- `validateNoCapitalizedCalls` lists names exempt from the check.
+
 ### React Compiler environment options
 
-Unset environment properties retain the compiler defaults shown here.
+The defaults below apply when `diagnostics` is omitted.
 
 | Option                                          | Type       | Default     | Description                                                                                                     |
 | ----------------------------------------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------- |

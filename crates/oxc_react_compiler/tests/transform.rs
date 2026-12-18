@@ -308,6 +308,7 @@ function Component({ value }) {
 }
 
 #[test]
+#[expect(deprecated, reason = "exercise legacy threshold escalation")]
 fn all_errors_makes_enabled_eslint_suppressions_fatal() {
     let source = include_str!("../fixtures/default-suppression-eslint-next-line.js");
     let allocator = Allocator::default();
@@ -751,4 +752,67 @@ export default Component;\n";
     assert!(output.contains("/** keep: jsdoc */"), "jsdoc comment lost:\n{output}");
     assert!(output.contains("// keep: trailing"), "trailing comment lost:\n{output}");
     assert!(!output.contains("// drop: inner"), "inner comment should not be recovered:\n{output}");
+}
+
+#[test]
+fn purity_policy_controls_explicit_signature_effects() {
+    use oxc_react_compiler::{
+        AliasingEffectConfig, AliasingSignatureConfig, BuiltInTypeRef, DiagnosticPolicy, Effect,
+        FunctionTypeConfig, ObjectTypeConfig, TypeConfig, TypeReferenceConfig, ValueKind,
+    };
+    let function = TypeConfig::Function(FunctionTypeConfig {
+        positional_params: vec![],
+        rest_param: None,
+        callee_effect: Effect::Read,
+        return_type: Box::new(TypeConfig::TypeReference(TypeReferenceConfig {
+            name: BuiltInTypeRef::Primitive,
+        })),
+        return_value_kind: ValueKind::Primitive,
+        no_alias: None,
+        mutable_only_if_operands_are_mutable: None,
+        impure: None,
+        canonical_name: None,
+        aliasing: Some(AliasingSignatureConfig {
+            receiver: "@receiver",
+            params: &[],
+            rest: None,
+            returns: "@returns",
+            temporaries: &[],
+            effects: &[AliasingEffectConfig::Impure { place: "@receiver" }],
+        }),
+        known_incompatible: None,
+    });
+    let module = TypeConfig::Object(ObjectTypeConfig {
+        properties: Some([("read".into(), function)].into_iter().collect()),
+    });
+    let mut options = options();
+    options.environment.module_type_provider =
+        Some([("test".into(), module)].into_iter().collect());
+    options.diagnostics =
+        Some([(ErrorCategory::Purity, DiagnosticPolicy::Error)].into_iter().collect());
+    let allocator = Allocator::default();
+    let (_, result) = transform_source(
+        "import {read} from 'test'; async function Component() { return <div>{read()}</div> }",
+        SourceType::jsx(),
+        &allocator,
+        options.clone(),
+    );
+    assert!(result.changed && result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+
+    for policy in [None, Some(DiagnosticPolicy::Ignore), Some(DiagnosticPolicy::Warn)] {
+        options.diagnostics =
+            policy.map(|level| [(ErrorCategory::Purity, level)].into_iter().collect());
+        let allocator = Allocator::default();
+        let (_, result) = transform_source(
+            "import {read} from 'test'; function Component() { return <div>{read()}</div> }",
+            SourceType::jsx(),
+            &allocator,
+            options.clone(),
+        );
+        assert!(result.changed, "{:?}", result.diagnostics);
+        assert_eq!(
+            result.diagnostics.iter().any(|d| ErrorCategory::Purity.matches(d)),
+            policy == Some(DiagnosticPolicy::Warn)
+        );
+    }
 }

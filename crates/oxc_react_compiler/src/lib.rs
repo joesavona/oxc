@@ -27,10 +27,9 @@ pub use crate::react_compiler::entrypoint::compile_result::{
 pub use crate::react_compiler::entrypoint::program::{CompileOutput, react_wrapper_callee_name};
 
 // Re-exported so integrations needn't depend on the upstream `react_compiler` crates.
-use crate::options::DiagnosticPolicy;
 pub use crate::options::{
-    CompilationMode, CompilerOutputMode, CompilerTarget, DynamicGatingConfig, GatingConfig,
-    PanicThreshold, PluginOptions,
+    CompilationMode, CompilerOutputMode, CompilerTarget, DiagnosticPolicy, DynamicGatingConfig,
+    GatingConfig, PanicThreshold, PluginOptions,
 };
 pub use crate::react_compiler_hir::Effect;
 pub use crate::react_compiler_hir::environment_config::{

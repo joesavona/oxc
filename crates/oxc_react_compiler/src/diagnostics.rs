@@ -93,7 +93,7 @@ impl ErrorCategory {
     const CODE_SCOPE: &'static str = "react-compiler";
 
     /// The least restrictive policy accepted for this category.
-    pub(crate) const fn minimum_policy(self) -> DiagnosticPolicy {
+    pub const fn minimum_policy(self) -> DiagnosticPolicy {
         match self {
             Self::MemoDependencies
             | Self::PreserveManualMemo

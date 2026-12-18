@@ -44,7 +44,7 @@ impl FromStr for CompilationMode {
 
 /// Action for a diagnostic category, ordered by strictness.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) enum DiagnosticPolicy {
+pub enum DiagnosticPolicy {
     Ignore,
     Warn,
     Bailout,
@@ -59,6 +59,20 @@ impl fmt::Display for DiagnosticPolicy {
             Self::Bailout => "bailout",
             Self::Error => "error",
         })
+    }
+}
+
+impl FromStr for DiagnosticPolicy {
+    type Err = ();
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "ignore" => Ok(Self::Ignore),
+            "warn" => Ok(Self::Warn),
+            "bailout" => Ok(Self::Bailout),
+            "error" => Ok(Self::Error),
+            _ => Err(()),
+        }
     }
 }
 
@@ -130,7 +144,14 @@ pub struct PluginOptions {
     pub compilation_mode: CompilationMode,
 
     /// Which resolved diagnostic levels fail the file. See [`PanicThreshold`].
+    #[deprecated(
+        note = "Set categories that should fail the file to DiagnosticPolicy::Error in PluginOptions::diagnostics"
+    )]
     pub panic_threshold: Option<PanicThreshold>,
+
+    /// Select category policies instead of legacy validation switches.
+    /// Omitted categories retain the default check enablement and bailout behavior.
+    pub diagnostics: Option<crate::FxIndexMap<ErrorCategory, DiagnosticPolicy>>,
 
     /// React version (or Meta-internal runtime) the output targets. Selects which
     /// `react/compiler-runtime` module the memo-cache `c` helper is imported from.
@@ -187,10 +208,12 @@ pub struct PluginOptions {
 impl Default for PluginOptions {
     /// The compiler's standard defaults. Override fields with struct-update syntax:
     /// `PluginOptions { ..Default::default() }`.
+    #[expect(deprecated, reason = "the default initializer must include the legacy field")]
     fn default() -> Self {
         PluginOptions {
             compilation_mode: CompilationMode::default(),
             panic_threshold: None,
+            diagnostics: None,
             target: CompilerTarget::default(),
             gating: None,
             dynamic_gating: None,
@@ -298,38 +321,51 @@ impl PluginOptions {
         let output_mode = CompilerOutputMode::from_opts(&self);
         let env = self.environment;
         let mut diagnostic_levels = DiagnosticPolicies::default();
-        // Legacy options distinguish report-only checks from compilation errors.
-        let mut set = |category: Category, flag: Option<bool>| {
-            if let Some(enabled) = flag {
-                diagnostic_levels.set_level(
-                    category,
-                    if enabled { category.legacy_enabled_level() } else { Ignore },
-                );
+        if let Some(overrides) = self.diagnostics {
+            for (category, policy) in overrides {
+                diagnostic_levels.set_level(category, policy);
             }
-        };
-        set(Category::Hooks, env.validate_hooks_usage);
-        set(Category::Refs, env.validate_ref_access_during_render);
-        set(Category::RenderSetState, env.validate_no_set_state_in_render);
-        set(Category::MemoDependencies, env.validate_exhaustive_memoization_dependencies);
-        set(Category::PreserveManualMemo, env.validate_preserve_existing_memoization_guarantees);
-        set(Category::Purity, env.validate_no_impure_functions_in_render);
-        set(Category::VoidUseMemo, env.validate_no_void_use_memo);
-        set(Category::EffectDerivationsOfState, env.validate_no_derived_computations_in_effects);
+        } else {
+            // Legacy options distinguish report-only checks from compilation errors.
+            let mut set = |category: Category, flag: Option<bool>| {
+                if let Some(enabled) = flag {
+                    diagnostic_levels.set_level(
+                        category,
+                        if enabled { category.legacy_enabled_level() } else { Ignore },
+                    );
+                }
+            };
+            set(Category::Hooks, env.validate_hooks_usage);
+            set(Category::Refs, env.validate_ref_access_during_render);
+            set(Category::RenderSetState, env.validate_no_set_state_in_render);
+            set(Category::MemoDependencies, env.validate_exhaustive_memoization_dependencies);
+            set(
+                Category::PreserveManualMemo,
+                env.validate_preserve_existing_memoization_guarantees,
+            );
+            set(Category::Purity, env.validate_no_impure_functions_in_render);
+            set(Category::VoidUseMemo, env.validate_no_void_use_memo);
+            set(
+                Category::EffectDerivationsOfState,
+                env.validate_no_derived_computations_in_effects,
+            );
 
-        if env.validate_no_capitalized_calls.is_some() {
-            set(Category::CapitalizedCalls, Some(true));
-        }
-        if env.validate_exhaustive_effect_dependencies != ExhaustiveEffectDepsMode::Off {
-            set(Category::EffectExhaustiveDependencies, Some(true));
-        }
-        set(Category::EffectSetState, env.validate_no_set_state_in_effects);
-        set(Category::ErrorBoundaries, env.validate_no_jsx_in_try_statements);
-        set(Category::StaticComponents, env.validate_static_components);
-        if env.validate_no_derived_computations_in_effects_exp {
-            // The experimental legacy check is report-only.
-            diagnostic_levels.set_level(Category::EffectDerivationsOfState, Warn);
+            if env.validate_no_capitalized_calls.is_some() {
+                set(Category::CapitalizedCalls, Some(true));
+            }
+            if env.validate_exhaustive_effect_dependencies != ExhaustiveEffectDepsMode::Off {
+                set(Category::EffectExhaustiveDependencies, Some(true));
+            }
+            set(Category::EffectSetState, env.validate_no_set_state_in_effects);
+            set(Category::ErrorBoundaries, env.validate_no_jsx_in_try_statements);
+            set(Category::StaticComponents, env.validate_static_components);
+            if env.validate_no_derived_computations_in_effects_exp {
+                // The experimental legacy check is report-only.
+                diagnostic_levels.set_level(Category::EffectDerivationsOfState, Warn);
+            }
         }
 
+        #[expect(deprecated, reason = "honor thresholds supplied by existing callers")]
         let threshold = match self.panic_threshold.unwrap_or_default() {
             PanicThreshold::None => DiagnosticPolicy::Error,
             PanicThreshold::CriticalErrors => Bailout,

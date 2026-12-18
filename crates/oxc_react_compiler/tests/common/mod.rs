@@ -11,6 +11,7 @@ use oxc_react_compiler::{
 use oxc_span::SourceType;
 
 /// Build the per-fixture `SourceType` + `PluginOptions` from the first-line pragmas.
+#[expect(deprecated, reason = "support panicThreshold fixture pragmas and their default")]
 pub fn parse_pragma(source: &str) -> (SourceType, PluginOptions) {
     // Fail on bailouts while preserving generated code for report-only findings.
     let mut options = PluginOptions {
