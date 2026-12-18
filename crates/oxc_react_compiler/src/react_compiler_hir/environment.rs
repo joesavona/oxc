@@ -50,7 +50,7 @@ type AliasingDiagnosticKey = (IdentifierId, Cow<'static, str>, Cow<'static, str>
 #[derive(Debug, PartialEq, Eq, Hash)]
 struct AliasingDiagnosticInstanceKey {
     identity: DiagnosticId,
-    note: Cow<'static, str>,
+    note: Option<Cow<'static, str>>,
     category: ErrorCategory,
     labels: Vec<AliasingDiagnosticLabelKey>,
 }
@@ -78,10 +78,7 @@ impl AliasingDiagnosticInstanceKey {
 
         Self {
             identity,
-            note: diagnostic
-                .note_override
-                .clone()
-                .unwrap_or_else(|| diagnostic.category.default_note().into()),
+            note: diagnostic.note_override.clone(),
             category: diagnostic.category,
             labels,
         }

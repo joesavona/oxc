@@ -74,8 +74,8 @@ impl CompilerDiagnostic {
         self.help_override.as_deref().unwrap_or_else(|| self.category.default_help())
     }
 
-    pub fn note(&self) -> &str {
-        self.note_override.as_deref().unwrap_or_else(|| self.category.default_note())
+    pub fn note(&self) -> Option<&str> {
+        self.note_override.as_deref()
     }
 
     #[cold]
@@ -93,7 +93,7 @@ impl CompilerDiagnostic {
             .with_error_code(ErrorCategory::CODE_SCOPE, category.as_str())
             .with_help(self.help_override.unwrap_or_else(|| category.default_help().into()))
             .with_url(category.documentation_url());
-        diagnostic.note = self.note_override.or_else(|| Some(category.default_note().into()));
+        diagnostic.note = self.note_override;
         diagnostic.labels = self.labels;
         diagnostic
     }

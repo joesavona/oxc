@@ -141,6 +141,7 @@ fn run_compiler<'a, const EMIT: bool>(
             &options.diagnostic_levels,
             None,
             false,
+            "React Compiler skipped optimizing this file",
         );
         return if level == DiagnosticPolicy::Error { Err(file) } else { Ok((None, file)) };
     }

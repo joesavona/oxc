@@ -471,7 +471,7 @@ struct DiagnosticKey<'a> {
     message: &'a str,
     labels: SmallVec<[DiagnosticLabelKey<'a>; 2]>,
     help: &'a str,
-    note: &'a str,
+    note: Option<&'a str>,
     category: ErrorCategory,
 }
 
