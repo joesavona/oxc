@@ -16,7 +16,7 @@ use crate::diagnostics::{self, Diagnostics, FileDiagnostics};
 use crate::scope::ScopeResolver;
 
 use super::suppression::SuppressionRange;
-use crate::options::{CompilerTarget, PluginOptions};
+use crate::options::{CompilerTarget, ResolvedPluginOptions};
 
 /// An import specifier tracked by ProgramContext.
 /// Corresponds to NonLocalImportSpecifier in the TS compiler.
@@ -32,7 +32,7 @@ pub struct NonLocalImportSpecifier<'a> {
 pub struct ProgramContext<'a> {
     allocator: &'a Allocator,
     pub source_text: &'a str,
-    pub opts: PluginOptions,
+    pub opts: ResolvedPluginOptions,
     pub react_runtime_module: Cow<'static, str>,
     pub suppressions: Vec<SuppressionRange>,
     pub has_module_scope_opt_out: bool,
@@ -54,7 +54,7 @@ impl<'a> ProgramContext<'a> {
     pub fn new(
         allocator: &'a Allocator,
         source_text: &'a str,
-        opts: PluginOptions,
+        opts: ResolvedPluginOptions,
         suppressions: Vec<SuppressionRange>,
         has_module_scope_opt_out: bool,
     ) -> Self {

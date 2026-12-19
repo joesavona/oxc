@@ -14,6 +14,8 @@ use oxc_syntax::reference::ReferenceId;
 use oxc_syntax::symbol::SymbolId;
 
 use crate::diagnostics::{self, CompilerDiagnostic, Diagnostic, Diagnostics, ErrorCategory};
+use crate::options::DiagnosticPolicies;
+
 use crate::react_compiler_hir::default_module_type_provider::default_module_type_provider;
 use crate::react_compiler_hir::environment_config::EnvironmentConfig;
 use crate::react_compiler_hir::globals;
@@ -155,11 +157,6 @@ pub struct Environment<'a> {
     // `for` initializers.
     pub(crate) promoted_declarations: FxHashSet<DeclarationId>,
 
-    // Config flags for validation passes (kept for backwards compat with existing pipeline code)
-    pub validate_preserve_existing_memoization_guarantees: bool,
-    pub validate_no_set_state_in_render: bool,
-    pub enable_preserve_existing_memoization_guarantees: bool,
-
     // Type system registries
     globals: GlobalRegistry<'a>,
     pub shapes: ShapeRegistry<'a>,
@@ -168,6 +165,7 @@ pub struct Environment<'a> {
 
     // Environment configuration (feature flags, custom hooks, etc.)
     pub config: EnvironmentConfig,
+    pub policies: DiagnosticPolicies,
 
     // Cached default hook types (lazily initialized)
     default_nonmutating_hook: Option<Global<'a>>,
@@ -201,7 +199,11 @@ impl<'a> Environment<'a> {
     ///
     /// Initializes the shape and global registries, registers custom hooks,
     /// and sets up the module type cache.
-    pub fn with_config(allocator: &'a Allocator, config: EnvironmentConfig) -> Self {
+    pub fn with_config(
+        allocator: &'a Allocator,
+        config: EnvironmentConfig,
+        policies: DiagnosticPolicies,
+    ) -> Self {
         let mut shapes = ShapeRegistry::with_base(globals::base_shapes(), allocator);
         let mut global_registry = GlobalRegistry::with_base(globals::base_globals());
 
@@ -263,11 +265,7 @@ impl<'a> Environment<'a> {
             renames: FxHashMap::default(),
             hoisted_identifiers: FxHashSet::default(),
             promoted_declarations: FxHashSet::default(),
-            validate_preserve_existing_memoization_guarantees: config
-                .validate_preserve_existing_memoization_guarantees,
-            validate_no_set_state_in_render: config.validate_no_set_state_in_render,
-            enable_preserve_existing_memoization_guarantees: config
-                .enable_preserve_existing_memoization_guarantees,
+            policies,
             globals: global_registry,
             shapes,
             module_types,

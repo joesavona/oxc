@@ -43,7 +43,7 @@ use super::suppression::filter_suppressions_that_affect_function;
 use super::suppression::find_program_suppressions;
 use super::suppression::suppressions_to_diagnostics;
 use crate::options::{
-    CompilationMode, CompilerOutputMode, GatingConfig, PanicThreshold, PluginOptions,
+    CompilationMode, CompilerOutputMode, GatingConfig, PanicThreshold, ResolvedPluginOptions,
 };
 use oxc_str::{Ident, Str};
 
@@ -102,7 +102,7 @@ enum CompileSourceKind {
 /// Also checks for dynamic gating directives (`use memo if(...)`)
 fn try_find_directive_enabling_memoization<'a>(
     directives: &[BodyDirective<'a>],
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Result<Option<&'a str>, Diagnostics> {
     // Check standard opt-in directives
     let opt_in = directives.iter().find(|d| OPT_IN_DIRECTIVES.contains(&d.value.as_str()));
@@ -140,7 +140,7 @@ struct DynamicGatingResult<'a> {
 /// Returns the directive and gating config if found, or an error if malformed.
 fn find_directives_dynamic_gating<'a>(
     directives: &[BodyDirective<'a>],
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Result<Option<DynamicGatingResult<'a>>, Diagnostics> {
     let dynamic_gating = match &opts.dynamic_gating {
         Some(dg) => dg,
@@ -867,7 +867,7 @@ fn get_react_function_type(
     body_directives: &[BodyDirective<'_>],
     is_declaration: bool,
     parent_callee_name: Option<&str>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
     is_component_declaration: bool,
     is_hook_declaration: bool,
 ) -> Option<ReactFunctionType> {
@@ -1399,7 +1399,7 @@ fn try_make_compile_source<'b, 'a>(
     name: Option<&str>,
     original_kind: OriginalFnKind,
     parent_callee_name: Option<&str>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
     already_compiled: &mut FxHashSet<ScopeId>,
 ) -> Option<CompileSource<'b, 'a>> {
     let (params, body, span, body_directives) = match fn_node {
@@ -1487,7 +1487,7 @@ fn get_declarator_name<'ast>(decl: &VariableDeclarator<'ast>) -> Option<&'ast st
 /// are entered only structurally (their bodies carry no compilable functions for
 /// discovery — matching the Babel bridge, which extracted no metadata for them).
 struct DiscoveryWalker<'a, 'b, 'ast> {
-    opts: &'a PluginOptions,
+    opts: &'a ResolvedPluginOptions,
     already_compiled: FxHashSet<ScopeId>,
     queue: Vec<CompileSource<'b, 'ast>>,
     scope_stack: Vec<ScopeId>,
@@ -1497,7 +1497,7 @@ struct DiscoveryWalker<'a, 'b, 'ast> {
 }
 
 impl<'a, 'b, 'ast> DiscoveryWalker<'a, 'b, 'ast> {
-    fn new(opts: &'a PluginOptions) -> Self {
+    fn new(opts: &'a ResolvedPluginOptions) -> Self {
         Self {
             opts,
             already_compiled: FxHashSet::default(),
@@ -2118,7 +2118,7 @@ impl<'a, 'b, 'ast> DiscoveryWalker<'a, 'b, 'ast> {
 /// `Program` directly. See [`DiscoveryWalker`] for the traversal semantics.
 fn find_functions_to_compile<'b, 'ast>(
     program: &'b Program<'ast>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Vec<CompileSource<'b, 'ast>> {
     let mut walker = DiscoveryWalker::new(opts);
     walker.walk_program(program);
@@ -2145,7 +2145,11 @@ fn find_functions_to_compile<'b, 'ast>(
 ///
 /// Over-approximation is fine (the walk then finds an empty queue); a missed
 /// witness is not, since a skipped file is never compiled.
-fn may_have_functions_to_compile(semantic: &Semantic, opts: &PluginOptions, precise: bool) -> bool {
+fn may_have_functions_to_compile(
+    semantic: &Semantic,
+    opts: &ResolvedPluginOptions,
+    precise: bool,
+) -> bool {
     // 'all' mode compiles every top-level function; always walk.
     if opts.compilation_mode == CompilationMode::All {
         return true;
@@ -3333,7 +3337,7 @@ pub fn compile_program<'a, const EMIT: bool>(
     allocator: &'a Allocator,
     semantic: &Semantic<'_>,
     program: &Program<'a>,
-    options: PluginOptions,
+    options: ResolvedPluginOptions,
     mut outcomes: Option<&mut Vec<FunctionCompilationOutcome>>,
 ) -> ProgramResult<'a> {
     // Find all functions to compile. An empty queue means no work, so return
@@ -3348,15 +3352,16 @@ pub fn compile_program<'a, const EMIT: bool>(
     }
 
     // Compute output mode once, up front
-    let output_mode = CompilerOutputMode::from_opts(&options);
+    let output_mode = options.output_mode();
 
     // Don't check for ESLint suppressions if both validations are enabled: the
     // compiler then validates what the suppressed React rules would have.
     // Ported from upstream `main`: `compiler/crates/react_compiler/src/entrypoint/program.rs`
     // (react@03e775554a, #36173), which ports `Entrypoint/Program.ts` from
     // react@fca172e3f3 (#35184, "Ignore ESLint suppressions when ValidateMemoDeps enabled").
-    let validate_exhaustive = options.environment.validate_exhaustive_memoization_dependencies;
-    let validate_hooks = options.environment.validate_hooks_usage;
+    let validate_exhaustive =
+        options.diagnostic_levels.enabled(crate::ErrorCategory::MemoDependencies);
+    let validate_hooks = options.diagnostic_levels.enabled(crate::ErrorCategory::Hooks);
     let comments = &program.comments;
     let source_text = program.source_text;
     let flow_suppressions = options.flow_suppressions;

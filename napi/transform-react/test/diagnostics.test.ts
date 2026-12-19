@@ -56,3 +56,11 @@ it.each([
     expect(build.code).toContain("react/compiler-runtime");
   }
 });
+
+it("rejects disabling hook validation with legacy options", () => {
+  const result = transformSync("empty.js", "", {
+    reactCompiler: { environment: { validateHooksUsage: false } },
+  });
+  expect(result.fatal).toBe(true);
+  expect(result.errors[0].message).toContain("requires at least `bailout`");
+});

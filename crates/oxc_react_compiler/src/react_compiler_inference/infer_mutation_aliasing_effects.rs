@@ -13,6 +13,7 @@
 
 use std::borrow::Cow;
 
+use crate::ErrorCategory;
 use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_utils::FxIndexMap;
 use crate::react_compiler_utils::OrderedMap;
@@ -2592,7 +2593,7 @@ fn compute_effects_for_legacy_signature<'a>(
     // (oxc-project/oxc#29094). Always-impure functions such as `Date.now()` are
     // unchanged.
     if signature.impure
-        && env.config.validate_no_impure_functions_in_render
+        && env.policies.enabled(ErrorCategory::Purity)
         && (!signature.impure_if_no_args || (args.is_empty() && state.is_render_time))
     {
         let diagnostic =
@@ -2925,6 +2926,9 @@ fn compute_effects_for_aliasing_signature_config<'a>(
                 }
             }
             AliasingEffectConfig::Impure { place } => {
+                if !env.policies.enabled(ErrorCategory::Purity) {
+                    continue;
+                }
                 let values = substitutions.get(*place).cloned().unwrap_or_default();
                 for v in values {
                     let error = env.intern_aliasing_diagnostic(

@@ -22,6 +22,7 @@ use oxc_allocator::Allocator;
 use oxc_allocator::ArenaVec;
 use oxc_allocator::CloneIn;
 
+use crate::ErrorCategory;
 use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::ArrayElement;
 use crate::react_compiler_hir::DependencyPathEntry;
@@ -101,9 +102,9 @@ pub fn drop_manual_memoization<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
 ) -> Result<(), Diagnostic> {
-    let is_validation_enabled = env.validate_preserve_existing_memoization_guarantees
-        || env.validate_no_set_state_in_render
-        || env.enable_preserve_existing_memoization_guarantees;
+    let is_validation_enabled = env.policies.enabled(ErrorCategory::PreserveManualMemo)
+        || env.policies.enabled(ErrorCategory::RenderSetState)
+        || env.config.enable_preserve_existing_memoization_guarantees;
 
     let optionals = find_optional_places(func)?;
     let mut sidemap = IdentifierSidemap {

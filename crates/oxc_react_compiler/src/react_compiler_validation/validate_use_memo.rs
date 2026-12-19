@@ -2,6 +2,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_index::IndexSlice;
 
+use crate::ErrorCategory;
 use crate::diagnostics::{self, Diagnostics};
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::visitors::{
@@ -23,7 +24,7 @@ pub fn validate_use_memo(func: &HirFunction, env: &mut Environment) -> Diagnosti
         &env.functions,
         &env.identifiers,
         &mut env.errors,
-        env.config.validate_no_void_use_memo,
+        env.policies.enabled(ErrorCategory::VoidUseMemo),
     )
 }
 

@@ -20,7 +20,7 @@
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::diagnostics::Diagnostic;
-use crate::options::PluginOptions;
+use crate::options::ResolvedPluginOptions;
 use crate::react_compiler::entrypoint::program::find_directive_disabling_memoization;
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::visitors::{
@@ -52,7 +52,7 @@ pub fn plan_captured_closure_outlining<'a>(
     func: &ReactiveFunction<'a>,
     env: &Environment<'a>,
     fbt_operands: &FxHashSet<IdentifierId>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Result<ClosureOutlinePlan, Diagnostic> {
     // Cheap early exit: a retention hazard requires at least one closure inside
     // a surviving reactive scope.
@@ -779,7 +779,7 @@ struct ClosureCandidateState {
 struct ClosureCandidateVisitor<'a, 'e> {
     env: &'e Environment<'a>,
     fbt_operands: &'e FxHashSet<IdentifierId>,
-    opts: &'e PluginOptions,
+    opts: &'e ResolvedPluginOptions,
     facts: &'e FunctionFacts,
 }
 
@@ -1012,7 +1012,7 @@ fn collect_closure_candidates<'a>(
     func: &ReactiveFunction<'a>,
     env: &Environment<'a>,
     fbt_operands: &FxHashSet<IdentifierId>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
     facts: &FunctionFacts,
 ) -> Vec<ClosureCandidate> {
     let mut ready_decls: FxHashSet<DeclarationId> = FxHashSet::default();

@@ -166,12 +166,9 @@ fn skips_non_react_code() {
     assert!(!result.changed, "non-React code must not be transformed");
 }
 
-/// Options under which ESLint suppressions are consulted: like upstream, they are
-/// ignored while both `validate_hooks_usage` and
-/// `validate_exhaustive_memoization_dependencies` are enabled.
 fn suppression_checked_options() -> PluginOptions {
     let mut options = PluginOptions::default();
-    options.environment.validate_exhaustive_memoization_dependencies = false;
+    options.environment.validate_exhaustive_memoization_dependencies = Some(false);
     options
 }
 

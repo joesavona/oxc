@@ -15,7 +15,7 @@ use rustc_hash::FxHashMap;
 use rustc_hash::FxHashSet;
 
 use crate::diagnostics::{self, Diagnostic};
-use crate::options::PluginOptions;
+use crate::options::ResolvedPluginOptions;
 use crate::react_compiler_hir::ArrayElement;
 use crate::react_compiler_hir::ArrayPattern;
 use crate::react_compiler_hir::BlockId;
@@ -79,7 +79,7 @@ pub fn codegen_function<'a>(
     env: &mut Environment<'a>,
     unique_identifiers: IdentHashSet<'a>,
     fbt_operands: FxHashSet<IdentifierId>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Result<crate::react_compiler::entrypoint::compile_result::CodegenFunction<'a>, Diagnostic> {
     use crate::react_compiler::entrypoint::compile_result::CodegenFunction as OxcCodegenFunction;
     use oxc_span::SPAN;
@@ -200,7 +200,7 @@ fn ox_codegen_outlined<'a>(
     ast: &oxc_ast::builder::AstBuilder<'a>,
     env: &mut Environment<'a>,
     fbt_operands: FxHashSet<IdentifierId>,
-    opts: &PluginOptions,
+    opts: &ResolvedPluginOptions,
 ) -> Result<Vec<crate::react_compiler::entrypoint::compile_result::OutlinedFunction<'a>>, Diagnostic>
 {
     use crate::react_compiler::entrypoint::compile_result::OutlinedFunction as OxcOutlinedFunction;
