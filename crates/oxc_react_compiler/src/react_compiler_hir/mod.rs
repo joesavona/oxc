@@ -15,6 +15,7 @@ pub mod visitors;
 use std::fmt;
 use std::sync::Arc;
 
+use crate::diagnostics::Diagnostic;
 use crate::react_compiler_utils::OrderedMap;
 use crate::react_compiler_utils::ordered_map::{ArenaOrderedMap, ArenaOrderedSet};
 pub use assert_consistent_identifiers::assert_consistent_identifiers;
@@ -25,7 +26,6 @@ pub use assert_valid_block_nesting::assert_valid_block_nesting;
 pub(crate) use assert_valid_block_nesting::{get_scopes, recursively_traverse_items};
 use oxc_allocator::{Allocator, ArenaVec, CloneIn, CloneInOptions};
 use oxc_ast::ast::*;
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_index::define_nonmax_u32_index_type;
 use oxc_str::{Ident, JSStr, Str};
 use oxc_syntax::number::ToJsString;
@@ -1542,7 +1542,7 @@ pub enum AliasingEffect<'a> {
     /// Mutation of a value known to be frozen (error).
     ///
     /// `error` references the diagnostic interned on `Environment`; the
-    /// `OxcDiagnostic` itself is held out-of-band so this effect stays
+    /// `Diagnostic` itself is held out-of-band so this effect stays
     /// `Copy`/non-`Drop` and can be arena-allocated.
     MutateFrozen { place: Place, error: AliasingDiagnostic },
     /// Mutation of a global value (error).
@@ -2578,7 +2578,7 @@ pub fn is_start_transition_type(ty: &Type) -> bool {
     matches!(ty, Type::Function { shape_id: Some(id), .. } if *id == object_shape::BUILT_IN_START_TRANSITION_ID)
 }
 
-fn is_hook_or_use_call(value: &InstructionValue, env: &Environment) -> Result<bool, OxcDiagnostic> {
+fn is_hook_or_use_call(value: &InstructionValue, env: &Environment) -> Result<bool, Diagnostic> {
     let callee = match value {
         InstructionValue::CallExpression { callee, .. } => callee,
         InstructionValue::MethodCall { property, .. } => property,
@@ -2593,14 +2593,14 @@ fn is_hook_or_use_call(value: &InstructionValue, env: &Environment) -> Result<bo
 pub fn contains_hook_or_use<'a>(
     func: &HirFunction<'a>,
     env: &Environment<'a>,
-) -> Result<bool, OxcDiagnostic> {
+) -> Result<bool, Diagnostic> {
     has_matching_instruction(func, env, |instr| is_hook_or_use_call(&instr.value, env))
 }
 
 pub fn instruction_contains_hook_or_use(
     value: &InstructionValue,
     env: &Environment,
-) -> Result<bool, OxcDiagnostic> {
+) -> Result<bool, Diagnostic> {
     match value {
         InstructionValue::FunctionExpression { lowered_func, .. }
         | InstructionValue::ObjectMethod { lowered_func, .. } => {

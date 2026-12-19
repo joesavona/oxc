@@ -12,9 +12,7 @@
 
 use oxc_index::IndexVec;
 
-use oxc_diagnostics::OxcDiagnostic;
-
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::{
     ArrayElement, BlockId, HirFunction, InstructionValue, ObjectPropertyKey,
@@ -33,7 +31,7 @@ use crate::react_compiler_ssa::eliminate_redundant_phi;
 pub fn prune_maybe_throws<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let terminal_mapping = prune_maybe_throws_impl(func);
     if let Some(terminal_mapping) = terminal_mapping {
         // If terminals have changed then blocks may have become newly unreachable.

@@ -12,10 +12,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{ImportDeclarationSpecifier, Program, Statement};
 use oxc_str::{Ident, IdentHashSet, format_ident};
 
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostics, FileDiagnostics};
 use crate::scope::ScopeResolver;
-
-use oxc_diagnostics::Diagnostics;
 
 use super::suppression::SuppressionRange;
 use crate::options::{CompilerTarget, PluginOptions};
@@ -40,7 +38,7 @@ pub struct ProgramContext<'a> {
     pub has_module_scope_opt_out: bool,
     /// Diagnostics (errors/warnings) accumulated during compilation. Fatality is
     /// decided separately by `panicThreshold`.
-    pub diagnostics: Diagnostics,
+    pub diagnostics: FileDiagnostics,
     // Pre-resolved import local names for codegen
     pub instrument_fn_name: Option<Ident<'a>>,
     pub instrument_gating_name: Option<Ident<'a>>,
@@ -68,7 +66,7 @@ impl<'a> ProgramContext<'a> {
             react_runtime_module,
             suppressions,
             has_module_scope_opt_out,
-            diagnostics: Diagnostics::new(),
+            diagnostics: FileDiagnostics::new(),
             instrument_fn_name: None,
             instrument_gating_name: None,
             hook_guard_name: None,

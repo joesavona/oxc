@@ -4,9 +4,7 @@ use std::fmt::Formatter;
 
 use oxc_index::IndexSlice;
 
-use oxc_diagnostics::{Diagnostics, OxcDiagnostic};
-
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic, Diagnostics};
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::visitors::{each_instruction_value_lvalue, each_pattern_operand};
 use crate::react_compiler_hir::{
@@ -39,7 +37,7 @@ type IdentifierKinds = FxHashMap<IdentifierId, (Place, VarRefKind)>;
 pub fn validate_context_variable_lvalues(
     func: &HirFunction,
     env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     validate_context_variable_lvalues_with_errors(
         func,
         &env.functions,
@@ -56,7 +54,7 @@ fn validate_context_variable_lvalues_with_errors(
     functions: &IndexSlice<FunctionId, [HirFunction]>,
     identifiers: &IndexSlice<IdentifierId, [Identifier]>,
     errors: &mut Diagnostics,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let mut identifier_kinds: IdentifierKinds = FxHashMap::default();
     validate_context_variable_lvalues_impl(
         func,
@@ -73,7 +71,7 @@ fn validate_context_variable_lvalues_impl(
     functions: &IndexSlice<FunctionId, [HirFunction]>,
     identifiers: &IndexSlice<IdentifierId, [Identifier]>,
     errors: &mut Diagnostics,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let mut inner_function_ids: Vec<FunctionId> = Vec::new();
 
     for (_block_id, block) in &func.body.blocks {
@@ -165,7 +163,7 @@ fn visit(
     kind: VarRefKind,
     env_identifiers: &IndexSlice<IdentifierId, [Identifier]>,
     errors: &mut Diagnostics,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     if let Some((prev_place, prev_kind)) = identifiers.get(&place.identifier) {
         let was_context = *prev_kind == VarRefKind::Context;
         let is_context = kind == VarRefKind::Context;

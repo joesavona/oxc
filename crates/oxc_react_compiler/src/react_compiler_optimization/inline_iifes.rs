@@ -40,9 +40,9 @@
 //!
 //! Analogous to TS `Inference/InlineImmediatelyInvokedFunctionExpressions.ts`.
 
+use crate::diagnostics::Diagnostic;
 use crate::react_compiler_utils::ordered_map::ArenaOrderedSet;
 use oxc_allocator::{ArenaVec, CloneIn};
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_str::format_ident;
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -64,7 +64,7 @@ use crate::react_compiler_optimization::merge_consecutive_blocks::merge_consecut
 pub fn inline_immediately_invoked_function_expressions<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     // Track all function expressions that are assigned to a temporary
     let mut functions: FxHashMap<IdentifierId, FunctionId> = FxHashMap::default();
     // Functions that are inlined (by identifier id of the callee)

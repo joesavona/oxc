@@ -32,9 +32,7 @@
 //!
 //! Analogous to TS `ReactiveScopes/FlattenScopesWithHooksOrUseHIR.ts`.
 
-use oxc_diagnostics::OxcDiagnostic;
-
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::{
     BlockId, HirFunction, InstructionValue, Terminal, instruction_contains_hook_or_use,
@@ -48,7 +46,7 @@ use crate::react_compiler_inference::is_known_pure_tagged_template;
 pub fn flatten_scopes_with_hooks_or_use_hir(
     func: &mut HirFunction,
     env: &Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let mut active_scopes: Vec<ActiveScope> = Vec::new();
     let mut prune: Vec<BlockId> = Vec::new();
 

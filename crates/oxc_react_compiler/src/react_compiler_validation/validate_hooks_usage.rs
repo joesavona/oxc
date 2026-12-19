@@ -12,9 +12,7 @@
 
 use std::iter::once;
 
-use oxc_diagnostics::OxcDiagnostic;
-
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::dominator::compute_unconditional_blocks;
 use crate::react_compiler_hir::environment::{Environment, is_hook_name};
 use crate::react_compiler_hir::object_shape::HookKind;
@@ -83,7 +81,7 @@ fn get_hook_kind_for_id<'a>(
     identifiers: &IndexSlice<IdentifierId, [Identifier]>,
     types: &IndexSlice<TypeId, [Type]>,
     env: &'a Environment,
-) -> Result<Option<&'a HookKind>, OxcDiagnostic> {
+) -> Result<Option<&'a HookKind>, Diagnostic> {
     let identifier = &identifiers[identifier_id];
     let ty = &types[identifier.type_];
     env.get_hook_kind_for_type(ty)
@@ -92,9 +90,9 @@ fn get_hook_kind_for_id<'a>(
 fn visit_place(
     place: &Place,
     value_kinds: &ValueKinds,
-    errors_by_span: &mut FxIndexMap<Span, OxcDiagnostic>,
+    errors_by_span: &mut FxIndexMap<Span, Diagnostic>,
     env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let kind = value_kinds[place.identifier];
     if kind == Some(Kind::KnownHook) {
         record_invalid_hook_usage_error(place, errors_by_span, env)?;
@@ -105,9 +103,9 @@ fn visit_place(
 fn record_conditional_hook_error(
     place: &Place,
     value_kinds: &mut ValueKinds,
-    errors_by_span: &mut FxIndexMap<Span, OxcDiagnostic>,
+    errors_by_span: &mut FxIndexMap<Span, Diagnostic>,
     env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     value_kinds[place.identifier] = Some(Kind::Error);
     if let Some(span) = place.span {
         let diagnostic = diagnostics::conditional_hook(Some(span));
@@ -123,9 +121,9 @@ fn record_conditional_hook_error(
 
 fn record_invalid_hook_usage_error(
     place: &Place,
-    errors_by_span: &mut FxIndexMap<Span, OxcDiagnostic>,
+    errors_by_span: &mut FxIndexMap<Span, Diagnostic>,
     env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     if let Some(span) = place.span {
         if !errors_by_span.contains_key(&span) {
             errors_by_span.insert(span, diagnostics::hook_used_as_value(Some(span)));
@@ -139,9 +137,9 @@ fn record_invalid_hook_usage_error(
 fn record_dynamic_hook_usage_error(
     place: &Place,
     origin_span: Option<Span>,
-    errors_by_span: &mut FxIndexMap<Span, OxcDiagnostic>,
+    errors_by_span: &mut FxIndexMap<Span, Diagnostic>,
     env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     if let Some(span) = place.span {
         if !errors_by_span.contains_key(&span) {
             errors_by_span.insert(span, diagnostics::dynamic_hook(Some(span), origin_span));
@@ -157,9 +155,9 @@ fn validate_hook_call(
     is_unconditional: bool,
     value_kinds: &mut ValueKinds,
     value_origins: &ValueOrigins,
-    errors_by_span: &mut FxIndexMap<Span, OxcDiagnostic>,
+    errors_by_span: &mut FxIndexMap<Span, Diagnostic>,
     env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let callee_kind = get_kind_for_place(callee, value_kinds, &env.identifiers);
     let is_hook_callee = callee_kind == Kind::KnownHook || callee_kind == Kind::PotentialHook;
     if is_hook_callee && !is_unconditional {
@@ -176,13 +174,10 @@ fn validate_hook_call(
 }
 
 /// Validates hooks usage rules for a function.
-pub fn validate_hooks_usage(
-    func: &HirFunction,
-    env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+pub fn validate_hooks_usage(func: &HirFunction, env: &mut Environment) -> Result<(), Diagnostic> {
     let unconditional_blocks =
         compute_unconditional_blocks(func, env.next_block_id().index() as u32)?;
-    let mut errors_by_span: FxIndexMap<Span, OxcDiagnostic> = FxIndexMap::default();
+    let mut errors_by_span: FxIndexMap<Span, Diagnostic> = FxIndexMap::default();
     let mut value_kinds: ValueKinds = IndexVec::from_vec(vec![None; env.identifiers.len()]);
     let mut value_origins: ValueOrigins = IndexVec::from_vec(vec![None; env.identifiers.len()]);
 
@@ -424,10 +419,7 @@ pub fn validate_hooks_usage(
 /// Visit a function expression to check for hook calls inside it.
 /// Processes instructions in order, visiting nested functions immediately
 /// (before processing subsequent calls) to match TS error ordering.
-fn visit_function_expression(
-    env: &mut Environment,
-    func_id: FunctionId,
-) -> Result<(), OxcDiagnostic> {
+fn visit_function_expression(env: &mut Environment, func_id: FunctionId) -> Result<(), Diagnostic> {
     // Collect items in instruction order to process them sequentially.
     // Each item is either a call to check or a nested function to visit.
     enum Item {
@@ -518,9 +510,9 @@ fn hook_kind_display(kind: &HookKind) -> &'static str {
 fn visit_all_operands(
     value: &InstructionValue,
     value_kinds: &ValueKinds,
-    errors_by_span: &mut FxIndexMap<Span, OxcDiagnostic>,
+    errors_by_span: &mut FxIndexMap<Span, Diagnostic>,
     env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let operands = visitors::each_instruction_value_operand(value, &*env);
     for place in &operands {
         visit_place(place, value_kinds, errors_by_span, env)?;

@@ -4,11 +4,10 @@ use std::mem::{replace, take};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_allocator::{Allocator, ArenaVec, CloneIn};
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_index::IndexSlice;
 use oxc_str::Ident;
 
-use crate::diagnostics::{self, ErrorCategory};
+use crate::diagnostics::{self, Diagnostic, ErrorCategory};
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::environment_config::ExhaustiveEffectDepsMode;
 use crate::react_compiler_hir::visitors::{
@@ -35,7 +34,7 @@ use oxc_span::Span;
 pub fn validate_exhaustive_dependencies(
     func: &mut HirFunction,
     env: &mut Environment,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let reactive = collect_reactive_identifiers(func, &env.functions);
 
     let mut temporaries: FxHashMap<IdentifierId, Temporary> = FxHashMap::default();
@@ -171,7 +170,7 @@ struct Callbacks<'s, 'a> {
     validate_memo: bool,
     validate_effect: ExhaustiveEffectDepsMode,
     reactive: &'s FxHashSet<IdentifierId>,
-    diagnostics: Vec<OxcDiagnostic>,
+    diagnostics: Vec<Diagnostic>,
     /// manual_memo_ids that had validation errors (to set has_invalid_deps)
     invalid_memo_ids: FxHashSet<u32>,
 }
@@ -459,7 +458,7 @@ fn collect_dependencies<'a>(
     callbacks: &mut Option<&mut Callbacks<'_, 'a>>,
     is_function_expression: bool,
     alloc: &'a Allocator,
-) -> Result<Temporary<'a>, OxcDiagnostic> {
+) -> Result<Temporary<'a>, Diagnostic> {
     let optionals = find_optional_places(func);
     let mut locals: FxHashSet<IdentifierId> = FxHashSet::default();
 
@@ -1114,7 +1113,7 @@ fn validate_dependencies(
     exhaustive_deps_report_mode: &str,
     identifiers: &IndexSlice<IdentifierId, [Identifier<'_>]>,
     types: &IndexSlice<TypeId, [Type<'_>]>,
-) -> Result<Option<OxcDiagnostic>, OxcDiagnostic> {
+) -> Result<Option<Diagnostic>, Diagnostic> {
     // Sort dependencies by name and path
     inferred.sort_unstable_by(|a, b| {
         match (a, b) {
@@ -1490,7 +1489,7 @@ fn create_diagnostic(
     category: ErrorCategory,
     missing: &[&InferredDependency],
     extra: &[&ManualMemoDependency],
-) -> Result<OxcDiagnostic, OxcDiagnostic> {
+) -> Result<Diagnostic, Diagnostic> {
     let missing_str = if !missing.is_empty() { Some("missing") } else { None };
     let extra_str = if !extra.is_empty() { Some("extra") } else { None };
 

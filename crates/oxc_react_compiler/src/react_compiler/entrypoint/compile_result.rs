@@ -1,9 +1,24 @@
 use oxc_diagnostics::Diagnostics;
 use oxc_span::Span;
 
+use crate::diagnostics::{FileDiagnostic, FileDiagnostics};
 use crate::react_compiler_hir::ReactFunctionType;
 
 use super::program::CompileOutput;
+
+pub(crate) type ProgramResult<'a> =
+    Result<(Option<Box<CompileOutput<'a>>>, FileDiagnostics), FileDiagnostics>;
+
+impl<'a> From<ProgramResult<'a>> for CompileResult<'a> {
+    fn from(result: ProgramResult<'a>) -> Self {
+        let render =
+            |file: FileDiagnostics| file.into_iter().map(FileDiagnostic::into_oxc).collect();
+        match result {
+            Ok((output, diagnostics)) => Self::Success { output, diagnostics: render(diagnostics) },
+            Err(diagnostics) => Self::Fatal { diagnostics: render(diagnostics) },
+        }
+    }
+}
 
 /// Main result type returned by the compile function.
 #[must_use]

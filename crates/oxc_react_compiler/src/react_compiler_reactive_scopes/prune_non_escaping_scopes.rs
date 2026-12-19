@@ -11,9 +11,7 @@
 use rustc_hash::FxHashMap;
 use rustc_hash::FxHashSet;
 
-use oxc_diagnostics::OxcDiagnostic;
-
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::ArrayPatternElement;
 use crate::react_compiler_hir::DeclarationId;
 use crate::react_compiler_hir::Effect;
@@ -61,7 +59,7 @@ type ScopeMemoNodes = FxHashMap<ScopeId, (Vec<DeclarationId>, bool)>;
 pub fn prune_non_escaping_scopes<'a>(
     func: &mut ReactiveFunction<'a>,
     env: &mut Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     // First build up a map of which instructions are involved in creating which values,
     // and which values are returned.
     let mut state = CollectState::new();
@@ -988,7 +986,7 @@ impl<'a, 'e> ReactiveFunctionVisitor<'a> for CollectDependenciesVisitor<'a, 'e> 
 
 fn compute_memoized_identifiers(
     state: &CollectState,
-) -> Result<FxHashSet<DeclarationId>, OxcDiagnostic> {
+) -> Result<FxHashSet<DeclarationId>, Diagnostic> {
     let mut memoized = FxHashSet::default();
 
     // We need mutable access to the nodes, so we clone the state into mutable structures
@@ -1021,7 +1019,7 @@ fn compute_memoized_identifiers(
         identifier_nodes: &mut IdentifierMemoNodes,
         scope_nodes: &mut ScopeMemoNodes,
         memoized: &mut FxHashSet<DeclarationId>,
-    ) -> Result<bool, OxcDiagnostic> {
+    ) -> Result<bool, Diagnostic> {
         let Some(&(level, _, _, _, seen)) = identifier_nodes.get(&id) else {
             return Err(diagnostics::invariant_expected_node_all_identifiers(id.index()));
         };
@@ -1068,7 +1066,7 @@ fn compute_memoized_identifiers(
         identifier_nodes: &mut IdentifierMemoNodes,
         scope_nodes: &mut ScopeMemoNodes,
         memoized: &mut FxHashSet<DeclarationId>,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         // A scope can be associated with an identifier (via a reassignment or a
         // return inside the scope) without any of its own declarations having
         // been visited as a memoization input, in which case no node was ever
@@ -1121,7 +1119,7 @@ impl<'a, 'e> ReactiveFunctionTransform<'a> for PruneScopesTransform<'a, 'e> {
         &mut self,
         scope: &mut ReactiveScopeBlock<'a>,
         state: &mut FxHashSet<DeclarationId>,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         self.visit_scope(scope, state)?;
 
         let scope_id = scope.scope;
@@ -1156,7 +1154,7 @@ impl<'a, 'e> ReactiveFunctionTransform<'a> for PruneScopesTransform<'a, 'e> {
         &mut self,
         instruction: &mut ReactiveInstruction<'a>,
         state: &mut FxHashSet<DeclarationId>,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         self.traverse_instruction(instruction, state)?;
 
         match &mut instruction.value {

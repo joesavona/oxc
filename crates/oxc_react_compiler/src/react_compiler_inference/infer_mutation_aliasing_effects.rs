@@ -13,7 +13,7 @@
 
 use std::borrow::Cow;
 
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_utils::FxIndexMap;
 use crate::react_compiler_utils::OrderedMap;
 use rustc_hash::FxHashMap;
@@ -22,7 +22,6 @@ use rustc_hash::FxHashSet;
 use oxc_allocator::Allocator;
 use oxc_allocator::ArenaVec;
 use oxc_allocator::CloneIn;
-use oxc_diagnostics::OxcDiagnostic;
 
 use crate::react_compiler_hir::AliasingEffect;
 use crate::react_compiler_hir::AliasingSignature;
@@ -84,7 +83,7 @@ pub fn infer_mutation_aliasing_effects<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
     is_function_expression: bool,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let mut initial_state = InferenceState::empty(!is_function_expression || func.is_memo_callback);
 
     // Map of blocks to the last (merged) incoming state that was processed
@@ -1267,7 +1266,7 @@ fn infer_block<'a>(
     block_id: BlockId,
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let alloc = context.alloc;
     let block = &func.body.blocks[&block_id];
 
@@ -1396,7 +1395,7 @@ fn apply_signature<'a>(
     instr_idx: u32,
     instr: &Instruction<'a>,
     env: &mut Environment<'a>,
-) -> Result<Option<Vec<AliasingEffect<'a>>>, OxcDiagnostic> {
+) -> Result<Option<Vec<AliasingEffect<'a>>>, Diagnostic> {
     let mut effects: Vec<AliasingEffect<'a>> = Vec::new();
 
     // For function instructions, validate frozen mutation
@@ -1544,7 +1543,7 @@ fn apply_effect<'a>(
     initialized: &mut FxHashSet<IdentifierId>,
     effects: &mut Vec<AliasingEffect<'a>>,
     env: &mut Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     apply_effect_ref(context, state, &effect, initialized, effects, env)
 }
 
@@ -1555,7 +1554,7 @@ fn apply_effect_ref<'a>(
     initialized: &mut FxHashSet<IdentifierId>,
     effects: &mut Vec<AliasingEffect<'a>>,
     env: &mut Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     match effect {
         AliasingEffect::Freeze { value, reason } => {
             let did_freeze = state.freeze(value.identifier, *reason);
@@ -1932,7 +1931,7 @@ fn apply_effect_ref<'a>(
                 }
 
                 // Legacy signature
-                let mut todo_errors: Vec<OxcDiagnostic> = Vec::new();
+                let mut todo_errors: Vec<Diagnostic> = Vec::new();
                 let legacy_effects = compute_effects_for_legacy_signature(
                     state,
                     sig,
@@ -2574,7 +2573,7 @@ fn compute_effects_for_legacy_signature<'a>(
     span: Option<&Span>,
     env: &Environment<'a>,
     function_values: &FxHashMap<ValueId, FunctionId>,
-    todo_errors: &mut Vec<OxcDiagnostic>,
+    todo_errors: &mut Vec<Diagnostic>,
 ) -> Vec<AliasingEffect<'a>> {
     let return_value_reason = signature.return_value_reason.unwrap_or(ValueReason::Other);
     let mut effects: Vec<AliasingEffect<'a>> = Vec::new();
@@ -2700,7 +2699,7 @@ fn get_argument_effect(
     sig_effect: Effect,
     is_spread: bool,
     spread_span: Option<Span>,
-) -> (Effect, Option<OxcDiagnostic>) {
+) -> (Effect, Option<Diagnostic>) {
     if !is_spread || sig_effect == Effect::Mutate || sig_effect == Effect::ConditionallyMutate {
         (sig_effect, None)
     } else {
@@ -2807,7 +2806,7 @@ fn compute_effects_for_aliasing_signature_config<'a>(
     context: &[Place],
     span: Option<&Span>,
     temp_cache: &mut FxHashMap<(IdentifierId, String), Place>,
-) -> Result<Option<Vec<AliasingEffect<'a>>>, OxcDiagnostic> {
+) -> Result<Option<Vec<AliasingEffect<'a>>>, Diagnostic> {
     let alloc = env.allocator;
     // Build substitutions from config strings to places
     let mut substitutions: FxHashMap<String, Vec<Place>> = FxHashMap::default();
@@ -3045,7 +3044,7 @@ fn compute_effects_for_aliasing_signature<'a>(
     args: &[PlaceOrSpreadOrHole],
     context: &[Place],
     span: Option<&Span>,
-) -> Result<Option<Vec<AliasingEffect<'a>>>, OxcDiagnostic> {
+) -> Result<Option<Vec<AliasingEffect<'a>>>, Diagnostic> {
     let alloc = env.allocator;
     if signature.params.len() > args.len()
         || (args.len() > signature.params.len() && signature.rest.is_none())
@@ -3327,7 +3326,7 @@ fn is_ref_or_ref_value_for_id(env: &Environment, id: IdentifierId) -> bool {
 fn get_hook_kind_for_type<'a>(
     env: &'a Environment,
     ty: &Type,
-) -> Result<Option<&'a HookKind>, OxcDiagnostic> {
+) -> Result<Option<&'a HookKind>, Diagnostic> {
     env.get_hook_kind_for_type(ty)
 }
 

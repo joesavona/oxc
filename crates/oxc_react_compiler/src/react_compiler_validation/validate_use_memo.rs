@@ -2,9 +2,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_index::IndexSlice;
 
-use oxc_diagnostics::Diagnostics;
-
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostics};
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::visitors::{
     each_instruction_value_operand_with_functions, each_terminal_operand,

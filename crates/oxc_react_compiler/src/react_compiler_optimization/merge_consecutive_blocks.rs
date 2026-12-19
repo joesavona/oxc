@@ -16,11 +16,10 @@
 use std::mem::replace;
 
 use oxc_allocator::{Allocator, ArenaVec, CloneIn};
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_index::IndexSlice;
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::visitors;
 use crate::react_compiler_hir::{
     AliasingEffect, BlockId, BlockKind, Effect, FunctionId, GENERATED_SOURCE, HirFunction,
@@ -34,7 +33,7 @@ pub fn merge_consecutive_blocks<'a>(
     func: &mut HirFunction<'a>,
     functions: &mut IndexSlice<FunctionId, [HirFunction<'a>]>,
     alloc: &'a Allocator,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     // Collect inner function IDs for recursive processing
     let inner_func_ids: Vec<FunctionId> = func
         .body

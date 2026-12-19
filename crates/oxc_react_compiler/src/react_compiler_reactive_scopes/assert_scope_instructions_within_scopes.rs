@@ -8,10 +8,9 @@
 //!
 //! Corresponds to `src/ReactiveScopes/AssertScopeInstructionsWithinScope.ts`.
 
-use oxc_diagnostics::OxcDiagnostic;
 use rustc_hash::FxHashSet;
 
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::{
     EvaluationOrder, Place, ReactiveFunction, ReactiveScopeBlock, ScopeId,
@@ -28,7 +27,7 @@ use crate::react_compiler_reactive_scopes::visitors::{
 pub fn assert_scope_instructions_within_scopes<'a>(
     func: &ReactiveFunction<'a>,
     env: &Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     // Pass 1: Collect all scope IDs
     let mut existing_scopes: FxHashSet<ScopeId> = FxHashSet::default();
     let find_visitor = FindAllScopesVisitor { env };
@@ -73,7 +72,7 @@ impl<'a, 'e> ReactiveFunctionVisitor<'a> for FindAllScopesVisitor<'a, 'e> {
 struct CheckState {
     existing_scopes: FxHashSet<ScopeId>,
     active_scopes: FxHashSet<ScopeId>,
-    error: Option<OxcDiagnostic>,
+    error: Option<Diagnostic>,
 }
 
 struct CheckInstructionsAgainstScopesVisitor<'a, 'e> {

@@ -11,10 +11,9 @@
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_index::{IndexSlice, IndexVec};
 
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::visitors::{TerminalBlockList, each_terminal_successor};
 use crate::react_compiler_hir::{BlockId, HirFunction, Terminal};
 
@@ -101,7 +100,7 @@ pub fn compute_post_dominator_tree(
     func: &HirFunction,
     next_block_id_counter: u32,
     include_throws_as_exit_node: bool,
-) -> Result<PostDominator, OxcDiagnostic> {
+) -> Result<PostDominator, Diagnostic> {
     post_dominator_tree(func, next_block_id_counter, include_throws_as_exit_node, true)
 }
 
@@ -111,7 +110,7 @@ fn post_dominator_tree(
     next_block_id_counter: u32,
     include_throws_as_exit_node: bool,
     include_exception_edges: bool,
-) -> Result<PostDominator, OxcDiagnostic> {
+) -> Result<PostDominator, Diagnostic> {
     let graph = build_reverse_graph(
         func,
         next_block_id_counter,
@@ -240,7 +239,7 @@ fn dfs_postorder(
 
 fn compute_immediate_dominators(
     graph: &Graph,
-) -> Result<IndexVec<BlockId, Option<BlockId>>, OxcDiagnostic> {
+) -> Result<IndexVec<BlockId, Option<BlockId>>, Diagnostic> {
     let mut doms: IndexVec<BlockId, Option<BlockId>> =
         IndexVec::from_vec(vec![None; graph.node_index.len()]);
     doms[graph.entry] = Some(graph.entry);
@@ -321,7 +320,7 @@ pub fn compute_post_dominator_frontiers(
     func: &HirFunction,
     next_block_id_counter: u32,
     include_throws_as_exit_node: bool,
-) -> Result<PostDominatorFrontiers, OxcDiagnostic> {
+) -> Result<PostDominatorFrontiers, Diagnostic> {
     post_dominator_frontiers(func, next_block_id_counter, include_throws_as_exit_node, true)
 }
 
@@ -336,7 +335,7 @@ pub fn compute_normal_flow_post_dominator_frontiers(
     func: &HirFunction,
     next_block_id_counter: u32,
     include_throws_as_exit_node: bool,
-) -> Result<PostDominatorFrontiers, OxcDiagnostic> {
+) -> Result<PostDominatorFrontiers, Diagnostic> {
     post_dominator_frontiers(func, next_block_id_counter, include_throws_as_exit_node, false)
 }
 
@@ -345,7 +344,7 @@ fn post_dominator_frontiers(
     next_block_id_counter: u32,
     include_throws_as_exit_node: bool,
     include_exception_edges: bool,
-) -> Result<PostDominatorFrontiers, OxcDiagnostic> {
+) -> Result<PostDominatorFrontiers, Diagnostic> {
     let post_dominators = post_dominator_tree(
         func,
         next_block_id_counter,
@@ -383,7 +382,7 @@ fn post_dominator_frontiers(
 pub fn compute_unconditional_blocks(
     func: &HirFunction,
     next_block_id_counter: u32,
-) -> Result<FxHashSet<BlockId>, OxcDiagnostic> {
+) -> Result<FxHashSet<BlockId>, Diagnostic> {
     let mut unconditional = FxHashSet::default();
     let dominators = compute_post_dominator_tree(func, next_block_id_counter, false)?;
     let exit = dominators.exit;

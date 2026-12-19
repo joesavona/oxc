@@ -10,8 +10,7 @@
 
 use rustc_hash::FxHashSet;
 
-use oxc_diagnostics::OxcDiagnostic;
-
+use crate::diagnostics::Diagnostic;
 use crate::react_compiler_hir::{
     BlockId, ReactiveFunction, ReactiveStatement, ReactiveTerminal, ReactiveTerminalStatement,
     ReactiveTerminalTargetKind, environment::Environment,
@@ -25,7 +24,7 @@ use crate::react_compiler_reactive_scopes::visitors::{
 pub fn prune_unused_labels<'a>(
     func: &mut ReactiveFunction<'a>,
     env: &Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let mut transform = Transform { env };
     let mut labels: FxHashSet<BlockId> = FxHashSet::default();
     transform_reactive_function(func, &mut transform, &mut labels)
@@ -46,7 +45,7 @@ impl<'a, 'e> ReactiveFunctionTransform<'a> for Transform<'a, 'e> {
         &mut self,
         stmt: &mut ReactiveTerminalStatement<'a>,
         state: &mut FxHashSet<BlockId>,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         // Traverse children first
         self.traverse_terminal(stmt, state)?;
 

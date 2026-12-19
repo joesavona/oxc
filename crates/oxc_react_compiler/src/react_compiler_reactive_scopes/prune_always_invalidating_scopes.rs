@@ -16,8 +16,7 @@ use std::mem::replace;
 use oxc_allocator::ArenaVec;
 use rustc_hash::FxHashSet;
 
-use oxc_diagnostics::OxcDiagnostic;
-
+use crate::diagnostics::Diagnostic;
 use crate::react_compiler_hir::{
     IdentifierId, InstructionValue, PrunedReactiveScopeBlock, ReactiveFunction,
     ReactiveInstruction, ReactiveScopeBlock, ReactiveStatement, ReactiveValue,
@@ -34,7 +33,7 @@ use crate::react_compiler_reactive_scopes::visitors::{
 pub fn prune_always_invalidating_scopes<'a>(
     func: &mut ReactiveFunction<'a>,
     env: &Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let mut transform = Transform {
         env,
         always_invalidating_values: FxHashSet::default(),
@@ -61,7 +60,7 @@ impl<'a, 'e> ReactiveFunctionTransform<'a> for Transform<'a, 'e> {
         &mut self,
         instruction: &mut ReactiveInstruction<'a>,
         within_scope: &mut bool,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         self.visit_instruction(instruction, within_scope)?;
 
         let lvalue = &instruction.lvalue;
@@ -111,7 +110,7 @@ impl<'a, 'e> ReactiveFunctionTransform<'a> for Transform<'a, 'e> {
         &mut self,
         scope: &mut ReactiveScopeBlock<'a>,
         _within_scope: &mut bool,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         let mut within_scope = true;
         self.visit_scope(scope, &mut within_scope)?;
 

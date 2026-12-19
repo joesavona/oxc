@@ -34,9 +34,9 @@ use oxc_ast::ast::AssignmentTargetMaybeDefault;
 use oxc_ast::ast::*;
 use oxc_ast::match_assignment_target;
 use oxc_ast_visit::VisitJs;
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_syntax::scope::ScopeFlags;
 
+use crate::diagnostics::Diagnostic;
 use crate::scope::ScopeId;
 use crate::scope::ScopeResolver;
 use crate::scope::SymbolId;
@@ -483,7 +483,7 @@ pub fn find_context_identifiers(
     func: &FunctionNode<'_, '_>,
     scope: &ScopeResolver<'_, '_>,
     identifier_spans: &crate::react_compiler_lowering::identifier_loc_index::IdentifierLocIndex,
-) -> Result<FxHashSet<SymbolId>, OxcDiagnostic> {
+) -> Result<FxHashSet<SymbolId>, Diagnostic> {
     let func_scope = func.scope_id().unwrap_or_else(|| scope.program_scope());
 
     let mut visitor = ContextIdentifierVisitor {

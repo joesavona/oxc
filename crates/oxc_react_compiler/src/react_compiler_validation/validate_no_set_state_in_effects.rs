@@ -14,10 +14,9 @@
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use oxc_diagnostics::{Diagnostics, OxcDiagnostic};
 use oxc_index::IndexSlice;
 
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic, Diagnostics};
 use crate::react_compiler_hir::ArrayPatternElement;
 use crate::react_compiler_hir::ObjectPropertyOrSpread;
 use crate::react_compiler_hir::Pattern;
@@ -34,7 +33,7 @@ use oxc_span::Span;
 pub fn validate_no_set_state_in_effects(
     func: &HirFunction,
     env: &Environment,
-) -> Result<Diagnostics, OxcDiagnostic> {
+) -> Result<Diagnostics, Diagnostic> {
     let identifiers = &env.identifiers;
     let types = &env.types;
     let functions = &env.functions;
@@ -229,7 +228,7 @@ fn create_ref_controlled_block_checker(
     ref_derived_values: &FxHashSet<IdentifierId>,
     identifiers: &IndexSlice<IdentifierId, [Identifier]>,
     types: &IndexSlice<TypeId, [Type]>,
-) -> Result<FxHashMap<BlockId, bool>, OxcDiagnostic> {
+) -> Result<FxHashMap<BlockId, bool>, Diagnostic> {
     let frontiers = compute_post_dominator_frontiers(func, next_block_id_counter, false)?;
     let mut cache: FxHashMap<BlockId, bool> = FxHashMap::default();
 
@@ -291,7 +290,7 @@ fn get_set_state_call(
     functions: &IndexSlice<FunctionId, [HirFunction]>,
     enable_allow_set_state_from_refs: bool,
     next_block_id_counter: u32,
-) -> Result<Option<SetStateInfo>, OxcDiagnostic> {
+) -> Result<Option<SetStateInfo>, Diagnostic> {
     let mut ref_derived_values: FxHashSet<IdentifierId> = FxHashSet::default();
 
     // First pass: collect ref-derived values (needed before building control dominator checker)

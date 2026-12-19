@@ -14,9 +14,8 @@
 
 use oxc_allocator::ArenaVec;
 use oxc_allocator::CloneIn;
-use oxc_diagnostics::OxcDiagnostic;
 
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_inference::infer_mutation_aliasing_effects::infer_mutation_aliasing_effects;
 use crate::react_compiler_inference::infer_mutation_aliasing_ranges::infer_mutation_aliasing_ranges;
@@ -48,7 +47,7 @@ pub fn analyse_functions<F>(
     func: &mut HirFunction,
     env: &mut Environment,
     debug_logger: &mut F,
-) -> Result<(), OxcDiagnostic>
+) -> Result<(), Diagnostic>
 where
     F: FnMut(&HirFunction, &Environment),
 {
@@ -109,7 +108,7 @@ fn lower_with_mutation_aliasing<'a, F>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
     debug_logger: &mut F,
-) -> Result<(), OxcDiagnostic>
+) -> Result<(), Diagnostic>
 where
     F: FnMut(&HirFunction, &Environment),
 {

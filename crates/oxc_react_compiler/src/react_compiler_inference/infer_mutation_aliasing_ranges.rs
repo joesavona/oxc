@@ -15,10 +15,9 @@
 //! - The legacy `Effect` to store on each Place
 
 use oxc_allocator::CloneIn;
-use oxc_diagnostics::OxcDiagnostic;
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::diagnostics;
+use crate::diagnostics::{self, Diagnostic};
 use crate::react_compiler_utils::FxIndexMap;
 
 use crate::react_compiler_hir::environment::Environment;
@@ -504,7 +503,7 @@ pub fn infer_mutation_aliasing_ranges<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
     is_function_expression: bool,
-) -> Result<Vec<AliasingEffect<'a>>, OxcDiagnostic> {
+) -> Result<Vec<AliasingEffect<'a>>, Diagnostic> {
     let mut function_effects: Vec<AliasingEffect<'a>> = Vec::new();
 
     // =========================================================================

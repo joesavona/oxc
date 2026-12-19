@@ -8,8 +8,8 @@
 //! Corresponds to `src/ReactiveScopes/visitors.ts` in the TypeScript compiler.
 
 use oxc_allocator::CloneIn;
-use oxc_diagnostics::OxcDiagnostic;
 
+use crate::diagnostics::Diagnostic;
 use crate::react_compiler_hir::visitors::{
     each_instruction_value_lvalue, each_instruction_value_operand, each_terminal_operand,
 };
@@ -308,7 +308,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         _id: EvaluationOrder,
         _state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         Ok(())
     }
 
@@ -317,7 +317,7 @@ pub trait ReactiveFunctionTransform<'a> {
         _id: EvaluationOrder,
         _place: &Place,
         _state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         Ok(())
     }
 
@@ -326,7 +326,7 @@ pub trait ReactiveFunctionTransform<'a> {
         _id: EvaluationOrder,
         _lvalue: &Place,
         _state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         Ok(())
     }
 
@@ -335,7 +335,7 @@ pub trait ReactiveFunctionTransform<'a> {
         id: EvaluationOrder,
         value: &mut ReactiveValue<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.traverse_value(id, value, state)
     }
 
@@ -344,7 +344,7 @@ pub trait ReactiveFunctionTransform<'a> {
         id: EvaluationOrder,
         value: &mut ReactiveValue<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         match value {
             ReactiveValue::OptionalExpression { value: inner, .. } => {
                 self.visit_value(id, inner, state)?;
@@ -383,7 +383,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         instruction: &mut ReactiveInstruction<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.traverse_instruction(instruction, state)
     }
 
@@ -391,7 +391,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         instruction: &mut ReactiveInstruction<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.visit_id(instruction.id, state)?;
         // Visit instruction-level lvalue
         if let Some(lvalue) = &instruction.lvalue {
@@ -411,7 +411,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         stmt: &mut ReactiveTerminalStatement<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.traverse_terminal(stmt, state)
     }
 
@@ -419,7 +419,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         stmt: &mut ReactiveTerminalStatement<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         let terminal = &mut stmt.terminal;
         let id = terminal_id(terminal);
         self.visit_id(id, state)?;
@@ -499,7 +499,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         scope: &mut ReactiveScopeBlock<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.traverse_scope(scope, state)
     }
 
@@ -507,7 +507,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         scope: &mut ReactiveScopeBlock<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.visit_block(&mut scope.instructions, state)
     }
 
@@ -515,7 +515,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         scope: &mut PrunedReactiveScopeBlock<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.traverse_pruned_scope(scope, state)
     }
 
@@ -523,7 +523,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         scope: &mut PrunedReactiveScopeBlock<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.visit_block(&mut scope.instructions, state)
     }
 
@@ -531,7 +531,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         block: &mut ReactiveBlock<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         self.traverse_block(block, state)
     }
 
@@ -539,7 +539,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         instruction: &mut ReactiveInstruction<'a>,
         state: &mut Self::State,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         self.visit_instruction(instruction, state)?;
         Ok(Transformed::Keep)
     }
@@ -548,7 +548,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         stmt: &mut ReactiveTerminalStatement<'a>,
         state: &mut Self::State,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         self.visit_terminal(stmt, state)?;
         Ok(Transformed::Keep)
     }
@@ -557,7 +557,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         scope: &mut ReactiveScopeBlock<'a>,
         state: &mut Self::State,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         self.visit_scope(scope, state)?;
         Ok(Transformed::Keep)
     }
@@ -566,7 +566,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         scope: &mut PrunedReactiveScopeBlock<'a>,
         state: &mut Self::State,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         self.visit_pruned_scope(scope, state)?;
         Ok(Transformed::Keep)
     }
@@ -576,7 +576,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         stmt: &mut ReactiveStatement<'a>,
         state: &mut Self::State,
-    ) -> Result<Transformed<ReactiveStatement<'a>>, OxcDiagnostic> {
+    ) -> Result<Transformed<ReactiveStatement<'a>>, Diagnostic> {
         match stmt {
             ReactiveStatement::Instruction(instr) => self.transform_instruction(instr, state),
             ReactiveStatement::Scope(scope) => self.transform_scope(scope, state),
@@ -589,7 +589,7 @@ pub trait ReactiveFunctionTransform<'a> {
         &mut self,
         block: &mut ReactiveBlock<'a>,
         state: &mut Self::State,
-    ) -> Result<(), OxcDiagnostic> {
+    ) -> Result<(), Diagnostic> {
         // Fast path: while statements are only kept or replaced 1:1 the block's
         // length never changes, so mutate `block` in place — no allocation, no
         // moves. This covers every read-only visitor pass and every transform
@@ -643,7 +643,7 @@ pub fn transform_reactive_function<'a, T: ReactiveFunctionTransform<'a>>(
     func: &mut ReactiveFunction<'a>,
     transform: &mut T,
     state: &mut T::State,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     transform.visit_block(&mut func.body, state)
 }
 

@@ -16,9 +16,9 @@ use std::mem::replace;
 use rustc_hash::FxHashSet;
 
 use oxc_allocator::CloneIn;
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_str::Ident;
 
+use crate::diagnostics::Diagnostic;
 use crate::options::PluginOptions;
 use crate::react_compiler::entrypoint::program::find_directive_disabling_memoization;
 use crate::react_compiler_hir::environment::Environment;
@@ -35,7 +35,7 @@ pub fn outline_functions<'a>(
     env: &mut Environment<'a>,
     fbt_operands: &FxHashSet<IdentifierId>,
     opts: &PluginOptions,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     // Collect per-instruction actions to maintain depth-first name allocation order.
     // Each entry: (instr index, function_id to recurse into, should_outline)
     enum Action {

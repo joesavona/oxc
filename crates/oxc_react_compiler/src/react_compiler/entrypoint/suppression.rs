@@ -1,3 +1,4 @@
+use crate::diagnostics::Diagnostics;
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
@@ -5,7 +6,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 use oxc_ast::ast::Comment;
-use oxc_diagnostics::Diagnostics;
 
 use crate::diagnostics;
 
