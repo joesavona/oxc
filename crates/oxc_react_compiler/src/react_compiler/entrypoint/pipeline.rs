@@ -292,9 +292,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         }
 
         if type_features.contains(TypeFeatures::HAS_EFFECT_HOOK_TYPE) {
-            if env.config.validate_no_derived_computations_in_effects_exp
-                && env.output_mode == OutputMode::Lint
-            {
+            if env.config.validate_no_derived_computations_in_effects_exp {
                 let errors = validate_no_derived_computations_in_effects_exp(&hir, env)?;
                 log_errors_as_events(&errors, context);
             } else if env.config.validate_no_derived_computations_in_effects {
@@ -302,7 +300,6 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
             }
 
             if env.config.validate_no_set_state_in_effects
-                && env.output_mode == OutputMode::Lint
                 && type_features.contains(TypeFeatures::HAS_SET_STATE_TYPE)
             {
                 let errors = validate_no_set_state_in_effects(&hir, env)?;
@@ -311,7 +308,6 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         }
 
         if env.config.validate_no_jsx_in_try_statements
-            && env.output_mode == OutputMode::Lint
             && env.all_fn_features.contains(HirFeatures::HAS_TRY | HirFeatures::HAS_JSX)
         {
             let errors = validate_no_jsx_in_try_statement(&hir, &env.functions);
@@ -367,7 +363,6 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
 
     if env.enable_validations()
         && env.config.validate_static_components
-        && env.output_mode == OutputMode::Lint
         && env.all_fn_features.contains(HirFeatures::HAS_JSX)
     {
         let errors = validate_static_components(&hir, &env.functions);
