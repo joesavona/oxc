@@ -14,8 +14,9 @@ use oxc_allocator::Allocator;
 
 use super::{compile_result::FunctionCompile, imports::ProgramContext};
 use crate::{
+    ErrorCategory,
     diagnostics::{self, Diagnostics},
-    options::CompilerOutputMode,
+    options::{CompilerOutputMode, DiagnosticPolicy},
     react_compiler_hir::{
         HirFeatures, HirFunction, InstructionValue, ReactFunctionType, ReactiveFunctionFeatures,
         TypeFeatures, assert_consistent_identifiers, assert_terminal_preds_exist,
@@ -24,7 +25,6 @@ use crate::{
             CompiledEnvironmentTemplate, CompilerWorkspace, Environment, EnvironmentBuffers,
             OutputMode,
         },
-        environment_config::ExhaustiveEffectDepsMode,
         is_use_effect_hook_type, is_use_insertion_effect_hook_type, is_use_layout_effect_hook_type,
     },
     react_compiler_inference::{
@@ -122,7 +122,12 @@ fn compile_fn_in_scratch<'a: 'ir, 'tpl: 'ir, 'ir, const EMIT: bool>(
     scratch: &'ir Allocator,
     env_buffers: &mut EnvironmentBuffers,
 ) -> Result<FunctionCompile<'a>, Diagnostics> {
-    let mut env = Environment::from_template_and_buffers(scratch, template, env_buffers);
+    let mut env = Environment::from_template_and_buffers(
+        scratch,
+        template,
+        env_buffers,
+        context.opts.diagnostic_levels,
+    );
     env.fn_type = fn_type;
     env.output_mode = match mode {
         CompilerOutputMode::Ssr => OutputMode::Ssr,
@@ -227,14 +232,14 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
     let type_features = TypeFeatures::scan(env);
 
     if env.enable_validations() {
-        if env.config.validate_hooks_usage
+        if env.policies.enabled(ErrorCategory::Hooks)
             && (type_features.contains(TypeFeatures::HAS_HOOK_OR_USE_TYPE)
                 || env.all_fn_features.contains(HirFeatures::HAS_HOOK_NAME))
         {
             validate_hooks_usage(&hir, env)?;
         }
 
-        if env.config.validate_no_capitalized_calls.is_some()
+        if env.policies.enabled(ErrorCategory::CapitalizedCalls)
             && hir.features.contains(HirFeatures::HAS_CALL)
         {
             validate_no_capitalized_calls(&hir, env)?;
@@ -247,17 +252,9 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         optimize_props_method_calls(&mut hir, env);
     }
 
-    // Async function components are Server Components: they render once per
-    // request and never re-render, so `Date.now()` / `Math.random()` are not a
-    // purity hazard. Nested functions are analysed with this same config, which
-    // covers callbacks that run during that render. Async hooks are not
-    // components and stay checked. The upstream React Compiler does not
-    // special-case this (facebook/react#34834).
-    if hir.is_async
-        && env.fn_type == ReactFunctionType::Component
-        && env.config.validate_no_impure_functions_in_render
-    {
-        env.config.to_mut().validate_no_impure_functions_in_render = false;
+    // Nested functions share this server component's exemption from purity checks.
+    if hir.is_async && env.fn_type == ReactFunctionType::Component {
+        env.policies.set_level(ErrorCategory::Purity, DiagnosticPolicy::Ignore);
     }
 
     if hir.features.contains(HirFeatures::HAS_NESTED_FN) {
@@ -289,27 +286,29 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
             validate_locals_not_reassigned_after_render(&hir, env);
         }
 
-        if env.config.validate_ref_access_during_render
+        if env.policies.enabled(ErrorCategory::Refs)
             && type_features.contains(TypeFeatures::HAS_REF_TYPE)
         {
             validate_no_ref_access_in_render(&hir, env);
         }
 
-        if env.config.validate_no_set_state_in_render
+        if env.policies.enabled(ErrorCategory::RenderSetState)
             && type_features.contains(TypeFeatures::HAS_SET_STATE_TYPE)
         {
             validate_no_set_state_in_render(&hir, env)?;
         }
 
         if type_features.contains(TypeFeatures::HAS_EFFECT_HOOK_TYPE) {
-            if env.config.validate_no_derived_computations_in_effects_exp {
-                let errors = validate_no_derived_computations_in_effects_exp(&hir, env)?;
-                log_errors_as_events(&errors, context);
-            } else if env.config.validate_no_derived_computations_in_effects {
-                validate_no_derived_computations_in_effects(&hir, env)?;
+            if env.policies.enabled(ErrorCategory::EffectDerivationsOfState) {
+                if env.config.validate_no_derived_computations_in_effects_exp {
+                    let errors = validate_no_derived_computations_in_effects_exp(&hir, env)?;
+                    log_errors_as_events(&errors, context);
+                } else {
+                    validate_no_derived_computations_in_effects(&hir, env)?;
+                }
             }
 
-            if env.config.validate_no_set_state_in_effects
+            if env.policies.enabled(ErrorCategory::EffectSetState)
                 && type_features.contains(TypeFeatures::HAS_SET_STATE_TYPE)
             {
                 let errors = validate_no_set_state_in_effects(&hir, env)?;
@@ -317,7 +316,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
             }
         }
 
-        if env.config.validate_no_jsx_in_try_statements
+        if env.policies.enabled(ErrorCategory::ErrorBoundaries)
             && env.all_fn_features.contains(HirFeatures::HAS_TRY | HirFeatures::HAS_JSX)
         {
             let errors = validate_no_jsx_in_try_statement(&hir, &env.functions);
@@ -340,13 +339,13 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         && !hir.features.contains(HirFeatures::HAS_START_MEMOIZE)
     {
         if env.enable_validations() {
-            if env.config.validate_static_components
+            if env.policies.enabled(ErrorCategory::StaticComponents)
                 && env.all_fn_features.contains(HirFeatures::HAS_JSX)
             {
                 let errors = validate_static_components(&hir, &env.functions);
                 log_errors_as_events(&errors, context);
             }
-            if env.config.validate_exhaustive_effect_dependencies != ExhaustiveEffectDepsMode::Off
+            if env.policies.enabled(ErrorCategory::EffectExhaustiveDependencies)
                 && type_features.contains(TypeFeatures::HAS_EFFECT_HOOK_TYPE)
                 && calls_effect_hook(&hir, env)
             {
@@ -360,10 +359,9 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
     infer_reactive_places(&mut hir, env)?;
 
     if env.enable_validations()
-        && ((env.config.validate_exhaustive_memoization_dependencies
+        && ((env.policies.enabled(ErrorCategory::MemoDependencies)
             && hir.features.contains(HirFeatures::HAS_START_MEMOIZE))
-            || (env.config.validate_exhaustive_effect_dependencies
-                != ExhaustiveEffectDepsMode::Off
+            || (env.policies.enabled(ErrorCategory::EffectExhaustiveDependencies)
                 && type_features.contains(TypeFeatures::HAS_EFFECT_HOOK_TYPE)))
     {
         validate_exhaustive_dependencies(&mut hir, env)?;
@@ -372,7 +370,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
     rewrite_instruction_kinds_based_on_reassignment(&mut hir, env)?;
 
     if env.enable_validations()
-        && env.config.validate_static_components
+        && env.policies.enabled(ErrorCategory::StaticComponents)
         && env.all_fn_features.contains(HirFeatures::HAS_JSX)
     {
         let errors = validate_static_components(&hir, &env.functions);
@@ -538,8 +536,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         prune_hoisted_contexts(&mut reactive_fn, env)?;
     }
 
-    if (env.config.enable_preserve_existing_memoization_guarantees
-        || env.config.validate_preserve_existing_memoization_guarantees)
+    if env.policies.enabled(ErrorCategory::PreserveManualMemo)
         && rf_features.contains(ReactiveFunctionFeatures::HAS_START_MEMOIZE)
     {
         validate_preserved_manual_memoization(&reactive_fn, env);
