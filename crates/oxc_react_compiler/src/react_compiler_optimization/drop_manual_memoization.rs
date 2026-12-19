@@ -18,11 +18,10 @@ use cow_utils::CowUtils;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_allocator::{Allocator, ArenaVec, CloneIn};
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_span::Span;
 
 use crate::{
-    diagnostics,
+    diagnostics::{self, Diagnostic},
     react_compiler_hir::{
         ArrayElement, DependencyPathEntry, Effect, EvaluationOrder, FunctionId, HirFunction,
         IdentifierId, IdentifierName, Instruction, InstructionId, InstructionKind,
@@ -85,7 +84,7 @@ struct ExtractedMemoArgs<'a> {
 pub fn drop_manual_memoization<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostic> {
     let is_validation_enabled = env.validate_preserve_existing_memoization_guarantees
         || env.validate_no_set_state_in_render
         || env.enable_preserve_existing_memoization_guarantees;
@@ -574,7 +573,7 @@ fn extract_manual_memoization_args<'a>(
 // findOptionalPlaces
 // =============================================================================
 
-fn find_optional_places(func: &HirFunction) -> Result<FxHashSet<IdentifierId>, OxcDiagnostic> {
+fn find_optional_places(func: &HirFunction) -> Result<FxHashSet<IdentifierId>, Diagnostic> {
     let mut optionals = FxHashSet::default();
     for block in func.body.blocks.values() {
         if let Terminal::Optional { optional: true, test, fallthrough, .. } = &block.terminal {
