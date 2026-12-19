@@ -86,7 +86,7 @@ pub fn codegen_function<'a>(
 
     // Unlike the TS implementation, plan outlining for closures whose V8
     // shared function `Context` would retain bindings from other reactive scopes.
-    let closure_outline_plan = if env.has_errors() {
+    let closure_outline_plan = if env.has_bailouts() {
         ClosureOutlinePlan::default()
     } else {
         plan_captured_closure_outlining(func, env, &fbt_operands, opts)?

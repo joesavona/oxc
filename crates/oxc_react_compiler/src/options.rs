@@ -62,17 +62,15 @@ impl fmt::Display for DiagnosticPolicy {
     }
 }
 
-/// When a compiler error should escalate into a hard failure.
-///
-/// Mirrors the upstream `panicThreshold` option.
+/// Which diagnostic levels to promote to file errors.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum PanicThreshold {
-    /// Never fail; skip the offending function (default).
+    /// Use the resolved diagnostic levels (default).
     #[default]
     None,
-    /// Fail on critical errors only.
+    /// Promote bailouts to errors.
     CriticalErrors,
-    /// Fail on any error.
+    /// Promote warnings and bailouts to errors.
     AllErrors,
 }
 
@@ -131,9 +129,8 @@ pub struct PluginOptions {
     /// Which functions the compiler attempts to compile. See [`CompilationMode`].
     pub compilation_mode: CompilationMode,
 
-    /// When a compilation error aborts with a hard failure instead of leaving the
-    /// offending function untouched. See [`PanicThreshold`].
-    pub panic_threshold: PanicThreshold,
+    /// Which resolved diagnostic levels fail the file. See [`PanicThreshold`].
+    pub panic_threshold: Option<PanicThreshold>,
 
     /// React version (or Meta-internal runtime) the output targets. Selects which
     /// `react/compiler-runtime` module the memo-cache `c` helper is imported from.
@@ -193,7 +190,7 @@ impl Default for PluginOptions {
     fn default() -> Self {
         PluginOptions {
             compilation_mode: CompilationMode::default(),
-            panic_threshold: PanicThreshold::default(),
+            panic_threshold: None,
             target: CompilerTarget::default(),
             gating: None,
             dynamic_gating: None,
@@ -273,7 +270,6 @@ impl DiagnosticPolicies {
 
 #[derive(Debug, Clone)]
 pub(crate) struct ResolvedPluginOptions {
-    pub panic_threshold: PanicThreshold,
     pub diagnostic_levels: DiagnosticPolicies,
     output_mode: CompilerOutputMode,
     pub environment: EnvironmentConfig,
@@ -296,7 +292,7 @@ impl ResolvedPluginOptions {
 
 impl PluginOptions {
     pub(crate) fn resolve(self) -> Result<ResolvedPluginOptions, Diagnostic> {
-        use DiagnosticPolicy::{Ignore, Warn};
+        use DiagnosticPolicy::{Bailout, Ignore, Warn};
         use ErrorCategory as Category;
 
         let output_mode = CompilerOutputMode::from_opts(&self);
@@ -334,10 +330,15 @@ impl PluginOptions {
             diagnostic_levels.set_level(Category::EffectDerivationsOfState, Warn);
         }
 
+        let threshold = match self.panic_threshold.unwrap_or_default() {
+            PanicThreshold::None => DiagnosticPolicy::Error,
+            PanicThreshold::CriticalErrors => Bailout,
+            PanicThreshold::AllErrors => Warn,
+        };
         for &category in Category::ALL {
-            let level = diagnostic_levels.level(category);
+            let level = &mut diagnostic_levels.levels[category as usize];
             let minimum = category.minimum_policy();
-            if level < minimum {
+            if *level < minimum {
                 return Err(crate::diagnostics::diagnostic(
                     Category::Config,
                     format!(
@@ -346,10 +347,12 @@ impl PluginOptions {
                     ),
                 ));
             }
+            if *level >= threshold {
+                *level = DiagnosticPolicy::Error;
+            }
         }
 
         Ok(ResolvedPluginOptions {
-            panic_threshold: self.panic_threshold,
             diagnostic_levels,
             output_mode,
             environment: env,

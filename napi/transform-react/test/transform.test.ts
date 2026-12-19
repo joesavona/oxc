@@ -561,25 +561,28 @@ export function Component({ value }: { value: string }) {
     },
   );
 
-  it("makes warning bailouts fatal at panicThreshold all_errors", () => {
-    const result = transformSync(
-      "Table.tsx",
-      `import { useReactTable } from "@tanstack/react-table";
+  it.each(["critical_errors", "all_errors"] as const)(
+    "makes warning bailouts fatal at panicThreshold %s",
+    (panicThreshold) => {
+      const result = transformSync(
+        "Table.tsx",
+        `import { useReactTable } from "@tanstack/react-table";
       function Table() {
         const table = useReactTable({});
         return <div>{table}</div>;
       }`,
-      { reactCompiler: { panicThreshold: "all_errors" } },
-    );
+        { reactCompiler: { panicThreshold } },
+      );
 
-    expect(result.fatal).toBe(true);
-    expect(result.code).toBe("");
-    expect(result.errors).toHaveLength(1);
-    expect(result.errors[0]).toMatchObject({
-      severity: "Warning",
-      message: "Use of incompatible library",
-    });
-  });
+      expect(result.fatal).toBe(true);
+      expect(result.code).toBe("");
+      expect(result.errors).toHaveLength(1);
+      expect(result.errors[0]).toMatchObject({
+        severity: "Error",
+        message: "Use of incompatible library",
+      });
+    },
+  );
 
   it("can disable and explicitly enable React Compiler", () => {
     const disabled = transformSync("Component.tsx", fixture, {

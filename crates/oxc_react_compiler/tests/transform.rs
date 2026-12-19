@@ -312,7 +312,7 @@ fn all_errors_makes_enabled_eslint_suppressions_fatal() {
     let source = include_str!("../fixtures/default-suppression-eslint-next-line.js");
     let allocator = Allocator::default();
     let options = PluginOptions {
-        panic_threshold: PanicThreshold::AllErrors,
+        panic_threshold: Some(PanicThreshold::AllErrors),
         ..suppression_checked_options()
     };
     let (_program, result) = transform_source(source, SourceType::tsx(), &allocator, options);

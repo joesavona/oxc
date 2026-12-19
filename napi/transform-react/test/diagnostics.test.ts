@@ -47,13 +47,16 @@ it.each([
         },
       });
 
+    const fatal = panicThreshold === "all_errors";
     const lint = run("lint");
-    expect(lint.fatal).toBe(false);
-    expect(lint.errors).toMatchObject([{ code: { name: category } }]);
+    expect(lint.fatal).toBe(fatal);
+    expect(lint.errors).toMatchObject([
+      { code: { name: category }, severity: fatal ? "Error" : "Warning" },
+    ]);
     const build = run("client");
     expect(build.errors).toEqual(lint.errors);
-    expect(build.fatal).toBe(false);
-    expect(build.code).toContain("react/compiler-runtime");
+    expect(build.fatal).toBe(fatal);
+    expect(build.code === "").toBe(fatal);
   }
 });
 

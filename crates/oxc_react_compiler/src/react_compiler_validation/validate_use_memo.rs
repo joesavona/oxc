@@ -23,7 +23,7 @@ pub fn validate_use_memo(func: &HirFunction, env: &mut Environment) -> Diagnosti
         func,
         &env.functions,
         &env.identifiers,
-        &mut env.errors,
+        &mut env.diagnostics,
         env.policies.enabled(ErrorCategory::VoidUseMemo),
     )
 }

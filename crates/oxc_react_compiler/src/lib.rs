@@ -27,6 +27,7 @@ pub use crate::react_compiler::entrypoint::compile_result::{
 pub use crate::react_compiler::entrypoint::program::{CompileOutput, react_wrapper_callee_name};
 
 // Re-exported so integrations needn't depend on the upstream `react_compiler` crates.
+use crate::options::DiagnosticPolicy;
 pub use crate::options::{
     CompilationMode, CompilerOutputMode, CompilerTarget, DynamicGatingConfig, GatingConfig,
     PanicThreshold, PluginOptions,
@@ -52,7 +53,7 @@ pub struct LintResult {
     /// Errors and warnings produced by the compile, paired with their
     /// [`ErrorCategory`] for routing to category-specific lint rules.
     pub diagnostics: Vec<LintDiagnostic>,
-    /// Whether compilation was aborted according to `panic_threshold`.
+    /// Whether compilation was aborted.
     pub fatal: bool,
 }
 
@@ -60,8 +61,8 @@ pub struct LintResult {
 ///
 /// Returns [`CompileResult::Success`] when compilation completed, even if one or
 /// more functions bailed out with diagnostics. Returns
-/// [`CompileResult::Fatal`] only when compilation was aborted according to
-/// [`PluginOptions::panic_threshold`]. Diagnostic severity and fatality are
+/// [`CompileResult::Fatal`] when a diagnostic policy or [`PluginOptions::panic_threshold`]
+/// aborts compilation. Diagnostic severity and fatality are
 /// intentionally separate.
 ///
 /// Must run **first**, on the pristine AST, before any other transform. The
@@ -120,7 +121,7 @@ fn run_compiler<'a, const EMIT: bool>(
 ) -> ProgramResult<'a> {
     let options = match options.resolve() {
         Ok(options) => options,
-        Err(error) => return Err(vec![FileDiagnostic::React(error)]),
+        Err(error) => return Err(vec![FileDiagnostic::React(error, DiagnosticPolicy::Error)]),
     };
 
     // Check for existing runtime imports (file already compiled).
@@ -129,14 +130,19 @@ fn run_compiler<'a, const EMIT: bool>(
         return Ok((None, Vec::new()));
     }
 
-    // Blocklisted imports bail out the whole file. Whether that aborts the
-    // surrounding transform is controlled by `panic_threshold`.
+    // Blocklisted imports bail out the whole file.
     if let Some(diagnostics) =
         validate_restricted_imports(program, &options.environment.validate_blocklisted_imports)
     {
-        let fatal = diagnostics::should_panic(&diagnostics, options.panic_threshold);
-        let diagnostics = diagnostics.into_iter().map(FileDiagnostic::React).collect();
-        return if fatal { Err(diagnostics) } else { Ok((None, diagnostics)) };
+        let mut file = Vec::with_capacity(diagnostics.len());
+        let level = diagnostics::process_diagnostics(
+            diagnostics,
+            &mut file,
+            &options.diagnostic_levels,
+            None,
+            false,
+        );
+        return if level == DiagnosticPolicy::Error { Err(file) } else { Ok((None, file)) };
     }
 
     compile_program::<EMIT>(allocator, semantic, program, options, outcomes)

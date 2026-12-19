@@ -15,7 +15,7 @@ pub fn parse_pragma(source: &str) -> (SourceType, PluginOptions) {
     // Fail on bailouts while preserving generated code for report-only findings.
     let mut options = PluginOptions {
         compilation_mode: CompilationMode::All,
-        panic_threshold: PanicThreshold::AllErrors,
+        panic_threshold: Some(PanicThreshold::CriticalErrors),
         ..PluginOptions::default()
     };
     // Mirror the snap runner's test `moduleTypeProvider`; unlisted modules fall back to
@@ -41,7 +41,7 @@ pub fn parse_pragma(source: &str) -> (SourceType, PluginOptions) {
             }
             "panicThreshold" => {
                 if let Some(v) = value.and_then(|v| unquote(v).parse().ok()) {
-                    options.panic_threshold = v;
+                    options.panic_threshold = Some(v);
                 }
             }
             "outputMode" => options.output_mode = value.and_then(|v| unquote(v).parse().ok()),

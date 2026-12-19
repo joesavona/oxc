@@ -61,7 +61,9 @@ pub struct ReactCompilerOptions {
     #[napi(ts_type = "'infer' | 'syntax' | 'annotation' | 'all'")]
     pub compilation_mode: Option<String>,
 
-    /// When compiler diagnostics escalate into a hard failure.
+    /// `critical_errors` promotes bailouts to file errors. `all_errors` also
+    /// promotes warnings. Neither enables ignored checks.
+    /// `none` keeps the resolved diagnostic levels.
     ///
     /// @default 'none'
     #[napi(ts_type = "'none' | 'critical_errors' | 'all_errors'")]
@@ -379,7 +381,7 @@ impl ReactCompilerOptions {
             options.compilation_mode = parse(&value, "compilationMode")?;
         }
         if let Some(value) = self.panic_threshold {
-            options.panic_threshold = parse(&value, "panicThreshold")?;
+            options.panic_threshold = Some(parse(&value, "panicThreshold")?);
         }
         if let Some(target) = self.target {
             options.target = match target {

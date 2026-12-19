@@ -3,6 +3,8 @@ use std::borrow::Cow;
 use oxc_diagnostics::{LabeledSpan, Labels, OxcDiagnostic};
 
 use super::{ErrorCategory, LintDiagnostic};
+use crate::options::DiagnosticPolicy;
+use oxc_diagnostics::Severity;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CompilerDiagnostic {
@@ -77,10 +79,17 @@ impl CompilerDiagnostic {
     }
 
     #[cold]
-    pub(super) fn into_oxc(self) -> OxcDiagnostic {
+    pub(super) fn into_oxc(self, level: DiagnosticPolicy) -> OxcDiagnostic {
         let category = self.category;
         let mut diagnostic = OxcDiagnostic::error(self.message)
-            .with_severity(category.severity())
+            .with_severity(match level {
+                DiagnosticPolicy::Warn => Severity::Warning,
+                DiagnosticPolicy::Error => Severity::Error,
+                DiagnosticPolicy::Bailout => category.severity(),
+                DiagnosticPolicy::Ignore => {
+                    unreachable!("ignored diagnostics are filtered before rendering")
+                }
+            })
             .with_error_code(ErrorCategory::CODE_SCOPE, category.as_str())
             .with_help(self.help_override.unwrap_or_else(|| category.default_help().into()))
             .with_url(category.documentation_url());
@@ -94,22 +103,31 @@ pub(crate) type FileDiagnostics = Vec<FileDiagnostic>;
 
 #[derive(Debug)]
 pub(crate) enum FileDiagnostic {
-    React(Diagnostic),
+    React(Diagnostic, DiagnosticPolicy),
     /// Semantic analysis of an outlined function supplies its own code and severity.
     Semantic(OxcDiagnostic),
 }
 
 impl FileDiagnostic {
+    pub fn bailout_reason(&self) -> Option<&str> {
+        match self {
+            Self::React(diagnostic, level) if *level >= DiagnosticPolicy::Bailout => {
+                Some(&diagnostic.message)
+            }
+            _ => None,
+        }
+    }
+
     pub fn into_oxc(self) -> OxcDiagnostic {
         match self {
-            Self::React(diagnostic) => diagnostic.into_oxc(),
+            Self::React(diagnostic, level) => diagnostic.into_oxc(level),
             Self::Semantic(diagnostic) => diagnostic,
         }
     }
 
     pub fn into_lint(self) -> LintDiagnostic {
         let category = match &self {
-            Self::React(diagnostic) => diagnostic.category,
+            Self::React(diagnostic, _) => diagnostic.category,
             Self::Semantic(_) => ErrorCategory::Invariant,
         };
         LintDiagnostic { category, diagnostic: self.into_oxc() }

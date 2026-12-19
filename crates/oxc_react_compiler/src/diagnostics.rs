@@ -16,7 +16,7 @@ use std::fmt::{Debug, Display};
 use oxc_diagnostics::{LabeledSpan, OxcDiagnostic, Severity};
 use oxc_span::Span;
 
-use crate::options::{DiagnosticPolicy, PanicThreshold};
+use crate::options::{DiagnosticPolicies, DiagnosticPolicy};
 
 macro_rules! react_lint_url {
     ($rule:literal) => {
@@ -104,8 +104,6 @@ impl ErrorCategory {
     }
 
     /// Displayed severity, matching the TS compiler's `getRuleForCategory()`.
-    /// `PreserveManualMemo` displays as an error but does not count towards
-    /// `panicThreshold: critical_errors` (see [`has_critical_errors`]).
     const fn severity(self) -> Severity {
         match self {
             Self::IncompatibleLibrary | Self::UnsupportedSyntax => Severity::Warning,
@@ -2647,50 +2645,44 @@ pub struct LintDiagnostic {
     pub diagnostic: OxcDiagnostic,
 }
 
-/// Whether any diagnostic is an error at the TS compiler's *internal*
-/// severity, which decides `panicThreshold: critical_errors`. Internal and
-/// displayed severity agree except for `PreserveManualMemo`, which displays
-/// as an error but is internally a warning (it must not trigger the panic
-/// threshold).
-pub fn has_critical_errors(diagnostics: &[Diagnostic]) -> bool {
-    diagnostics.iter().any(|d| {
-        d.category.severity() == Severity::Error && d.category != ErrorCategory::PreserveManualMemo
-    })
-}
-
-/// Whether diagnostics should abort compilation for the configured panic threshold.
-///
-/// Config errors are always fatal, matching the upstream compiler.
-pub fn should_panic(diagnostics: &[Diagnostic], panic_threshold: PanicThreshold) -> bool {
-    diagnostics.iter().any(|d| d.category == ErrorCategory::Config)
-        || match panic_threshold {
-            PanicThreshold::AllErrors => true,
-            PanicThreshold::CriticalErrors => has_critical_errors(diagnostics),
-            PanicThreshold::None => false,
+/// Forward each reportable diagnostic and return the strongest compilation action.
+pub(crate) fn process_diagnostics(
+    diagnostics: Diagnostics,
+    file: &mut FileDiagnostics,
+    policies: &DiagnosticPolicies,
+    fn_span: Option<Span>,
+    opted_out: bool,
+) -> DiagnosticPolicy {
+    let mut strongest = DiagnosticPolicy::Ignore;
+    for mut diagnostic in diagnostics {
+        let level = policies.level(diagnostic.category);
+        let action = match level {
+            DiagnosticPolicy::Ignore => continue,
+            DiagnosticPolicy::Error if opted_out => DiagnosticPolicy::Bailout,
+            _ => level,
+        };
+        if action == DiagnosticPolicy::Warn {
+            ensure_primary(&mut diagnostic.labels);
+        } else if is_unexpected_error(&diagnostic) {
+            diagnostic = pipeline_error(fn_span);
+        } else {
+            add_fallback_label(&mut diagnostic, fn_span);
         }
-}
-
-/// Owned copy of a diagnostic for the log accumulator. Promote the first
-/// existing location to primary, or use `fallback_span` when the diagnostic has
-/// no source location of its own.
-#[cold]
-pub fn with_fallback_label(
-    diagnostic: &CompilerDiagnostic,
-    fallback_span: Option<Span>,
-) -> Diagnostic {
-    let mut diagnostic = Box::new(diagnostic.clone());
-    if diagnostic.labels.is_empty() {
-        match fallback_span {
-            Some(span) => {
-                let label = diagnostic.message.to_string();
-                diagnostic.with_label(span.primary_label(label))
-            }
-            None => diagnostic,
-        }
-    } else {
-        ensure_primary(&mut diagnostic.labels);
-        diagnostic
+        file.push(FileDiagnostic::React(diagnostic, level));
+        strongest = strongest.max(action);
     }
+    strongest
+}
+
+#[cold]
+fn add_fallback_label(diagnostic: &mut CompilerDiagnostic, span: Option<Span>) {
+    if diagnostic.labels.is_empty()
+        && let Some(span) = span
+    {
+        let label = span.primary_label(diagnostic.message.to_string());
+        diagnostic.labels.push(label);
+    }
+    ensure_primary(&mut diagnostic.labels);
 }
 
 pub(crate) fn ensure_primary(labels: &mut [LabeledSpan]) {
@@ -2735,7 +2727,8 @@ mod tests {
         ];
 
         for category in categories {
-            let diagnostic = diagnostic(category, "Example diagnostic").into_oxc();
+            let diagnostic =
+                diagnostic(category, "Example diagnostic").into_oxc(DiagnosticPolicy::Bailout);
             assert_eq!(diagnostic.message, "Example diagnostic");
             assert!(category.matches(&diagnostic));
             assert!(diagnostic.help.is_some());
@@ -2775,7 +2768,8 @@ mod tests {
     #[test]
     fn fallback_location_is_labeled_and_primary() {
         let diagnostic = invariant_expected_node_all_scopes();
-        let diagnostic = with_fallback_label(&diagnostic, Some(Span::new(2, 8)));
+        let mut diagnostic = diagnostic;
+        add_fallback_label(&mut diagnostic, Some(Span::new(2, 8)));
 
         assert_eq!(diagnostic.labels.len(), 1);
         assert!(diagnostic.labels[0].primary());
@@ -2787,7 +2781,8 @@ mod tests {
         let diagnostic = todo_support_destructuring_context_variables([Span::new(4, 9)]);
         assert!(!diagnostic.labels[0].primary());
 
-        let diagnostic = with_fallback_label(&diagnostic, Some(Span::new(20, 30)));
+        let mut diagnostic = diagnostic;
+        add_fallback_label(&mut diagnostic, Some(Span::new(20, 30)));
         assert_eq!(diagnostic.labels.len(), 1);
         assert!(diagnostic.labels[0].primary());
         assert_eq!(diagnostic.labels[0].span(), Span::new(4, 9));
