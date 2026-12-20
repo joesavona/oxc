@@ -38,9 +38,9 @@ use oxc_syntax::number::ToJsString;
 
 use crate::react_compiler_hir::environment::Environment;
 use crate::react_compiler_hir::{
-    BlockKind, FloatValue, FunctionId, GotoVariant, HirFunction, IdentifierId, InstructionId,
-    InstructionValue, ManualMemoDependencyRoot, NonLocalBinding, Phi, Place, PrimitiveValue,
-    PropertyLiteral, Terminal, UnaryOperator,
+    BlockKind, FloatValue, FunctionId, GotoVariant, HirFeatures, HirFunction, IdentifierId,
+    InstructionId, InstructionValue, ManualMemoDependencyRoot, NonLocalBinding, Phi, Place,
+    PrimitiveValue, PropertyLiteral, Terminal, UnaryOperator, is_fbt_tag,
 };
 use crate::react_compiler_hir::{assert_consistent_identifiers, assert_terminal_successors_exist};
 use crate::react_compiler_lowering::{
@@ -137,6 +137,7 @@ fn constant_propagation_impl<'a>(
             assert_terminal_successors_exist(func)?;
         }
     }
+    env.all_fn_features.insert(func.features);
     Ok(())
 }
 
@@ -188,6 +189,11 @@ fn apply_constant_propagation<'a>(
 
             let result = evaluate_instruction(constants, func, env, *instr_id);
             if let Some(value) = result {
+                if let Constant::Primitive { value: PrimitiveValue::String(s), .. } = &value
+                    && s.as_str().is_some_and(is_fbt_tag)
+                {
+                    func.features.insert(HirFeatures::HAS_FBT);
+                }
                 let lvalue_id = func.instructions[instr_id.index()].lvalue.identifier;
                 constants.insert(lvalue_id, value);
             }
@@ -309,6 +315,7 @@ fn evaluate_instruction<'a>(
                         let property_span = property.span;
                         let span = *span;
                         let new_property = PropertyLiteral::String(Ident::from(name));
+                        func.features.record_property_load(name);
                         func.instructions[instr_id.index()].value =
                             InstructionValue::PropertyLoad {
                                 object,
@@ -665,6 +672,7 @@ fn process_inner_function<'a>(
 ) -> Result<(), OxcDiagnostic> {
     let mut inner = replace(&mut env.functions[func_id], placeholder_function(env.allocator));
     let result = constant_propagation_impl(&mut inner, env, constants);
+    env.nested_fn_features.insert(inner.features);
     env.functions[func_id] = inner;
     result
 }

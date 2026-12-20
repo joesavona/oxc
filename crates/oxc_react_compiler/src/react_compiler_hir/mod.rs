@@ -210,7 +210,30 @@ bitflags! {
     }
 }
 
+pub(crate) fn is_fbt_tag(name: &str) -> bool {
+    matches!(
+        name,
+        "fbt"
+            | "fbt:param"
+            | "fbt:enum"
+            | "fbt:plural"
+            | "fbs"
+            | "fbs:param"
+            | "fbs:enum"
+            | "fbs:plural"
+    )
+}
+
 impl HirFeatures {
+    pub(crate) fn record_property_load(&mut self, name: &str) {
+        if matches!(name, "useMemo" | "useCallback") {
+            self.insert(Self::HAS_MANUAL_MEMO);
+        }
+        if !self.contains(Self::HAS_HOOK_NAME) && environment::is_hook_name(name) {
+            self.insert(Self::HAS_HOOK_NAME);
+        }
+    }
+
     /// Single-pass zero-allocation scan over `body`, `instructions`, `params`, and `context`.
     pub fn scan(
         body: &HIR<'_>,
@@ -246,20 +269,6 @@ impl HirFeatures {
         for place in context {
             check_ident_hook_name(place.identifier, &mut bits);
         }
-
-        let is_fbt_tag = |name: &str| {
-            matches!(
-                name,
-                "fbt"
-                    | "fbt:param"
-                    | "fbt:enum"
-                    | "fbt:plural"
-                    | "fbs"
-                    | "fbs:param"
-                    | "fbs:enum"
-                    | "fbs:plural"
-            )
-        };
 
         for block in body.blocks.values() {
             if !block.phis.is_empty() {
@@ -320,13 +329,7 @@ impl HirFeatures {
                         property: PropertyLiteral::String(prop_name),
                         ..
                     } => {
-                        let prop = prop_name.as_str();
-                        if prop == "useMemo" || prop == "useCallback" {
-                            bits.insert(Self::HAS_MANUAL_MEMO);
-                        }
-                        if !bits.contains(Self::HAS_HOOK_NAME) && environment::is_hook_name(prop) {
-                            bits.insert(Self::HAS_HOOK_NAME);
-                        }
+                        bits.record_property_load(prop_name.as_str());
                     }
                     InstructionValue::StartMemoize { .. } => {
                         bits.insert(Self::HAS_START_MEMOIZE);
