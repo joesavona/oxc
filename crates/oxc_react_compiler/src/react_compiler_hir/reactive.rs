@@ -30,8 +30,7 @@ use oxc_span::Span;
 // =============================================================================
 
 bitflags! {
-    /// Compact bitflags populated inline during `build_reactive_function` so inapplicable
-    /// `ReactiveFunction` passes skip in O(1) without extra tree walks.
+    /// Features derived from one scan of the completed reactive function.
     #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
     pub struct RfFeatures: u16 {
         const HAS_SCOPES = 1 << 0;
@@ -60,7 +59,6 @@ pub struct ReactiveFunction<'a> {
     pub is_async: bool,
     pub body: ReactiveBlock<'a>,
     pub directives: Vec<FunctionDirective<'a>>,
-    pub features: RfFeatures,
     // No env field — passed separately per established Rust convention
 }
 
@@ -312,7 +310,6 @@ impl<'a> CloneIn<'a> for ReactiveFunction<'a> {
             is_async: self.is_async,
             body: clone_reactive_block_in(&self.body, sem, alloc),
             directives: self.directives.clone(),
-            features: self.features,
         }
     }
 

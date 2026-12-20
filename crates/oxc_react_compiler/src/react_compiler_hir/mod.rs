@@ -205,20 +205,38 @@ bitflags! {
         const HAS_JSX = 1 << 13;
         const HAS_TAGGED_TEMPLATE = 1 << 14;
         const HAS_FBT = 1 << 15;
-        const HAS_PHIS = 1 << 16;
-        const HAS_HOOK_NAME = 1 << 17;
+        const HAS_HOOK_NAME = 1 << 16;
     }
 }
 
+fn is_fbt_tag(name: &str) -> bool {
+    matches!(
+        name,
+        "fbt"
+            | "fbt:param"
+            | "fbt:enum"
+            | "fbt:plural"
+            | "fbs"
+            | "fbs:param"
+            | "fbs:enum"
+            | "fbs:plural"
+    )
+}
+
 impl HirFeatures {
+    fn record_property_load(&mut self, name: &str) {
+        if matches!(name, "useMemo" | "useCallback") {
+            self.insert(Self::HAS_MANUAL_MEMO);
+        }
+        if !self.contains(Self::HAS_HOOK_NAME) && environment::is_hook_name(name) {
+            self.insert(Self::HAS_HOOK_NAME);
+        }
+    }
+
     /// Single-pass zero-allocation scan over `body`, `instructions`, `params`, and `context`.
-    pub fn scan(
-        body: &HIR<'_>,
-        instructions: &[Instruction<'_>],
-        params: &[ParamPattern],
-        context: &[Place],
-        identifiers: &oxc_index::IndexSlice<IdentifierId, [Identifier<'_>]>,
-    ) -> Self {
+    pub fn scan(func: &HirFunction<'_>, env: &environment::Environment<'_>) -> Self {
+        let HirFunction { body, instructions, params, context, .. } = func;
+        let identifiers = &env.identifiers;
         let mut bits = Self::empty();
         if body.blocks.len() > 1 {
             bits.insert(Self::HAS_MULTI_BLOCK);
@@ -247,24 +265,7 @@ impl HirFeatures {
             check_ident_hook_name(place.identifier, &mut bits);
         }
 
-        let is_fbt_tag = |name: &str| {
-            matches!(
-                name,
-                "fbt"
-                    | "fbt:param"
-                    | "fbt:enum"
-                    | "fbt:plural"
-                    | "fbs"
-                    | "fbs:param"
-                    | "fbs:enum"
-                    | "fbs:plural"
-            )
-        };
-
         for block in body.blocks.values() {
-            if !block.phis.is_empty() {
-                bits.insert(Self::HAS_PHIS);
-            }
             match &block.terminal {
                 Terminal::Try { .. } => bits.insert(Self::HAS_TRY),
                 Terminal::MaybeThrow { .. } => bits.insert(Self::HAS_MAYBE_THROW),
@@ -320,13 +321,7 @@ impl HirFeatures {
                         property: PropertyLiteral::String(prop_name),
                         ..
                     } => {
-                        let prop = prop_name.as_str();
-                        if prop == "useMemo" || prop == "useCallback" {
-                            bits.insert(Self::HAS_MANUAL_MEMO);
-                        }
-                        if !bits.contains(Self::HAS_HOOK_NAME) && environment::is_hook_name(prop) {
-                            bits.insert(Self::HAS_HOOK_NAME);
-                        }
+                        bits.record_property_load(prop_name.as_str());
                     }
                     InstructionValue::StartMemoize { .. } => {
                         bits.insert(Self::HAS_START_MEMOIZE);
@@ -438,8 +433,6 @@ pub struct HirFunction<'a> {
     pub preserve_memo_callback_scope: bool,
     pub directives: ArenaVec<'a, FunctionDirective<'a>>,
     pub aliasing_effects: Option<ArenaVec<'a, AliasingEffect<'a>>>,
-    /// Compact feature summary populated during lowering and maintained across HIR mutations.
-    pub features: HirFeatures,
 }
 
 impl HirFunction<'_> {
@@ -1832,7 +1825,6 @@ impl<'a> CloneIn<'a> for HirFunction<'a> {
             preserve_memo_callback_scope: self.preserve_memo_callback_scope,
             directives: self.directives.clone_in_impl(sem, alloc),
             aliasing_effects: self.aliasing_effects.as_ref().map(|v| v.clone_in_impl(sem, alloc)),
-            features: self.features,
         }
     }
 

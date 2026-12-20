@@ -27,6 +27,7 @@ mod prune_unused_labels;
 mod prune_unused_lvalues;
 mod prune_unused_scopes;
 mod rename_variables;
+mod scan_features;
 mod stabilize_block_ids;
 pub mod visitors;
 
@@ -46,4 +47,5 @@ pub use prune_unused_labels::prune_unused_labels;
 pub use prune_unused_lvalues::prune_unused_lvalues;
 pub use prune_unused_scopes::prune_unused_scopes;
 pub use rename_variables::rename_variables;
+pub use scan_features::scan_reactive_features;
 pub use stabilize_block_ids::stabilize_block_ids;

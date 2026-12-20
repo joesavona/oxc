@@ -18,10 +18,10 @@ use crate::react_compiler_hir::environment::{
 };
 use crate::react_compiler_hir::environment_config::ExhaustiveEffectDepsMode;
 use crate::react_compiler_hir::{
-    HirFeatures, HirFunction, InstructionValue, ReactFunctionType, RfFeatures, TypeFeatures,
-    assert_consistent_identifiers, assert_terminal_preds_exist, assert_terminal_successors_exist,
-    assert_valid_block_nesting, is_use_effect_hook_type, is_use_insertion_effect_hook_type,
-    is_use_layout_effect_hook_type,
+    AliasingEffect, HirFeatures, HirFunction, InstructionValue, ReactFunctionType, RfFeatures,
+    TypeFeatures, assert_consistent_identifiers, assert_terminal_preds_exist,
+    assert_terminal_successors_exist, assert_valid_block_nesting, is_use_effect_hook_type,
+    is_use_insertion_effect_hook_type, is_use_layout_effect_hook_type,
 };
 use crate::react_compiler_inference::align_method_call_scopes;
 use crate::react_compiler_inference::align_object_method_scopes;
@@ -67,8 +67,8 @@ use crate::react_compiler_reactive_scopes::prune_non_reactive_dependencies;
 use crate::react_compiler_reactive_scopes::prune_unused_labels;
 use crate::react_compiler_reactive_scopes::prune_unused_lvalues;
 use crate::react_compiler_reactive_scopes::prune_unused_scopes;
-use crate::react_compiler_reactive_scopes::rename_variables;
 use crate::react_compiler_reactive_scopes::stabilize_block_ids;
+use crate::react_compiler_reactive_scopes::{rename_variables, scan_reactive_features};
 use crate::react_compiler_ssa::eliminate_redundant_phi;
 use crate::react_compiler_ssa::enter_ssa;
 use crate::react_compiler_ssa::rewrite_instruction_kinds_based_on_reassignment;
@@ -129,6 +129,31 @@ pub fn compile_fn<'a, const EMIT: bool>(
     result
 }
 
+/// Snapshot for one pipeline phase. Scanning the whole function table is
+/// conservative: detached functions may enable an unnecessary pass.
+struct FunctionFeatures {
+    root: HirFeatures,
+    nested: HirFeatures,
+}
+
+impl FunctionFeatures {
+    fn scan(hir: &HirFunction<'_>, env: &Environment<'_>) -> Self {
+        let root = HirFeatures::scan(hir, env);
+        let nested = env.functions.iter().map(|func| HirFeatures::scan(func, env)).collect();
+        Self { root, nested }
+    }
+
+    fn all(&self) -> HirFeatures {
+        self.root | self.nested
+    }
+}
+
+fn has_mutable_nested_fn(env: &Environment<'_>) -> bool {
+    env.functions.iter().filter_map(|func| func.aliasing_effects.as_ref()).flatten().any(|effect| {
+        matches!(effect, AliasingEffect::Mutate { .. } | AliasingEffect::MutateTransitive { .. })
+    })
+}
+
 fn run_compile_fn<'a, const EMIT: bool>(
     ast: &oxc_ast::builder::AstBuilder<'a>,
     func: &FunctionNode<'_, 'a>,
@@ -155,28 +180,29 @@ fn run_compile_fn<'a, const EMIT: bool>(
         return Ok(FunctionCompile::Skipped(reason));
     }
 
-    if env.all_fn_features.contains(HirFeatures::HAS_MAYBE_THROW) {
+    let features = FunctionFeatures::scan(&hir, env);
+    if features.all().contains(HirFeatures::HAS_MAYBE_THROW) {
         prune_maybe_throws(&mut hir, env)?;
     }
 
-    if env.all_fn_features.contains(HirFeatures::HAS_CONTEXT_VARS) {
+    if features.all().contains(HirFeatures::HAS_CONTEXT_VARS) {
         validate_context_variable_lvalues(&hir, env)?;
     }
 
-    if env.all_fn_features.contains(HirFeatures::HAS_MANUAL_MEMO) {
+    if features.all().contains(HirFeatures::HAS_MANUAL_MEMO) {
         let void_memo_errors = validate_use_memo(&hir, env);
         log_errors_as_events(&void_memo_errors, context);
     }
 
-    if hir.features.contains(HirFeatures::HAS_MANUAL_MEMO) {
+    if features.root.contains(HirFeatures::HAS_MANUAL_MEMO) {
         drop_manual_memoization(&mut hir, env)?;
     }
 
-    if hir.features.contains(HirFeatures::HAS_FUNC_EXPR | HirFeatures::HAS_CALL) {
+    if features.root.contains(HirFeatures::HAS_FUNC_EXPR | HirFeatures::HAS_CALL) {
         inline_immediately_invoked_function_expressions(&mut hir, env)?;
     }
 
-    if env.all_fn_features.contains(HirFeatures::HAS_MULTI_BLOCK) {
+    if std::iter::once(&hir).chain(env.functions.iter()).any(|func| func.body.blocks.len() > 1) {
         merge_consecutive_blocks(&mut hir, &mut env.functions, env.allocator)?;
     }
 
@@ -187,7 +213,10 @@ fn run_compile_fn<'a, const EMIT: bool>(
 
     enter_ssa(&mut hir, env)?;
 
-    if env.all_fn_features.contains(HirFeatures::HAS_PHIS) {
+    if std::iter::once(&hir)
+        .chain(env.functions.iter())
+        .any(|func| func.body.blocks.values().any(|block| !block.phis.is_empty()))
+    {
         eliminate_redundant_phi(&mut hir, env);
     }
 
@@ -198,24 +227,27 @@ fn run_compile_fn<'a, const EMIT: bool>(
     constant_propagation(&mut hir, env)?;
 
     infer_types(&mut hir, env)?;
+    // Inlining can move instructions between functions. Folding can introduce
+    // hook names and FBT tags. Use the optimized HIR for subsequent gates.
+    let features = FunctionFeatures::scan(&hir, env);
     let type_features = TypeFeatures::scan(env);
 
     if env.enable_validations() {
         if env.config.validate_hooks_usage
             && (type_features.contains(TypeFeatures::HAS_HOOK_OR_USE_TYPE)
-                || env.all_fn_features.contains(HirFeatures::HAS_HOOK_NAME))
+                || features.all().contains(HirFeatures::HAS_HOOK_NAME))
         {
             validate_hooks_usage(&hir, env)?;
         }
 
         if env.config.validate_no_capitalized_calls.is_some()
-            && hir.features.contains(HirFeatures::HAS_CALL)
+            && features.root.contains(HirFeatures::HAS_CALL)
         {
             validate_no_capitalized_calls(&hir, env)?;
         }
     }
 
-    if hir.features.contains(HirFeatures::HAS_METHOD_CALL)
+    if features.root.contains(HirFeatures::HAS_METHOD_CALL)
         && type_features.contains(TypeFeatures::HAS_PROPS_TYPE)
     {
         optimize_props_method_calls(&mut hir, env);
@@ -234,7 +266,7 @@ fn run_compile_fn<'a, const EMIT: bool>(
         env.config.to_mut().validate_no_impure_functions_in_render = false;
     }
 
-    if hir.features.contains(HirFeatures::HAS_NESTED_FN) {
+    if features.root.contains(HirFeatures::HAS_NESTED_FN) {
         analyse_functions(&mut hir, env, &mut |_inner_func, _inner_env| {})?;
     }
 
@@ -250,15 +282,15 @@ fn run_compile_fn<'a, const EMIT: bool>(
 
     dead_code_elimination(&mut hir, env);
 
-    if env.all_fn_features.contains(HirFeatures::HAS_MAYBE_THROW) {
+    if features.all().contains(HirFeatures::HAS_MAYBE_THROW) {
         prune_maybe_throws(&mut hir, env)?;
     }
 
     infer_mutation_aliasing_ranges(&mut hir, env, false)?;
 
     if env.enable_validations() {
-        if hir.features.contains(HirFeatures::HAS_NESTED_FN)
-            && env.nested_fn_features.contains(HirFeatures::HAS_CONTEXT_VARS)
+        if features.root.contains(HirFeatures::HAS_NESTED_FN)
+            && features.nested.contains(HirFeatures::HAS_CONTEXT_VARS)
         {
             validate_locals_not_reassigned_after_render(&hir, env);
         }
@@ -296,13 +328,13 @@ fn run_compile_fn<'a, const EMIT: bool>(
 
         if env.config.validate_no_jsx_in_try_statements
             && env.output_mode == OutputMode::Lint
-            && env.all_fn_features.contains(HirFeatures::HAS_TRY | HirFeatures::HAS_JSX)
+            && features.all().contains(HirFeatures::HAS_TRY | HirFeatures::HAS_JSX)
         {
             let errors = validate_no_jsx_in_try_statement(&hir, &env.functions);
             log_errors_as_events(&errors, context);
         }
 
-        if hir.features.contains(HirFeatures::HAS_FUNC_EXPR) && env.has_mutable_nested_fn {
+        if features.root.contains(HirFeatures::HAS_FUNC_EXPR) && has_mutable_nested_fn(env) {
             validate_no_freezing_known_mutable_functions(&hir, env);
         }
     }
@@ -315,11 +347,11 @@ fn run_compile_fn<'a, const EMIT: bool>(
     if !EMIT
         && env.output_mode == OutputMode::Lint
         && context.opts.lint_skip_reactive_scope_passes
-        && !hir.features.contains(HirFeatures::HAS_START_MEMOIZE)
+        && !features.root.contains(HirFeatures::HAS_START_MEMOIZE)
     {
         if env.enable_validations() {
             if env.config.validate_static_components
-                && env.all_fn_features.contains(HirFeatures::HAS_JSX)
+                && features.all().contains(HirFeatures::HAS_JSX)
             {
                 let errors = validate_static_components(&hir, &env.functions);
                 log_errors_as_events(&errors, context);
@@ -339,7 +371,7 @@ fn run_compile_fn<'a, const EMIT: bool>(
 
     if env.enable_validations()
         && ((env.config.validate_exhaustive_memoization_dependencies
-            && hir.features.contains(HirFeatures::HAS_START_MEMOIZE))
+            && features.root.contains(HirFeatures::HAS_START_MEMOIZE))
             || (env.config.validate_exhaustive_effect_dependencies
                 != ExhaustiveEffectDepsMode::Off
                 && type_features.contains(TypeFeatures::HAS_EFFECT_HOOK_TYPE)))
@@ -352,7 +384,7 @@ fn run_compile_fn<'a, const EMIT: bool>(
     if env.enable_validations()
         && env.config.validate_static_components
         && env.output_mode == OutputMode::Lint
-        && env.all_fn_features.contains(HirFeatures::HAS_JSX)
+        && features.all().contains(HirFeatures::HAS_JSX)
     {
         let errors = validate_static_components(&hir, &env.functions);
         log_errors_as_events(&errors, context);
@@ -364,15 +396,16 @@ fn run_compile_fn<'a, const EMIT: bool>(
         // function so reactive scopes can memoize them (e.g., inline Context values
         // inside render helper functions).
         if EMIT
-            && hir.features.contains(HirFeatures::HAS_FUNC_EXPR)
-            && env.nested_fn_features.contains(HirFeatures::HAS_JSX)
+            && features.root.contains(HirFeatures::HAS_FUNC_EXPR)
+            && features.nested.contains(HirFeatures::HAS_JSX)
         {
             hoist_jsx_prop_literals(&mut hir, env, &context.opts);
         }
         infer_reactive_scope_variables(&mut hir, env)?;
     }
 
-    let fbt_operands = if hir.features.contains(HirFeatures::HAS_FBT)
+    // JSX hoisting can move expressions from nested functions into the root.
+    let fbt_operands = if features.all().contains(HirFeatures::HAS_FBT)
         || env.config.custom_macros.as_ref().is_some_and(|m| !m.is_empty())
     {
         memoize_fbt_and_macro_operands_in_same_scope(&hir, env)
@@ -380,36 +413,34 @@ fn run_compile_fn<'a, const EMIT: bool>(
         FxHashSet::default()
     };
 
-    if env.config.enable_jsx_outlining && env.all_fn_features.contains(HirFeatures::HAS_JSX) {
+    if env.config.enable_jsx_outlining && features.all().contains(HirFeatures::HAS_JSX) {
         outline_jsx(&mut hir, env, scope);
     }
 
     if env.config.enable_name_anonymous_functions
-        && env.all_fn_features.contains(HirFeatures::HAS_FUNC_EXPR)
+        && features.all().contains(HirFeatures::HAS_FUNC_EXPR)
     {
         name_anonymous_functions(&mut hir, env);
     }
 
-    if env.config.enable_function_outlining
-        && env.all_fn_features.contains(HirFeatures::HAS_FUNC_EXPR)
-    {
+    if env.config.enable_function_outlining && features.all().contains(HirFeatures::HAS_FUNC_EXPR) {
         outline_functions(&mut hir, env, scope, &fbt_operands, &context.opts)?;
     }
 
     let has_scopes = !env.scopes.is_empty();
-    if has_scopes && env.all_fn_features.contains(HirFeatures::HAS_METHOD_CALL) {
+    if has_scopes && features.all().contains(HirFeatures::HAS_METHOD_CALL) {
         align_method_call_scopes(&mut hir, env);
     }
 
-    if env.all_fn_features.contains(HirFeatures::HAS_OBJECT_METHOD) {
+    if features.all().contains(HirFeatures::HAS_OBJECT_METHOD) {
         align_object_method_scopes(&mut hir, env);
     }
 
-    if hir.features.contains(HirFeatures::HAS_LABELS) {
+    if features.root.contains(HirFeatures::HAS_LABELS) {
         prune_unused_labels_hir(&mut hir);
     }
 
-    if has_scopes && hir.features.contains(HirFeatures::HAS_MULTI_BLOCK) {
+    if has_scopes && features.root.contains(HirFeatures::HAS_MULTI_BLOCK) {
         align_reactive_scopes_to_block_scopes_hir(&mut hir, env);
     }
 
@@ -429,13 +460,13 @@ fn run_compile_fn<'a, const EMIT: bool>(
         assert_valid_block_nesting(&hir, env)?;
     }
 
-    if has_scopes && hir.features.contains(HirFeatures::HAS_LOOPS) {
+    if has_scopes && features.root.contains(HirFeatures::HAS_LOOPS) {
         flatten_reactive_loops_hir(&mut hir);
     }
 
     if has_scopes
         && (type_features.contains(TypeFeatures::HAS_HOOK_OR_USE_TYPE)
-            || env.all_fn_features.contains(HirFeatures::HAS_TAGGED_TEMPLATE))
+            || features.all().contains(HirFeatures::HAS_TAGGED_TEMPLATE))
     {
         flatten_scopes_with_hooks_or_use_hir(&mut hir, env)?;
     }
@@ -450,7 +481,7 @@ fn run_compile_fn<'a, const EMIT: bool>(
     }
 
     let mut reactive_fn = build_reactive_function(&hir, env)?;
-    let rf_features = reactive_fn.features;
+    let rf_features = scan_reactive_features(&reactive_fn, env);
 
     if rf_features.contains(RfFeatures::HAS_BREAK_OR_CONTINUE) {
         assert_well_formed_break_targets(&reactive_fn, env);
@@ -508,7 +539,7 @@ fn run_compile_fn<'a, const EMIT: bool>(
 
     if rf_features.contains(RfFeatures::HAS_HOISTED_CTX)
         || (rf_features.contains(RfFeatures::HAS_SCOPES)
-            && env.all_fn_features.contains(HirFeatures::HAS_CONTEXT_VARS))
+            && features.all().contains(HirFeatures::HAS_CONTEXT_VARS))
     {
         prune_hoisted_contexts(&mut reactive_fn, env)?;
     }
