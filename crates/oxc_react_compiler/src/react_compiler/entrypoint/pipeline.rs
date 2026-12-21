@@ -122,12 +122,12 @@ fn compile_fn_in_scratch<'a: 'ir, 'tpl: 'ir, 'ir, const EMIT: bool>(
     scratch: &'ir Allocator,
     env_buffers: &mut EnvironmentBuffers,
 ) -> (Option<FunctionCompile<'a>>, Diagnostics) {
-    let mut env = Environment::from_template_and_buffers(
-        scratch,
-        template,
-        env_buffers,
-        context.opts.diagnostic_levels,
-    );
+    let mut policies = context.opts.diagnostic_levels;
+    // Nested functions share this server component's exemption from purity checks.
+    if fn_type == ReactFunctionType::Component && func.is_async() {
+        policies.set_level(ErrorCategory::Purity, DiagnosticPolicy::Ignore);
+    }
+    let mut env = Environment::from_template_and_buffers(scratch, template, env_buffers, policies);
     env.fn_type = fn_type;
     env.output_mode = match mode {
         CompilerOutputMode::Ssr => OutputMode::Ssr,
@@ -255,11 +255,6 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         && type_features.contains(TypeFeatures::HAS_PROPS_TYPE)
     {
         optimize_props_method_calls(&mut hir, env);
-    }
-
-    // Nested functions share this server component's exemption from purity checks.
-    if hir.is_async && env.fn_type == ReactFunctionType::Component {
-        env.policies.set_level(ErrorCategory::Purity, DiagnosticPolicy::Ignore);
     }
 
     if hir.features.contains(HirFeatures::HAS_NESTED_FN) {
