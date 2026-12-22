@@ -427,6 +427,7 @@ fn get_element_name(name: &JSXElementName<'_>) -> CompactStr {
             namespaced_name.name.name.as_str()
         )
         .into(),
+        n @ JSXElementName::Dynamic(_) => n.to_string().into(),
         JSXElementName::ThisExpression(_) => "this".into(),
     }
 }

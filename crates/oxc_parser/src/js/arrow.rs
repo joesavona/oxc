@@ -227,7 +227,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         no_side_effects_comments: Option<(u32, NonZeroU32)>,
     ) -> Result<Expression<'a>, Option<u32>> {
         let ctx = self.ctx;
-        self.ctx = ctx.and_in(true).and_decorator(false);
+        self.ctx = ctx.union(Context::In | Context::TSRXBracketed).and_decorator(false);
         // Record parentheses in it, as in `((a)) => {}`.
         self.state.cover_depth += 1;
         let expression = match identifier {
@@ -889,7 +889,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let ctx = self.ctx;
         self.ctx = ctx.and_await(r#async).and_yield(false);
 
-        let body = if self.at(Kind::LCurly) {
+        let body = if self.at(Kind::LCurly) || self.at_tsrx_function_body() {
             ArrowFunctionBody::FunctionBody(
                 self.context_add(Context::In, Self::parse_function_body),
             )

@@ -1,5 +1,6 @@
 // Expressions.
 
+import { printTSRX } from "./tsrx.ts";
 import { typeAssertIs } from "../asserts.ts";
 import { printAssignmentTarget } from "./assignment_target.ts";
 import { printBinaryish } from "./binary.ts";
@@ -53,6 +54,7 @@ import {
   PREC_ASSIGN,
   PREC_CALL,
   PREC_COMMA,
+  PREC_EQUALS,
   PREC_COMPARE,
   PREC_CONDITIONAL,
   PREC_EXPONENTIATION,
@@ -229,11 +231,31 @@ export function printExpression(
       break;
     }
     case "JSXElement":
-      printJSXElement(node, state);
+    case "JSXFragment": {
+      const wrap = TS && state.isTsrx && precedence >= PREC_EQUALS;
+      if (wrap) write(state, "(", CAT_OTHER);
+      if (node.type === "JSXElement") printJSXElement(node, state);
+      else printJSXFragment(node, state);
+      if (wrap) write(state, ")", CAT_CLOSE_BRACKET);
       break;
-    case "JSXFragment":
-      printJSXFragment(node, state);
+    }
+    /* IF TS */
+    case "TSRXCodeBlock":
+    case "TSRXIfExpression":
+    case "TSRXForExpression":
+    case "TSRXSwitchExpression":
+    case "TSRXTryExpression":
+    case "TSRXStyleElement":
+    case "TSRXScriptElement": {
+      const wrap =
+        precedence >= PREC_EQUALS
+        || (node.type === "TSRXCodeBlock" && state.last === CAT_START_OF_ARROW_EXPR);
+      if (wrap) write(state, "(", CAT_OTHER);
+      printTSRX(node, state);
+      if (wrap) write(state, ")", CAT_CLOSE_BRACKET);
       break;
+    }
+    /* END_IF */
     case "SpreadElement":
       writeWithMap(state, "...", CAT_OTHER, node.start, node.end, node);
       printExpression(node.argument, state, precedence, ctx);

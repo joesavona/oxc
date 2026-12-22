@@ -77,6 +77,8 @@ export class State {
 
   // `true` if printing a JSX / TSX file. Only affects printing of TSX.
   declare isJsx: boolean;
+  declare isTsrx: boolean;
+  declare afterBareElement: boolean;
 
   // Operator/token glue tracking.
   declare pendingIndentAsSpace: boolean;
@@ -152,7 +154,9 @@ export class State {
     this.indentString = indent;
 
     // `.tsx` mode: lone type parameters print as `<T,>`
-    this.isJsx = options.jsx === true;
+    this.afterBareElement = false;
+    this.isTsrx = options.tsrx === true;
+    this.isJsx = this.isTsrx || options.jsx === true;
 
     // Operator/token glue tracking
     this.pendingIndentAsSpace = false;

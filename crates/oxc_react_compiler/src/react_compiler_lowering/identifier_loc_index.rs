@@ -202,10 +202,13 @@ impl<'a> Visit<'a> for IdentifierLocVisitor {
                             }
                             JSXAttributeValue::Element(el) => self.visit_jsx_element(el),
                             JSXAttributeValue::Fragment(f) => self.visit_jsx_fragment(f),
+                            JSXAttributeValue::Style(el) => self.visit_tsrx_style_element(el),
+                            JSXAttributeValue::Script(el) => self.visit_tsrx_script_element(el),
                             JSXAttributeValue::StringLiteral(_) => {}
                         }
                     }
                 }
+                JSXAttributeItem::ShorthandAttribute(a) => self.visit_tsrx_shorthand_attribute(a),
                 JSXAttributeItem::SpreadAttribute(a) => {
                     self.visit_expression(&a.argument);
                 }
@@ -251,6 +254,8 @@ impl<'a> Visit<'a> for IdentifierLocVisitor {
     fn visit_ts_external_module_declaration(&mut self, _it: &TSExternalModuleDeclaration<'a>) {}
 
     fn visit_ts_namespace_declaration(&mut self, _it: &TSNamespaceDeclaration<'a>) {}
+
+    fn visit_tsrx_module_declaration(&mut self, _it: &TSRXModuleDeclaration<'a>) {}
 }
 
 /// Build an index of the resolved identifier references and binding

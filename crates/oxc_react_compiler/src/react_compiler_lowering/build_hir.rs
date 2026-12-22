@@ -15,7 +15,7 @@ use oxc_allocator::Allocator;
 use oxc_allocator::CloneIn;
 use oxc_allocator::Vec as ArenaVec;
 use oxc_ast::ast as oxc;
-use oxc_ast::ast::BinaryOperator;
+use oxc_ast::ast::{BinaryOperator, Expression as AstExpression, JSXChild, match_tsrx_expression};
 use oxc_ast_visit::Visit;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_ecmascript::BoundNames;
@@ -4470,6 +4470,7 @@ fn lower_expression<'a>(
             Ok(InstructionValue::ArrayExpression { elements, span })
         }
         oxc::Expression::JSXElement(jsx_element) => lower_jsx_element_expr(builder, jsx_element),
+        n @ match_tsrx_expression!(AstExpression) => Err(diagnostics::unsupported_tsrx(n.span())),
         oxc::Expression::JSXFragment(jsx_fragment) => {
             lower_jsx_fragment_expr(builder, jsx_fragment)
         }
@@ -5017,6 +5018,9 @@ fn lower_jsx_element_expr<'a>(
     let mut props = ArenaVec::new_in(&alloc);
     for attr_item in &jsx_element.opening_element.attributes {
         match attr_item {
+            oxc::JSXAttributeItem::ShorthandAttribute(attr) => {
+                return Err(diagnostics::unsupported_tsrx(attr.span));
+            }
             oxc::JSXAttributeItem::SpreadAttribute(spread) => {
                 let argument = lower_expression_to_temporary(builder, &spread.argument)?;
                 props.push(JsxAttribute::SpreadAttribute { argument, span: Some(spread.span) });
@@ -5071,6 +5075,9 @@ fn lower_jsx_element_expr<'a>(
                         let val = lower_jsx_element_expr(builder, el)?;
                         lower_value_to_temporary(builder, val)?
                     }
+                    Some(
+                        el @ (oxc::JSXAttributeValue::Style(_) | oxc::JSXAttributeValue::Script(_)),
+                    ) => return Err(diagnostics::unsupported_tsrx(el.span())),
                     Some(oxc::JSXAttributeValue::Fragment(frag)) => {
                         let val = lower_jsx_fragment_expr(builder, frag)?;
                         lower_value_to_temporary(builder, val)?
@@ -5255,6 +5262,7 @@ fn lower_jsx_element_name<'a>(
             let symbol = builder.scope().resolve_reference(id);
             lower_tag_identifier(builder, id.name, id.span, symbol, true)
         }
+        oxc::JSXElementName::Dynamic(name) => Err(diagnostics::unsupported_tsrx(name.span)),
         oxc::JSXElementName::ThisExpression(this) => {
             // `<this.Foo />`-style `this` tag lowers as the identifier "this".
             lower_tag_identifier(builder, Ident::from("this"), this.span, None, false)
@@ -5396,6 +5404,8 @@ fn lower_jsx_element<'a>(
                 Ok(Some(lower_expression_to_temporary(builder, expr)?))
             }
         },
+        oxc::JSXChild::TemplateComment(_) => Ok(None),
+        n @ match_tsrx_expression!(JSXChild) => Err(diagnostics::unsupported_tsrx(n.span())),
         oxc::JSXChild::Spread(spread) => {
             Ok(Some(lower_expression_to_temporary(builder, &spread.expression)?))
         }
@@ -5852,6 +5862,13 @@ fn expression_type_name(expr: &oxc::Expression) -> &'static str {
         oxc::Expression::ThisExpression(_) => "ThisExpression",
         oxc::Expression::ParenthesizedExpression(_) => "ParenthesizedExpression",
         oxc::Expression::JSXElement(_) => "JSXElement",
+        oxc::Expression::CodeBlock(_) => "TSRXCodeBlock",
+        oxc::Expression::If(_) => "TSRXIfExpression",
+        oxc::Expression::For(_) => "TSRXForExpression",
+        oxc::Expression::Switch(_) => "TSRXSwitchExpression",
+        oxc::Expression::Try(_) => "TSRXTryExpression",
+        oxc::Expression::Style(_) => "TSRXStyleElement",
+        oxc::Expression::Script(_) => "TSRXScriptElement",
         oxc::Expression::JSXFragment(_) => "JSXFragment",
         oxc::Expression::TSAsExpression(_) => "TSAsExpression",
         oxc::Expression::TSSatisfiesExpression(_) => "TSSatisfiesExpression",
@@ -6148,6 +6165,10 @@ fn lower_statement<'a>(
 ) -> Result<(), OxcDiagnostic> {
     match stmt {
         oxc::Statement::EmptyStatement(_) => {}
+        oxc::Statement::TSRXElementStatement(n) => {
+            return Err(diagnostics::unsupported_tsrx(n.span));
+        }
+        oxc::Statement::TSRXFunctionBody(n) => return Err(diagnostics::unsupported_tsrx(n.span)),
         oxc::Statement::DebuggerStatement(dbg) => {
             let span = Some(dbg.span);
             lower_value_to_temporary(builder, InstructionValue::Debugger { span })?;

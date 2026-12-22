@@ -302,6 +302,8 @@ impl<'a> VisitJs<'a> for ContextIdentifierVisitor<'a> {
     fn visit_ts_external_module_declaration(&mut self, _it: &TSExternalModuleDeclaration<'a>) {}
 
     fn visit_ts_namespace_declaration(&mut self, _it: &TSNamespaceDeclaration<'a>) {}
+
+    fn visit_tsrx_module_declaration(&mut self, _it: &TSRXModuleDeclaration<'a>) {}
 }
 
 impl<'a> ContextIdentifierVisitor<'a> {

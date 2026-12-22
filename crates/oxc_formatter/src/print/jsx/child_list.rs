@@ -398,7 +398,8 @@ impl FormatJsxChildList {
                     meta.meaningful_text =
                         meta.meaningful_text || is_meaningful_jsx_text(&text.value);
                 }
-                JSXChild::Spread(_) => {}
+                oxc_ast::match_tsrx_expression!(JSXChild) => meta.any_tag = true,
+                JSXChild::TemplateComment(_) | JSXChild::Spread(_) => {}
             }
         }
 

@@ -134,6 +134,13 @@ impl<'a> Transformer<'a> {
         scoping: Scoping,
         program: &mut Program<'a>,
     ) -> TransformerReturn {
+        if program.source_type.is_tsrx() {
+            // Return the original AST and scoping intact.
+            self.state.error(oxc_diagnostics::OxcDiagnostic::error(
+                "Lower TSRX templates and switch to TSX mode before running the transformer",
+            ));
+            return Self::finish(self.state, scoping);
+        }
         let allocator = self.allocator;
         let decorator_mode = self.decorator.mode();
 
@@ -191,7 +198,11 @@ impl<'a> Transformer<'a> {
 
         let mut reusable_ctx = ReusableTraverseCtx::new(self.state, scoping, allocator);
         traverse_mut_with_ctx(&mut transformer, program, &mut reusable_ctx);
-        let (mut state, scoping) = reusable_ctx.into_state_and_scoping();
+        let (state, scoping) = reusable_ctx.into_state_and_scoping();
+        Self::finish(state, scoping)
+    }
+
+    fn finish(mut state: TransformState<'a>, scoping: Scoping) -> TransformerReturn {
         let helpers_used = std::mem::take(&mut state.helper_loader.used_helpers);
         let diagnostics = state.take_errors().into();
         #[expect(deprecated)]

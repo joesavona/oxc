@@ -195,6 +195,13 @@ unsafe fn walk_expression<'a, State, Tr: Traverse<'a, State>>(
         Expression::V8IntrinsicExpression(node) => {
             walk_v8_intrinsic_expression(traverser, (&mut **node) as *mut _, ctx)
         }
+        Expression::CodeBlock(_)
+        | Expression::If(_)
+        | Expression::For(_)
+        | Expression::Switch(_)
+        | Expression::Try(_)
+        | Expression::Style(_)
+        | Expression::Script(_) => walk_tsrx_expression(traverser, node as *mut _, ctx),
         Expression::ComputedMemberExpression(_)
         | Expression::StaticMemberExpression(_)
         | Expression::PrivateFieldExpression(_) => {
@@ -321,6 +328,13 @@ unsafe fn walk_array_expression_element<'a, State, Tr: Traverse<'a, State>>(
         | ArrayExpressionElement::TSNonNullExpression(_)
         | ArrayExpressionElement::TSInstantiationExpression(_)
         | ArrayExpressionElement::V8IntrinsicExpression(_)
+        | ArrayExpressionElement::CodeBlock(_)
+        | ArrayExpressionElement::If(_)
+        | ArrayExpressionElement::For(_)
+        | ArrayExpressionElement::Switch(_)
+        | ArrayExpressionElement::Try(_)
+        | ArrayExpressionElement::Style(_)
+        | ArrayExpressionElement::Script(_)
         | ArrayExpressionElement::ComputedMemberExpression(_)
         | ArrayExpressionElement::StaticMemberExpression(_)
         | ArrayExpressionElement::PrivateFieldExpression(_) => {
@@ -489,6 +503,13 @@ unsafe fn walk_property_key<'a, State, Tr: Traverse<'a, State>>(
         | PropertyKey::TSNonNullExpression(_)
         | PropertyKey::TSInstantiationExpression(_)
         | PropertyKey::V8IntrinsicExpression(_)
+        | PropertyKey::CodeBlock(_)
+        | PropertyKey::If(_)
+        | PropertyKey::For(_)
+        | PropertyKey::Switch(_)
+        | PropertyKey::Try(_)
+        | PropertyKey::Style(_)
+        | PropertyKey::Script(_)
         | PropertyKey::ComputedMemberExpression(_)
         | PropertyKey::StaticMemberExpression(_)
         | PropertyKey::PrivateFieldExpression(_) => walk_expression(traverser, node as *mut _, ctx),
@@ -806,6 +827,13 @@ unsafe fn walk_argument<'a, State, Tr: Traverse<'a, State>>(
         | Argument::TSNonNullExpression(_)
         | Argument::TSInstantiationExpression(_)
         | Argument::V8IntrinsicExpression(_)
+        | Argument::CodeBlock(_)
+        | Argument::If(_)
+        | Argument::For(_)
+        | Argument::Switch(_)
+        | Argument::Try(_)
+        | Argument::Style(_)
+        | Argument::Script(_)
         | Argument::ComputedMemberExpression(_)
         | Argument::StaticMemberExpression(_)
         | Argument::PrivateFieldExpression(_) => walk_expression(traverser, node as *mut _, ctx),
@@ -1430,6 +1458,12 @@ unsafe fn walk_statement<'a, State, Tr: Traverse<'a, State>>(
         Statement::WithStatement(node) => {
             walk_with_statement(traverser, (&mut **node) as *mut _, ctx)
         }
+        Statement::TSRXFunctionBody(node) => {
+            walk_tsrx_function_body(traverser, (&mut **node) as *mut _, ctx)
+        }
+        Statement::TSRXElementStatement(node) => {
+            walk_tsrx_element_statement(traverser, (&mut **node) as *mut _, ctx)
+        }
         Statement::VariableDeclaration(_)
         | Statement::FunctionDeclaration(_)
         | Statement::ClassDeclaration(_)
@@ -1439,9 +1473,8 @@ unsafe fn walk_statement<'a, State, Tr: Traverse<'a, State>>(
         | Statement::TSExternalModuleDeclaration(_)
         | Statement::TSNamespaceDeclaration(_)
         | Statement::TSGlobalDeclaration(_)
-        | Statement::TSImportEqualsDeclaration(_) => {
-            walk_declaration(traverser, node as *mut _, ctx)
-        }
+        | Statement::TSImportEqualsDeclaration(_)
+        | Statement::TSRXModuleDeclaration(_) => walk_declaration(traverser, node as *mut _, ctx),
         Statement::ImportDeclaration(_)
         | Statement::ExportAllDeclaration(_)
         | Statement::ExportDefaultDeclaration(_)
@@ -1449,7 +1482,8 @@ unsafe fn walk_statement<'a, State, Tr: Traverse<'a, State>>(
         | Statement::ExportNamedDeclaration(_)
         | Statement::ExportFromDeclaration(_)
         | Statement::TSExportAssignment(_)
-        | Statement::TSNamespaceExportDeclaration(_) => {
+        | Statement::TSNamespaceExportDeclaration(_)
+        | Statement::TSRXImportDeclaration(_) => {
             walk_module_declaration(traverser, node as *mut _, ctx)
         }
     }
@@ -1545,6 +1579,9 @@ unsafe fn walk_declaration<'a, State, Tr: Traverse<'a, State>>(
         }
         Declaration::TSImportEqualsDeclaration(node) => {
             walk_ts_import_equals_declaration(traverser, (&mut **node) as *mut _, ctx)
+        }
+        Declaration::TSRXModuleDeclaration(node) => {
+            walk_tsrx_module_declaration(traverser, (&mut **node) as *mut _, ctx)
         }
     }
     traverser.exit_declaration(&mut *node, ctx);
@@ -1798,6 +1835,13 @@ unsafe fn walk_for_statement_init<'a, State, Tr: Traverse<'a, State>>(
         | ForStatementInit::TSNonNullExpression(_)
         | ForStatementInit::TSInstantiationExpression(_)
         | ForStatementInit::V8IntrinsicExpression(_)
+        | ForStatementInit::CodeBlock(_)
+        | ForStatementInit::If(_)
+        | ForStatementInit::For(_)
+        | ForStatementInit::Switch(_)
+        | ForStatementInit::Try(_)
+        | ForStatementInit::Style(_)
+        | ForStatementInit::Script(_)
         | ForStatementInit::ComputedMemberExpression(_)
         | ForStatementInit::StaticMemberExpression(_)
         | ForStatementInit::PrivateFieldExpression(_) => {
@@ -2572,6 +2616,13 @@ unsafe fn walk_arrow_function_body<'a, State, Tr: Traverse<'a, State>>(
         | ArrowFunctionBody::TSNonNullExpression(_)
         | ArrowFunctionBody::TSInstantiationExpression(_)
         | ArrowFunctionBody::V8IntrinsicExpression(_)
+        | ArrowFunctionBody::CodeBlock(_)
+        | ArrowFunctionBody::If(_)
+        | ArrowFunctionBody::For(_)
+        | ArrowFunctionBody::Switch(_)
+        | ArrowFunctionBody::Try(_)
+        | ArrowFunctionBody::Style(_)
+        | ArrowFunctionBody::Script(_)
         | ArrowFunctionBody::ComputedMemberExpression(_)
         | ArrowFunctionBody::StaticMemberExpression(_)
         | ArrowFunctionBody::PrivateFieldExpression(_) => {
@@ -2913,6 +2964,9 @@ unsafe fn walk_module_declaration<'a, State, Tr: Traverse<'a, State>>(
         }
         ModuleDeclaration::TSNamespaceExportDeclaration(node) => {
             walk_ts_namespace_export_declaration(traverser, (&mut **node) as *mut _, ctx)
+        }
+        ModuleDeclaration::TSRXImportDeclaration(node) => {
+            walk_tsrx_import_declaration(traverser, (&mut **node) as *mut _, ctx)
         }
     }
     traverser.exit_module_declaration(&mut *node, ctx);
@@ -3354,6 +3408,13 @@ unsafe fn walk_export_default_declaration_kind<'a, State, Tr: Traverse<'a, State
         | ExportDefaultDeclarationKind::TSNonNullExpression(_)
         | ExportDefaultDeclarationKind::TSInstantiationExpression(_)
         | ExportDefaultDeclarationKind::V8IntrinsicExpression(_)
+        | ExportDefaultDeclarationKind::CodeBlock(_)
+        | ExportDefaultDeclarationKind::If(_)
+        | ExportDefaultDeclarationKind::For(_)
+        | ExportDefaultDeclarationKind::Switch(_)
+        | ExportDefaultDeclarationKind::Try(_)
+        | ExportDefaultDeclarationKind::Style(_)
+        | ExportDefaultDeclarationKind::Script(_)
         | ExportDefaultDeclarationKind::ComputedMemberExpression(_)
         | ExportDefaultDeclarationKind::StaticMemberExpression(_)
         | ExportDefaultDeclarationKind::PrivateFieldExpression(_) => {
@@ -3613,6 +3674,9 @@ unsafe fn walk_jsx_element_name<'a, State, Tr: Traverse<'a, State>>(
         JSXElementName::ThisExpression(node) => {
             walk_this_expression(traverser, (&mut **node) as *mut _, ctx)
         }
+        JSXElementName::Dynamic(node) => {
+            walk_tsrx_dynamic_name(traverser, (&mut **node) as *mut _, ctx)
+        }
     }
     traverser.exit_jsx_element_name(&mut *node, ctx);
 }
@@ -3757,6 +3821,13 @@ unsafe fn walk_jsx_expression<'a, State, Tr: Traverse<'a, State>>(
         | JSXExpression::TSNonNullExpression(_)
         | JSXExpression::TSInstantiationExpression(_)
         | JSXExpression::V8IntrinsicExpression(_)
+        | JSXExpression::CodeBlock(_)
+        | JSXExpression::If(_)
+        | JSXExpression::For(_)
+        | JSXExpression::Switch(_)
+        | JSXExpression::Try(_)
+        | JSXExpression::Style(_)
+        | JSXExpression::Script(_)
         | JSXExpression::ComputedMemberExpression(_)
         | JSXExpression::StaticMemberExpression(_)
         | JSXExpression::PrivateFieldExpression(_) => {
@@ -3787,6 +3858,9 @@ unsafe fn walk_jsx_attribute_item<'a, State, Tr: Traverse<'a, State>>(
         }
         JSXAttributeItem::SpreadAttribute(node) => {
             walk_jsx_spread_attribute(traverser, (&mut **node) as *mut _, ctx)
+        }
+        JSXAttributeItem::ShorthandAttribute(node) => {
+            walk_tsrx_shorthand_attribute(traverser, (&mut **node) as *mut _, ctx)
         }
     }
     traverser.exit_jsx_attribute_item(&mut *node, ctx);
@@ -3871,6 +3945,12 @@ unsafe fn walk_jsx_attribute_value<'a, State, Tr: Traverse<'a, State>>(
         JSXAttributeValue::Fragment(node) => {
             walk_jsx_fragment(traverser, (&mut **node) as *mut _, ctx)
         }
+        JSXAttributeValue::Style(node) => {
+            walk_tsrx_style_element(traverser, (&mut **node) as *mut _, ctx)
+        }
+        JSXAttributeValue::Script(node) => {
+            walk_tsrx_script_element(traverser, (&mut **node) as *mut _, ctx)
+        }
     }
     traverser.exit_jsx_attribute_value(&mut *node, ctx);
 }
@@ -3898,6 +3978,16 @@ unsafe fn walk_jsx_child<'a, State, Tr: Traverse<'a, State>>(
             walk_jsx_expression_container(traverser, (&mut **node) as *mut _, ctx)
         }
         JSXChild::Spread(node) => walk_jsx_spread_child(traverser, (&mut **node) as *mut _, ctx),
+        JSXChild::TemplateComment(node) => {
+            walk_tsrx_template_comment(traverser, (&mut **node) as *mut _, ctx)
+        }
+        JSXChild::CodeBlock(_)
+        | JSXChild::If(_)
+        | JSXChild::For(_)
+        | JSXChild::Switch(_)
+        | JSXChild::Try(_)
+        | JSXChild::Style(_)
+        | JSXChild::Script(_) => walk_tsrx_expression(traverser, node as *mut _, ctx),
     }
     traverser.exit_jsx_child(&mut *node, ctx);
 }
@@ -5959,6 +6049,765 @@ unsafe fn walk_js_doc_unknown_type<'a, State, Tr: Traverse<'a, State>>(
 ) {
     traverser.enter_js_doc_unknown_type(&mut *node, ctx);
     traverser.exit_js_doc_unknown_type(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_for_expression<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXForExpression<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_for_expression(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXForExpressionIteration(
+        ancestor::TSRXForExpressionWithoutIteration(node, PhantomData),
+    ));
+    walk_tsrx_for_iteration(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_FOR_EXPRESSION_ITERATION)
+            as *mut ArenaBox<TSRXForIteration>)) as *mut _,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_FOR_EXPRESSION_EMPTY)
+        as *mut Option<ArenaBox<TSRXEmptyClause>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXForExpressionEmpty);
+        walk_tsrx_empty_clause(traverser, (&mut **field) as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_for_expression(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_for_iteration<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXForIteration<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_for_iteration(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXForIterationIterable(
+        ancestor::TSRXForIterationWithoutIterable(node, PhantomData),
+    ));
+    walk_expression(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_FOR_ITERATION_ITERABLE) as *mut Expression,
+        ctx,
+    );
+    let previous_scope_id = ctx.current_scope_id();
+    let current_scope_id = (*((node as *mut u8).add(ancestor::OFFSET_TSRX_FOR_ITERATION_SCOPE_ID)
+        as *mut Cell<Option<ScopeId>>))
+        .get()
+        .unwrap();
+    ctx.set_current_scope_id(current_scope_id);
+    ctx.retag_stack(AncestorType::TSRXForIterationBinding);
+    walk_variable_declaration(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_FOR_ITERATION_BINDING)
+            as *mut ArenaBox<VariableDeclaration>)) as *mut _,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_FOR_ITERATION_INDEX)
+        as *mut Option<BindingIdentifier>)
+    {
+        ctx.retag_stack(AncestorType::TSRXForIterationIndex);
+        walk_binding_identifier(traverser, field as *mut _, ctx);
+    }
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_FOR_ITERATION_KEY)
+        as *mut Option<Expression>)
+    {
+        ctx.retag_stack(AncestorType::TSRXForIterationKey);
+        walk_expression(traverser, field as *mut _, ctx);
+    }
+    ctx.retag_stack(AncestorType::TSRXForIterationBody);
+    walk_tsrx_render_block(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_FOR_ITERATION_BODY)
+            as *mut ArenaBox<TSRXRenderBlock>)) as *mut _,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    ctx.set_current_scope_id(previous_scope_id);
+    traverser.exit_tsrx_for_iteration(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_render_block<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXRenderBlock<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_render_block(&mut *node, ctx);
+    let previous_scope_id = ctx.current_scope_id();
+    let current_scope_id = (*((node as *mut u8).add(ancestor::OFFSET_TSRX_RENDER_BLOCK_SCOPE_ID)
+        as *mut Cell<Option<ScopeId>>))
+        .get()
+        .unwrap();
+    ctx.set_current_scope_id(current_scope_id);
+    let pop_token = ctx.push_stack(Ancestor::TSRXRenderBlockSetup(
+        ancestor::TSRXRenderBlockWithoutSetup(node, PhantomData),
+    ));
+    walk_statements(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_RENDER_BLOCK_SETUP) as *mut ArenaVec<Statement>,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_RENDER_BLOCK_RENDER)
+        as *mut Option<JSXChild>)
+    {
+        ctx.retag_stack(AncestorType::TSRXRenderBlockRender);
+        walk_jsx_child(traverser, field as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    ctx.set_current_scope_id(previous_scope_id);
+    traverser.exit_tsrx_render_block(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_expression<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXExpression<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_expression(&mut *node, ctx);
+    match &mut *node {
+        TSRXExpression::CodeBlock(node) => {
+            walk_tsrx_code_block(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXExpression::If(node) => {
+            walk_tsrx_if_expression(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXExpression::For(node) => {
+            walk_tsrx_for_expression(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXExpression::Switch(node) => {
+            walk_tsrx_switch_expression(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXExpression::Try(node) => {
+            walk_tsrx_try_expression(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXExpression::Style(node) => {
+            walk_tsrx_style_element(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXExpression::Script(node) => {
+            walk_tsrx_script_element(traverser, (&mut **node) as *mut _, ctx)
+        }
+    }
+    traverser.exit_tsrx_expression(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_code_block<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXCodeBlock<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_code_block(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXCodeBlockBody(
+        ancestor::TSRXCodeBlockWithoutBody(node, PhantomData),
+    ));
+    walk_tsrx_render_block(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_CODE_BLOCK_BODY)
+            as *mut ArenaBox<TSRXRenderBlock>)) as *mut _,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_code_block(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_function_body<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXFunctionBody<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_function_body(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXFunctionBodyDirectives(
+        ancestor::TSRXFunctionBodyWithoutDirectives(node, PhantomData),
+    ));
+    for item in &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_FUNCTION_BODY_DIRECTIVES)
+        as *mut ArenaVec<Directive>)
+    {
+        walk_directive(traverser, item as *mut _, ctx);
+    }
+    ctx.retag_stack(AncestorType::TSRXFunctionBodySetup);
+    walk_statements(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_FUNCTION_BODY_SETUP)
+            as *mut ArenaVec<Statement>,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_FUNCTION_BODY_RENDER)
+        as *mut Option<JSXChild>)
+    {
+        ctx.retag_stack(AncestorType::TSRXFunctionBodyRender);
+        walk_jsx_child(traverser, field as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_function_body(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_empty_clause<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXEmptyClause<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_empty_clause(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXEmptyClauseBody(
+        ancestor::TSRXEmptyClauseWithoutBody(node, PhantomData),
+    ));
+    walk_tsrx_render_block(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_EMPTY_CLAUSE_BODY)
+            as *mut ArenaBox<TSRXRenderBlock>)) as *mut _,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_empty_clause(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_if_expression<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXIfExpression<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_if_expression(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXIfExpressionTest(
+        ancestor::TSRXIfExpressionWithoutTest(node, PhantomData),
+    ));
+    walk_expression(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_IF_EXPRESSION_TEST) as *mut Expression,
+        ctx,
+    );
+    ctx.retag_stack(AncestorType::TSRXIfExpressionConsequent);
+    walk_tsrx_render_block(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_IF_EXPRESSION_CONSEQUENT)
+            as *mut ArenaBox<TSRXRenderBlock>)) as *mut _,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_IF_EXPRESSION_ALTERNATE)
+        as *mut Option<ArenaBox<TSRXElseClause>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXIfExpressionAlternate);
+        walk_tsrx_else_clause(traverser, (&mut **field) as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_if_expression(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_else_clause<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXElseClause<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_else_clause(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXElseClauseBody(
+        ancestor::TSRXElseClauseWithoutBody(node, PhantomData),
+    ));
+    walk_tsrx_if_alternate(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_ELSE_CLAUSE_BODY) as *mut TSRXIfAlternate,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_else_clause(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_if_alternate<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXIfAlternate<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_if_alternate(&mut *node, ctx);
+    match &mut *node {
+        TSRXIfAlternate::Block(node) => {
+            walk_tsrx_render_block(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXIfAlternate::If(node) => {
+            walk_tsrx_if_expression(traverser, (&mut **node) as *mut _, ctx)
+        }
+    }
+    traverser.exit_tsrx_if_alternate(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_switch_expression<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXSwitchExpression<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_switch_expression(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXSwitchExpressionDiscriminant(
+        ancestor::TSRXSwitchExpressionWithoutDiscriminant(node, PhantomData),
+    ));
+    walk_expression(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_SWITCH_EXPRESSION_DISCRIMINANT)
+            as *mut Expression,
+        ctx,
+    );
+    let previous_scope_id = ctx.current_scope_id();
+    let current_scope_id = (*((node as *mut u8)
+        .add(ancestor::OFFSET_TSRX_SWITCH_EXPRESSION_SCOPE_ID)
+        as *mut Cell<Option<ScopeId>>))
+        .get()
+        .unwrap();
+    ctx.set_current_scope_id(current_scope_id);
+    ctx.retag_stack(AncestorType::TSRXSwitchExpressionCases);
+    for item in &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_SWITCH_EXPRESSION_CASES)
+        as *mut ArenaVec<TSRXSwitchCase>)
+    {
+        walk_tsrx_switch_case(traverser, item as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    ctx.set_current_scope_id(previous_scope_id);
+    traverser.exit_tsrx_switch_expression(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_switch_case<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXSwitchCase<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_switch_case(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXSwitchCaseTest(
+        ancestor::TSRXSwitchCaseWithoutTest(node, PhantomData),
+    ));
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_SWITCH_CASE_TEST)
+        as *mut Option<Expression>)
+    {
+        walk_expression(traverser, field as *mut _, ctx);
+    }
+    ctx.retag_stack(AncestorType::TSRXSwitchCaseBody);
+    walk_tsrx_case_block(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_SWITCH_CASE_BODY)
+            as *mut ArenaBox<TSRXCaseBlock>)) as *mut _,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_switch_case(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_case_block<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXCaseBlock<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_case_block(&mut *node, ctx);
+    let previous_scope_id = ctx.current_scope_id();
+    let current_scope_id = (*((node as *mut u8).add(ancestor::OFFSET_TSRX_CASE_BLOCK_SCOPE_ID)
+        as *mut Cell<Option<ScopeId>>))
+        .get()
+        .unwrap();
+    ctx.set_current_scope_id(current_scope_id);
+    let pop_token = ctx.push_stack(Ancestor::TSRXCaseBlockItems(
+        ancestor::TSRXCaseBlockWithoutItems(node, PhantomData),
+    ));
+    for item in &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_CASE_BLOCK_ITEMS)
+        as *mut ArenaVec<TSRXSwitchItem>)
+    {
+        walk_tsrx_switch_item(traverser, item as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    ctx.set_current_scope_id(previous_scope_id);
+    traverser.exit_tsrx_case_block(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_switch_item<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXSwitchItem<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_switch_item(&mut *node, ctx);
+    match &mut *node {
+        TSRXSwitchItem::Setup(node) => {
+            walk_tsrx_case_setup(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXSwitchItem::Render(node) => {
+            walk_tsrx_case_render(traverser, (&mut **node) as *mut _, ctx)
+        }
+    }
+    traverser.exit_tsrx_switch_item(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_try_expression<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXTryExpression<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_try_expression(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXTryExpressionBlock(
+        ancestor::TSRXTryExpressionWithoutBlock(node, PhantomData),
+    ));
+    walk_tsrx_render_block(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_TRY_EXPRESSION_BLOCK)
+            as *mut ArenaBox<TSRXRenderBlock>)) as *mut _,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_TRY_EXPRESSION_PENDING)
+        as *mut Option<ArenaBox<TSRXPendingClause>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXTryExpressionPending);
+        walk_tsrx_pending_clause(traverser, (&mut **field) as *mut _, ctx);
+    }
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_TRY_EXPRESSION_HANDLER)
+        as *mut Option<ArenaBox<TSRXCatchClause>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXTryExpressionHandler);
+        walk_tsrx_catch_clause(traverser, (&mut **field) as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_try_expression(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_pending_clause<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXPendingClause<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_pending_clause(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXPendingClauseBody(
+        ancestor::TSRXPendingClauseWithoutBody(node, PhantomData),
+    ));
+    walk_tsrx_render_block(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_PENDING_CLAUSE_BODY)
+            as *mut ArenaBox<TSRXRenderBlock>)) as *mut _,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_pending_clause(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_catch_clause<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXCatchClause<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_catch_clause(&mut *node, ctx);
+    let previous_scope_id = ctx.current_scope_id();
+    let current_scope_id = (*((node as *mut u8).add(ancestor::OFFSET_TSRX_CATCH_CLAUSE_SCOPE_ID)
+        as *mut Cell<Option<ScopeId>>))
+        .get()
+        .unwrap();
+    ctx.set_current_scope_id(current_scope_id);
+    let pop_token = ctx.push_stack(Ancestor::TSRXCatchClauseParam(
+        ancestor::TSRXCatchClauseWithoutParam(node, PhantomData),
+    ));
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_CATCH_CLAUSE_PARAM)
+        as *mut Option<CatchParameter>)
+    {
+        walk_catch_parameter(traverser, field as *mut _, ctx);
+    }
+    if let Some(field) = &mut *((node as *mut u8)
+        .add(ancestor::OFFSET_TSRX_CATCH_CLAUSE_RESET_PARAM)
+        as *mut Option<CatchParameter>)
+    {
+        ctx.retag_stack(AncestorType::TSRXCatchClauseResetParam);
+        walk_catch_parameter(traverser, field as *mut _, ctx);
+    }
+    ctx.retag_stack(AncestorType::TSRXCatchClauseBody);
+    walk_tsrx_catch_body(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_CATCH_CLAUSE_BODY)
+            as *mut ArenaBox<TSRXCatchBody>)) as *mut _,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    ctx.set_current_scope_id(previous_scope_id);
+    traverser.exit_tsrx_catch_clause(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_case_setup<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXCaseSetup<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_case_setup(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXCaseSetupStatement(
+        ancestor::TSRXCaseSetupWithoutStatement(node, PhantomData),
+    ));
+    walk_statement(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_CASE_SETUP_STATEMENT) as *mut Statement,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_case_setup(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_case_render<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXCaseRender<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_case_render(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXCaseRenderChild(
+        ancestor::TSRXCaseRenderWithoutChild(node, PhantomData),
+    ));
+    walk_jsx_child(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_CASE_RENDER_CHILD) as *mut JSXChild,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_case_render(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_catch_body<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXCatchBody<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_catch_body(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXCatchBodySetup(
+        ancestor::TSRXCatchBodyWithoutSetup(node, PhantomData),
+    ));
+    walk_statements(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_CATCH_BODY_SETUP) as *mut ArenaVec<Statement>,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_CATCH_BODY_RENDER)
+        as *mut Option<JSXChild>)
+    {
+        ctx.retag_stack(AncestorType::TSRXCatchBodyRender);
+        walk_jsx_child(traverser, field as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_catch_body(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_element_statement<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXElementStatement<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_element_statement(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXElementStatementElement(
+        ancestor::TSRXElementStatementWithoutElement(node, PhantomData),
+    ));
+    walk_expression(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_ELEMENT_STATEMENT_ELEMENT) as *mut Expression,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_element_statement(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_dynamic_name<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXDynamicName<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_dynamic_name(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXDynamicNameExpression(
+        ancestor::TSRXDynamicNameWithoutExpression(node, PhantomData),
+    ));
+    walk_expression(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_DYNAMIC_NAME_EXPRESSION) as *mut Expression,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_dynamic_name(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_shorthand_attribute<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXShorthandAttribute<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_shorthand_attribute(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXShorthandAttributeArgument(
+        ancestor::TSRXShorthandAttributeWithoutArgument(node, PhantomData),
+    ));
+    walk_identifier_reference(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_SHORTHAND_ATTRIBUTE_ARGUMENT)
+            as *mut IdentifierReference,
+        ctx,
+    );
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_shorthand_attribute(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_raw_text<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXRawText<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_raw_text(&mut *node, ctx);
+    traverser.exit_tsrx_raw_text(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_template_comment<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXTemplateComment<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_template_comment(&mut *node, ctx);
+    traverser.exit_tsrx_template_comment(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_style_element<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXStyleElement<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_style_element(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXStyleElementOpeningElement(
+        ancestor::TSRXStyleElementWithoutOpeningElement(node, PhantomData),
+    ));
+    walk_jsx_opening_element(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_STYLE_ELEMENT_OPENING_ELEMENT)
+            as *mut ArenaBox<JSXOpeningElement>)) as *mut _,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_STYLE_ELEMENT_CONTENT)
+        as *mut Option<ArenaBox<TSRXRawText>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXStyleElementContent);
+        walk_tsrx_raw_text(traverser, (&mut **field) as *mut _, ctx);
+    }
+    if let Some(field) = &mut *((node as *mut u8)
+        .add(ancestor::OFFSET_TSRX_STYLE_ELEMENT_CLOSING_ELEMENT)
+        as *mut Option<ArenaBox<JSXClosingElement>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXStyleElementClosingElement);
+        walk_jsx_closing_element(traverser, (&mut **field) as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_style_element(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_script_element<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXScriptElement<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_script_element(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXScriptElementOpeningElement(
+        ancestor::TSRXScriptElementWithoutOpeningElement(node, PhantomData),
+    ));
+    walk_jsx_opening_element(
+        traverser,
+        (&mut **((node as *mut u8).add(ancestor::OFFSET_TSRX_SCRIPT_ELEMENT_OPENING_ELEMENT)
+            as *mut ArenaBox<JSXOpeningElement>)) as *mut _,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_SCRIPT_ELEMENT_CONTENT)
+        as *mut Option<ArenaBox<TSRXRawText>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXScriptElementContent);
+        walk_tsrx_raw_text(traverser, (&mut **field) as *mut _, ctx);
+    }
+    if let Some(field) = &mut *((node as *mut u8)
+        .add(ancestor::OFFSET_TSRX_SCRIPT_ELEMENT_CLOSING_ELEMENT)
+        as *mut Option<ArenaBox<JSXClosingElement>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXScriptElementClosingElement);
+        walk_jsx_closing_element(traverser, (&mut **field) as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_script_element(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_module_declaration<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXModuleDeclaration<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_module_declaration(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXModuleDeclarationId(
+        ancestor::TSRXModuleDeclarationWithoutId(node, PhantomData),
+    ));
+    walk_tsrx_module_name(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_MODULE_DECLARATION_ID) as *mut TSRXModuleName,
+        ctx,
+    );
+    let previous_scope_id = ctx.current_scope_id();
+    let current_scope_id = (*((node as *mut u8)
+        .add(ancestor::OFFSET_TSRX_MODULE_DECLARATION_SCOPE_ID)
+        as *mut Cell<Option<ScopeId>>))
+        .get()
+        .unwrap();
+    ctx.set_current_scope_id(current_scope_id);
+    let previous_hoist_scope_id = ctx.current_hoist_scope_id();
+    ctx.set_current_hoist_scope_id(current_scope_id);
+    if let Some(field) = &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_MODULE_DECLARATION_BODY)
+        as *mut Option<TSRXModuleBody>)
+    {
+        ctx.retag_stack(AncestorType::TSRXModuleDeclarationBody);
+        walk_tsrx_module_body(traverser, field as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    ctx.set_current_scope_id(previous_scope_id);
+    ctx.set_current_hoist_scope_id(previous_hoist_scope_id);
+    traverser.exit_tsrx_module_declaration(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_module_name<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXModuleName<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_module_name(&mut *node, ctx);
+    match &mut *node {
+        TSRXModuleName::BindingIdentifier(node) => {
+            walk_binding_identifier(traverser, node as *mut _, ctx)
+        }
+        TSRXModuleName::StringLiteral(node) => walk_string_literal(traverser, node as *mut _, ctx),
+    }
+    traverser.exit_tsrx_module_name(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_module_body<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXModuleBody<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_module_body(&mut *node, ctx);
+    match &mut *node {
+        TSRXModuleBody::TSModuleBlock(node) => {
+            walk_ts_module_block(traverser, (&mut **node) as *mut _, ctx)
+        }
+        TSRXModuleBody::TSRXModuleDeclaration(node) => {
+            walk_tsrx_module_declaration(traverser, (&mut **node) as *mut _, ctx)
+        }
+    }
+    traverser.exit_tsrx_module_body(&mut *node, ctx);
+}
+
+unsafe fn walk_tsrx_import_declaration<'a, State, Tr: Traverse<'a, State>>(
+    traverser: &mut Tr,
+    node: *mut TSRXImportDeclaration<'a>,
+    ctx: &mut TraverseCtx<'a, State>,
+) {
+    traverser.enter_tsrx_import_declaration(&mut *node, ctx);
+    let pop_token = ctx.push_stack(Ancestor::TSRXImportDeclarationSpecifiers(
+        ancestor::TSRXImportDeclarationWithoutSpecifiers(node, PhantomData),
+    ));
+    for item in &mut *((node as *mut u8).add(ancestor::OFFSET_TSRX_IMPORT_DECLARATION_SPECIFIERS)
+        as *mut ArenaVec<ImportDeclarationSpecifier>)
+    {
+        walk_import_declaration_specifier(traverser, item as *mut _, ctx);
+    }
+    ctx.retag_stack(AncestorType::TSRXImportDeclarationSource);
+    walk_identifier_reference(
+        traverser,
+        (node as *mut u8).add(ancestor::OFFSET_TSRX_IMPORT_DECLARATION_SOURCE)
+            as *mut IdentifierReference,
+        ctx,
+    );
+    if let Some(field) = &mut *((node as *mut u8)
+        .add(ancestor::OFFSET_TSRX_IMPORT_DECLARATION_WITH_CLAUSE)
+        as *mut Option<ArenaBox<WithClause>>)
+    {
+        ctx.retag_stack(AncestorType::TSRXImportDeclarationWithClause);
+        walk_with_clause(traverser, (&mut **field) as *mut _, ctx);
+    }
+    ctx.pop_stack(pop_token);
+    traverser.exit_tsrx_import_declaration(&mut *node, ctx);
 }
 
 unsafe fn walk_statements<'a, State, Tr: Traverse<'a, State>>(

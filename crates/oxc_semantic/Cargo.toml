@@ -23,6 +23,10 @@ doctest = true
 name = "cfg"
 required-features = ["cfg"]
 
+[[example]]
+name = "tsrx_frontend"
+required-features = ["oxc_ast_visit/serialize"]
+
 [dependencies]
 oxc_allocator = { workspace = true, features = ["bitset"] }
 oxc_ast = { workspace = true }

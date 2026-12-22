@@ -1,6 +1,9 @@
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, Expression, ForInStatement, ForOfStatement, VariableDeclarator},
+    ast::{
+        BindingPattern, Expression, ForInStatement, ForOfStatement, TSRXForIteration,
+        VariableDeclarator,
+    },
 };
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
@@ -48,6 +51,7 @@ impl NoUnusedVars {
         };
 
         if let AstKind::ForOfStatement(ForOfStatement { span, .. })
+        | AstKind::TSRXForIteration(TSRXForIteration { span, .. })
         | AstKind::ForInStatement(ForInStatement { span, .. }) =
             symbol.nodes().parent_kind(parent.id())
             && span.contains_inclusive(symbol.span())

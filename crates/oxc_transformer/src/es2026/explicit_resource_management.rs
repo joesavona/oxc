@@ -369,6 +369,8 @@ impl<'a> Traverse<'a, TransformState<'a>> for ExplicitResourceManagement<'a> {
                     match stmt {
                         Statement::FunctionDeclaration(_)
                         | Statement::ImportDeclaration(_)
+                        | Statement::TSRXModuleDeclaration(_)
+                        | Statement::TSRXImportDeclaration(_)
                         | Statement::ExportAllDeclaration(_) => {
                             program_body.push(stmt);
                         }
@@ -459,6 +461,7 @@ impl<'a> Traverse<'a, TransformState<'a>> for ExplicitResourceManagement<'a> {
                                 | Declaration::TSEnumDeclaration(_)
                                 | Declaration::TSExternalModuleDeclaration(_)
                                 | Declaration::TSNamespaceDeclaration(_)
+                                | Declaration::TSRXModuleDeclaration(_)
                                 // Note: `TSGlobalDeclaration` cannot be exported
                                 | Declaration::TSImportEqualsDeclaration(_)
                             ) {

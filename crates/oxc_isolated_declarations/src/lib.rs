@@ -88,6 +88,8 @@ impl<'a> IsolatedDeclarations<'a> {
 
     /// # Errors
     ///
+    /// Raw TSRX produces a diagnostic and an empty declaration body. Lower it first.
+    ///
     /// Returns `Vec<Error>` if any errors were collected during the transformation.
     pub fn build(mut self, program: &Program<'a>) -> IsolatedDeclarationsReturn<'a> {
         self.internal_annotations = if self.strip_internal {
@@ -96,7 +98,12 @@ impl<'a> IsolatedDeclarations<'a> {
             FxHashSet::default()
         };
         let source_type = SourceType::d_ts();
-        let stmts = self.transform_program(program);
+        let stmts = if program.source_type.is_tsrx() {
+            self.error(diagnostics::tsrx_requires_lowering(program.span));
+            ArenaVec::new_in(&self)
+        } else {
+            self.transform_program(program)
+        };
         let program = Program::new(
             SPAN,
             source_type,
@@ -317,6 +324,11 @@ impl<'a> IsolatedDeclarations<'a> {
                             self.scope.visit_export_from_declaration(&new_decl);
                             transformed_stmts[idx] =
                                 Some(Statement::ExportFromDeclaration(new_decl));
+                            transformed_count += 1;
+                        }
+                        ModuleDeclaration::TSRXImportDeclaration(decl) => {
+                            self.error(diagnostics::tsrx_requires_lowering(decl.span));
+                            transformed_stmts[idx] = Some(stmt.clone_in(self.allocator()));
                             transformed_count += 1;
                         }
                         ModuleDeclaration::ImportDeclaration(_) => {

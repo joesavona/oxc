@@ -232,3 +232,43 @@ fn minified_template_dollar_escapes() {
         assert_eq!(minify(&output), output);
     }
 }
+
+#[test]
+fn tsrx_minify_and_dce_preserve_unlowered_templates_and_module_exports() {
+    use oxc_minifier::{ManglePropertiesOptions, Minifier, MinifierOptions};
+
+    let source = r"
+        module controls {
+            export class Button { #label = 'Go'; read() { return this.#label; } }
+        }
+        import { Button } from controls;
+        export function Panel(visible) @{
+            const unused = 1;
+            const props = { longProperty: visible };
+            @if (props.longProperty) { <Button /> }
+        }
+    ";
+    let allocator = Allocator::default();
+    for dce_only in [false, true] {
+        let parsed = Source::from_str(source, SourceType::tsrx(), &allocator).parse();
+        assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+        let mut program = parsed.program;
+        let before = Codegen::new().build(&program).code;
+        let minifier = Minifier::new(MinifierOptions {
+            mangle_properties: Some(ManglePropertiesOptions::from_pattern(".").unwrap()),
+            ..MinifierOptions::default()
+        });
+        let ret = if dce_only {
+            minifier.dce(&allocator, &mut program)
+        } else {
+            minifier.minify(&allocator, &mut program)
+        };
+        assert_eq!(ret.iterations, 0);
+        let after = Codegen::new()
+            .with_scoping(ret.scoping)
+            .with_private_member_mappings(ret.class_private_mappings)
+            .build(&program)
+            .code;
+        assert_eq!(before, after);
+    }
+}

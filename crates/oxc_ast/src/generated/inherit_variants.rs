@@ -9,6 +9,141 @@ use std::ptr::NonNull;
 use crate::ast::*;
 
 impl<'a> Expression<'a> {
+    /// Return if an [`Expression`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert an [`Expression`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert an [`&Expression`] to a [`&TSRXExpression`].
+    ///
+    /// [`&Expression`]: Expression
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&mut Expression`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut Expression`]: Expression
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&Expression`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&Expression`]: Expression
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert an [`&mut Expression`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut Expression`]: Expression
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to an [`&Expression`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&Expression`]: Expression
+    #[inline]
+    pub fn as_expression(&self) -> &Expression<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<Expression>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<Expression<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert an [`Expression`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: Expression<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            Expression::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            Expression::If(o) => Ok(TSRXExpression::If(o)),
+            Expression::For(o) => Ok(TSRXExpression::For(o)),
+            Expression::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            Expression::Try(o) => Ok(TSRXExpression::Try(o)),
+            Expression::Style(o) => Ok(TSRXExpression::Style(o)),
+            Expression::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for Expression<'a> {
+    /// Convert a [`TSRXExpression`] to an [`Expression`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => Expression::CodeBlock(o),
+            TSRXExpression::If(o) => Expression::If(o),
+            TSRXExpression::For(o) => Expression::For(o),
+            TSRXExpression::Switch(o) => Expression::Switch(o),
+            TSRXExpression::Try(o) => Expression::Try(o),
+            TSRXExpression::Style(o) => Expression::Style(o),
+            TSRXExpression::Script(o) => Expression::Script(o),
+        }
+    }
+}
+
+impl<'a> Expression<'a> {
     /// Return if an [`Expression`] is a [`MemberExpression`].
     #[inline]
     pub fn is_member_expression(&self) -> bool {
@@ -186,6 +321,13 @@ impl<'a> ArrayExpressionElement<'a> {
                 | Self::TSNonNullExpression(_)
                 | Self::TSInstantiationExpression(_)
                 | Self::V8IntrinsicExpression(_)
+                | Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
                 | Self::ComputedMemberExpression(_)
                 | Self::StaticMemberExpression(_)
                 | Self::PrivateFieldExpression(_)
@@ -342,6 +484,13 @@ impl<'a> TryFrom<ArrayExpressionElement<'a>> for Expression<'a> {
             ArrayExpressionElement::V8IntrinsicExpression(o) => {
                 Ok(Expression::V8IntrinsicExpression(o))
             }
+            ArrayExpressionElement::CodeBlock(o) => Ok(Expression::CodeBlock(o)),
+            ArrayExpressionElement::If(o) => Ok(Expression::If(o)),
+            ArrayExpressionElement::For(o) => Ok(Expression::For(o)),
+            ArrayExpressionElement::Switch(o) => Ok(Expression::Switch(o)),
+            ArrayExpressionElement::Try(o) => Ok(Expression::Try(o)),
+            ArrayExpressionElement::Style(o) => Ok(Expression::Style(o)),
+            ArrayExpressionElement::Script(o) => Ok(Expression::Script(o)),
             ArrayExpressionElement::ComputedMemberExpression(o) => {
                 Ok(Expression::ComputedMemberExpression(o))
             }
@@ -418,6 +567,13 @@ impl<'a> From<Expression<'a>> for ArrayExpressionElement<'a> {
             Expression::V8IntrinsicExpression(o) => {
                 ArrayExpressionElement::V8IntrinsicExpression(o)
             }
+            Expression::CodeBlock(o) => ArrayExpressionElement::CodeBlock(o),
+            Expression::If(o) => ArrayExpressionElement::If(o),
+            Expression::For(o) => ArrayExpressionElement::For(o),
+            Expression::Switch(o) => ArrayExpressionElement::Switch(o),
+            Expression::Try(o) => ArrayExpressionElement::Try(o),
+            Expression::Style(o) => ArrayExpressionElement::Style(o),
+            Expression::Script(o) => ArrayExpressionElement::Script(o),
             Expression::ComputedMemberExpression(o) => {
                 ArrayExpressionElement::ComputedMemberExpression(o)
             }
@@ -427,6 +583,141 @@ impl<'a> From<Expression<'a>> for ArrayExpressionElement<'a> {
             Expression::PrivateFieldExpression(o) => {
                 ArrayExpressionElement::PrivateFieldExpression(o)
             }
+        }
+    }
+}
+
+impl<'a> ArrayExpressionElement<'a> {
+    /// Return if an [`ArrayExpressionElement`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert an [`ArrayExpressionElement`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert an [`&ArrayExpressionElement`] to a [`&TSRXExpression`].
+    ///
+    /// [`&ArrayExpressionElement`]: ArrayExpressionElement
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&mut ArrayExpressionElement`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut ArrayExpressionElement`]: ArrayExpressionElement
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&ArrayExpressionElement`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&ArrayExpressionElement`]: ArrayExpressionElement
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert an [`&mut ArrayExpressionElement`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut ArrayExpressionElement`]: ArrayExpressionElement
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to an [`&ArrayExpressionElement`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&ArrayExpressionElement`]: ArrayExpressionElement
+    #[inline]
+    pub fn as_array_expression_element(&self) -> &ArrayExpressionElement<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<ArrayExpressionElement>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<ArrayExpressionElement<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert an [`ArrayExpressionElement`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: ArrayExpressionElement<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            ArrayExpressionElement::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            ArrayExpressionElement::If(o) => Ok(TSRXExpression::If(o)),
+            ArrayExpressionElement::For(o) => Ok(TSRXExpression::For(o)),
+            ArrayExpressionElement::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            ArrayExpressionElement::Try(o) => Ok(TSRXExpression::Try(o)),
+            ArrayExpressionElement::Style(o) => Ok(TSRXExpression::Style(o)),
+            ArrayExpressionElement::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for ArrayExpressionElement<'a> {
+    /// Convert a [`TSRXExpression`] to an [`ArrayExpressionElement`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => ArrayExpressionElement::CodeBlock(o),
+            TSRXExpression::If(o) => ArrayExpressionElement::If(o),
+            TSRXExpression::For(o) => ArrayExpressionElement::For(o),
+            TSRXExpression::Switch(o) => ArrayExpressionElement::Switch(o),
+            TSRXExpression::Try(o) => ArrayExpressionElement::Try(o),
+            TSRXExpression::Style(o) => ArrayExpressionElement::Style(o),
+            TSRXExpression::Script(o) => ArrayExpressionElement::Script(o),
         }
     }
 }
@@ -613,6 +904,13 @@ impl<'a> PropertyKey<'a> {
                 | Self::TSNonNullExpression(_)
                 | Self::TSInstantiationExpression(_)
                 | Self::V8IntrinsicExpression(_)
+                | Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
                 | Self::ComputedMemberExpression(_)
                 | Self::StaticMemberExpression(_)
                 | Self::PrivateFieldExpression(_)
@@ -751,6 +1049,13 @@ impl<'a> TryFrom<PropertyKey<'a>> for Expression<'a> {
                 Ok(Expression::TSInstantiationExpression(o))
             }
             PropertyKey::V8IntrinsicExpression(o) => Ok(Expression::V8IntrinsicExpression(o)),
+            PropertyKey::CodeBlock(o) => Ok(Expression::CodeBlock(o)),
+            PropertyKey::If(o) => Ok(Expression::If(o)),
+            PropertyKey::For(o) => Ok(Expression::For(o)),
+            PropertyKey::Switch(o) => Ok(Expression::Switch(o)),
+            PropertyKey::Try(o) => Ok(Expression::Try(o)),
+            PropertyKey::Style(o) => Ok(Expression::Style(o)),
+            PropertyKey::Script(o) => Ok(Expression::Script(o)),
             PropertyKey::ComputedMemberExpression(o) => Ok(Expression::ComputedMemberExpression(o)),
             PropertyKey::StaticMemberExpression(o) => Ok(Expression::StaticMemberExpression(o)),
             PropertyKey::PrivateFieldExpression(o) => Ok(Expression::PrivateFieldExpression(o)),
@@ -807,9 +1112,151 @@ impl<'a> From<Expression<'a>> for PropertyKey<'a> {
             Expression::TSNonNullExpression(o) => PropertyKey::TSNonNullExpression(o),
             Expression::TSInstantiationExpression(o) => PropertyKey::TSInstantiationExpression(o),
             Expression::V8IntrinsicExpression(o) => PropertyKey::V8IntrinsicExpression(o),
+            Expression::CodeBlock(o) => PropertyKey::CodeBlock(o),
+            Expression::If(o) => PropertyKey::If(o),
+            Expression::For(o) => PropertyKey::For(o),
+            Expression::Switch(o) => PropertyKey::Switch(o),
+            Expression::Try(o) => PropertyKey::Try(o),
+            Expression::Style(o) => PropertyKey::Style(o),
+            Expression::Script(o) => PropertyKey::Script(o),
             Expression::ComputedMemberExpression(o) => PropertyKey::ComputedMemberExpression(o),
             Expression::StaticMemberExpression(o) => PropertyKey::StaticMemberExpression(o),
             Expression::PrivateFieldExpression(o) => PropertyKey::PrivateFieldExpression(o),
+        }
+    }
+}
+
+impl<'a> PropertyKey<'a> {
+    /// Return if a [`PropertyKey`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert a [`PropertyKey`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert a [`&PropertyKey`] to a [`&TSRXExpression`].
+    ///
+    /// [`&PropertyKey`]: PropertyKey
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert a [`&mut PropertyKey`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut PropertyKey`]: PropertyKey
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert a [`&PropertyKey`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&PropertyKey`]: PropertyKey
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert a [`&mut PropertyKey`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut PropertyKey`]: PropertyKey
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to a [`&PropertyKey`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&PropertyKey`]: PropertyKey
+    #[inline]
+    pub fn as_property_key(&self) -> &PropertyKey<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<PropertyKey>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<PropertyKey<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert a [`PropertyKey`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: PropertyKey<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            PropertyKey::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            PropertyKey::If(o) => Ok(TSRXExpression::If(o)),
+            PropertyKey::For(o) => Ok(TSRXExpression::For(o)),
+            PropertyKey::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            PropertyKey::Try(o) => Ok(TSRXExpression::Try(o)),
+            PropertyKey::Style(o) => Ok(TSRXExpression::Style(o)),
+            PropertyKey::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for PropertyKey<'a> {
+    /// Convert a [`TSRXExpression`] to a [`PropertyKey`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => PropertyKey::CodeBlock(o),
+            TSRXExpression::If(o) => PropertyKey::If(o),
+            TSRXExpression::For(o) => PropertyKey::For(o),
+            TSRXExpression::Switch(o) => PropertyKey::Switch(o),
+            TSRXExpression::Try(o) => PropertyKey::Try(o),
+            TSRXExpression::Style(o) => PropertyKey::Style(o),
+            TSRXExpression::Script(o) => PropertyKey::Script(o),
         }
     }
 }
@@ -992,6 +1439,13 @@ impl<'a> Argument<'a> {
                 | Self::TSNonNullExpression(_)
                 | Self::TSInstantiationExpression(_)
                 | Self::V8IntrinsicExpression(_)
+                | Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
                 | Self::ComputedMemberExpression(_)
                 | Self::StaticMemberExpression(_)
                 | Self::PrivateFieldExpression(_)
@@ -1128,6 +1582,13 @@ impl<'a> TryFrom<Argument<'a>> for Expression<'a> {
             Argument::TSNonNullExpression(o) => Ok(Expression::TSNonNullExpression(o)),
             Argument::TSInstantiationExpression(o) => Ok(Expression::TSInstantiationExpression(o)),
             Argument::V8IntrinsicExpression(o) => Ok(Expression::V8IntrinsicExpression(o)),
+            Argument::CodeBlock(o) => Ok(Expression::CodeBlock(o)),
+            Argument::If(o) => Ok(Expression::If(o)),
+            Argument::For(o) => Ok(Expression::For(o)),
+            Argument::Switch(o) => Ok(Expression::Switch(o)),
+            Argument::Try(o) => Ok(Expression::Try(o)),
+            Argument::Style(o) => Ok(Expression::Style(o)),
+            Argument::Script(o) => Ok(Expression::Script(o)),
             Argument::ComputedMemberExpression(o) => Ok(Expression::ComputedMemberExpression(o)),
             Argument::StaticMemberExpression(o) => Ok(Expression::StaticMemberExpression(o)),
             Argument::PrivateFieldExpression(o) => Ok(Expression::PrivateFieldExpression(o)),
@@ -1184,9 +1645,151 @@ impl<'a> From<Expression<'a>> for Argument<'a> {
             Expression::TSNonNullExpression(o) => Argument::TSNonNullExpression(o),
             Expression::TSInstantiationExpression(o) => Argument::TSInstantiationExpression(o),
             Expression::V8IntrinsicExpression(o) => Argument::V8IntrinsicExpression(o),
+            Expression::CodeBlock(o) => Argument::CodeBlock(o),
+            Expression::If(o) => Argument::If(o),
+            Expression::For(o) => Argument::For(o),
+            Expression::Switch(o) => Argument::Switch(o),
+            Expression::Try(o) => Argument::Try(o),
+            Expression::Style(o) => Argument::Style(o),
+            Expression::Script(o) => Argument::Script(o),
             Expression::ComputedMemberExpression(o) => Argument::ComputedMemberExpression(o),
             Expression::StaticMemberExpression(o) => Argument::StaticMemberExpression(o),
             Expression::PrivateFieldExpression(o) => Argument::PrivateFieldExpression(o),
+        }
+    }
+}
+
+impl<'a> Argument<'a> {
+    /// Return if an [`Argument`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert an [`Argument`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert an [`&Argument`] to a [`&TSRXExpression`].
+    ///
+    /// [`&Argument`]: Argument
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&mut Argument`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut Argument`]: Argument
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&Argument`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&Argument`]: Argument
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert an [`&mut Argument`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut Argument`]: Argument
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to an [`&Argument`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&Argument`]: Argument
+    #[inline]
+    pub fn as_argument(&self) -> &Argument<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<Argument>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<Argument<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert an [`Argument`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: Argument<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            Argument::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            Argument::If(o) => Ok(TSRXExpression::If(o)),
+            Argument::For(o) => Ok(TSRXExpression::For(o)),
+            Argument::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            Argument::Try(o) => Ok(TSRXExpression::Try(o)),
+            Argument::Style(o) => Ok(TSRXExpression::Style(o)),
+            Argument::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for Argument<'a> {
+    /// Convert a [`TSRXExpression`] to an [`Argument`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => Argument::CodeBlock(o),
+            TSRXExpression::If(o) => Argument::If(o),
+            TSRXExpression::For(o) => Argument::For(o),
+            TSRXExpression::Switch(o) => Argument::Switch(o),
+            TSRXExpression::Try(o) => Argument::Try(o),
+            TSRXExpression::Style(o) => Argument::Style(o),
+            TSRXExpression::Script(o) => Argument::Script(o),
         }
     }
 }
@@ -3436,6 +4039,7 @@ impl<'a> Statement<'a> {
                 | Self::TSNamespaceDeclaration(_)
                 | Self::TSGlobalDeclaration(_)
                 | Self::TSImportEqualsDeclaration(_)
+                | Self::TSRXModuleDeclaration(_)
         )
     }
 
@@ -3542,6 +4146,7 @@ impl<'a> TryFrom<Statement<'a>> for Declaration<'a> {
             Statement::TSImportEqualsDeclaration(o) => {
                 Ok(Declaration::TSImportEqualsDeclaration(o))
             }
+            Statement::TSRXModuleDeclaration(o) => Ok(Declaration::TSRXModuleDeclaration(o)),
             _ => Err(()),
         }
     }
@@ -3566,6 +4171,7 @@ impl<'a> From<Declaration<'a>> for Statement<'a> {
             Declaration::TSNamespaceDeclaration(o) => Statement::TSNamespaceDeclaration(o),
             Declaration::TSGlobalDeclaration(o) => Statement::TSGlobalDeclaration(o),
             Declaration::TSImportEqualsDeclaration(o) => Statement::TSImportEqualsDeclaration(o),
+            Declaration::TSRXModuleDeclaration(o) => Statement::TSRXModuleDeclaration(o),
         }
     }
 }
@@ -3584,6 +4190,7 @@ impl<'a> Statement<'a> {
                 | Self::ExportFromDeclaration(_)
                 | Self::TSExportAssignment(_)
                 | Self::TSNamespaceExportDeclaration(_)
+                | Self::TSRXImportDeclaration(_)
         )
     }
 
@@ -3690,6 +4297,7 @@ impl<'a> TryFrom<Statement<'a>> for ModuleDeclaration<'a> {
             Statement::TSNamespaceExportDeclaration(o) => {
                 Ok(ModuleDeclaration::TSNamespaceExportDeclaration(o))
             }
+            Statement::TSRXImportDeclaration(o) => Ok(ModuleDeclaration::TSRXImportDeclaration(o)),
             _ => Err(()),
         }
     }
@@ -3714,6 +4322,7 @@ impl<'a> From<ModuleDeclaration<'a>> for Statement<'a> {
             ModuleDeclaration::TSNamespaceExportDeclaration(o) => {
                 Statement::TSNamespaceExportDeclaration(o)
             }
+            ModuleDeclaration::TSRXImportDeclaration(o) => Statement::TSRXImportDeclaration(o),
         }
     }
 }
@@ -3765,6 +4374,13 @@ impl<'a> ForStatementInit<'a> {
                 | Self::TSNonNullExpression(_)
                 | Self::TSInstantiationExpression(_)
                 | Self::V8IntrinsicExpression(_)
+                | Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
                 | Self::ComputedMemberExpression(_)
                 | Self::StaticMemberExpression(_)
                 | Self::PrivateFieldExpression(_)
@@ -3909,6 +4525,13 @@ impl<'a> TryFrom<ForStatementInit<'a>> for Expression<'a> {
                 Ok(Expression::TSInstantiationExpression(o))
             }
             ForStatementInit::V8IntrinsicExpression(o) => Ok(Expression::V8IntrinsicExpression(o)),
+            ForStatementInit::CodeBlock(o) => Ok(Expression::CodeBlock(o)),
+            ForStatementInit::If(o) => Ok(Expression::If(o)),
+            ForStatementInit::For(o) => Ok(Expression::For(o)),
+            ForStatementInit::Switch(o) => Ok(Expression::Switch(o)),
+            ForStatementInit::Try(o) => Ok(Expression::Try(o)),
+            ForStatementInit::Style(o) => Ok(Expression::Style(o)),
+            ForStatementInit::Script(o) => Ok(Expression::Script(o)),
             ForStatementInit::ComputedMemberExpression(o) => {
                 Ok(Expression::ComputedMemberExpression(o))
             }
@@ -3975,11 +4598,153 @@ impl<'a> From<Expression<'a>> for ForStatementInit<'a> {
                 ForStatementInit::TSInstantiationExpression(o)
             }
             Expression::V8IntrinsicExpression(o) => ForStatementInit::V8IntrinsicExpression(o),
+            Expression::CodeBlock(o) => ForStatementInit::CodeBlock(o),
+            Expression::If(o) => ForStatementInit::If(o),
+            Expression::For(o) => ForStatementInit::For(o),
+            Expression::Switch(o) => ForStatementInit::Switch(o),
+            Expression::Try(o) => ForStatementInit::Try(o),
+            Expression::Style(o) => ForStatementInit::Style(o),
+            Expression::Script(o) => ForStatementInit::Script(o),
             Expression::ComputedMemberExpression(o) => {
                 ForStatementInit::ComputedMemberExpression(o)
             }
             Expression::StaticMemberExpression(o) => ForStatementInit::StaticMemberExpression(o),
             Expression::PrivateFieldExpression(o) => ForStatementInit::PrivateFieldExpression(o),
+        }
+    }
+}
+
+impl<'a> ForStatementInit<'a> {
+    /// Return if a [`ForStatementInit`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert a [`ForStatementInit`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert a [`&ForStatementInit`] to a [`&TSRXExpression`].
+    ///
+    /// [`&ForStatementInit`]: ForStatementInit
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert a [`&mut ForStatementInit`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut ForStatementInit`]: ForStatementInit
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert a [`&ForStatementInit`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&ForStatementInit`]: ForStatementInit
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert a [`&mut ForStatementInit`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut ForStatementInit`]: ForStatementInit
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to a [`&ForStatementInit`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&ForStatementInit`]: ForStatementInit
+    #[inline]
+    pub fn as_for_statement_init(&self) -> &ForStatementInit<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<ForStatementInit>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<ForStatementInit<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert a [`ForStatementInit`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: ForStatementInit<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            ForStatementInit::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            ForStatementInit::If(o) => Ok(TSRXExpression::If(o)),
+            ForStatementInit::For(o) => Ok(TSRXExpression::For(o)),
+            ForStatementInit::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            ForStatementInit::Try(o) => Ok(TSRXExpression::Try(o)),
+            ForStatementInit::Style(o) => Ok(TSRXExpression::Style(o)),
+            ForStatementInit::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for ForStatementInit<'a> {
+    /// Convert a [`TSRXExpression`] to a [`ForStatementInit`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => ForStatementInit::CodeBlock(o),
+            TSRXExpression::If(o) => ForStatementInit::If(o),
+            TSRXExpression::For(o) => ForStatementInit::For(o),
+            TSRXExpression::Switch(o) => ForStatementInit::Switch(o),
+            TSRXExpression::Try(o) => ForStatementInit::Try(o),
+            TSRXExpression::Style(o) => ForStatementInit::Style(o),
+            TSRXExpression::Script(o) => ForStatementInit::Script(o),
         }
     }
 }
@@ -4887,6 +5652,13 @@ impl<'a> ArrowFunctionBody<'a> {
                 | Self::TSNonNullExpression(_)
                 | Self::TSInstantiationExpression(_)
                 | Self::V8IntrinsicExpression(_)
+                | Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
                 | Self::ComputedMemberExpression(_)
                 | Self::StaticMemberExpression(_)
                 | Self::PrivateFieldExpression(_)
@@ -5031,6 +5803,13 @@ impl<'a> TryFrom<ArrowFunctionBody<'a>> for Expression<'a> {
                 Ok(Expression::TSInstantiationExpression(o))
             }
             ArrowFunctionBody::V8IntrinsicExpression(o) => Ok(Expression::V8IntrinsicExpression(o)),
+            ArrowFunctionBody::CodeBlock(o) => Ok(Expression::CodeBlock(o)),
+            ArrowFunctionBody::If(o) => Ok(Expression::If(o)),
+            ArrowFunctionBody::For(o) => Ok(Expression::For(o)),
+            ArrowFunctionBody::Switch(o) => Ok(Expression::Switch(o)),
+            ArrowFunctionBody::Try(o) => Ok(Expression::Try(o)),
+            ArrowFunctionBody::Style(o) => Ok(Expression::Style(o)),
+            ArrowFunctionBody::Script(o) => Ok(Expression::Script(o)),
             ArrowFunctionBody::ComputedMemberExpression(o) => {
                 Ok(Expression::ComputedMemberExpression(o))
             }
@@ -5097,11 +5876,153 @@ impl<'a> From<Expression<'a>> for ArrowFunctionBody<'a> {
                 ArrowFunctionBody::TSInstantiationExpression(o)
             }
             Expression::V8IntrinsicExpression(o) => ArrowFunctionBody::V8IntrinsicExpression(o),
+            Expression::CodeBlock(o) => ArrowFunctionBody::CodeBlock(o),
+            Expression::If(o) => ArrowFunctionBody::If(o),
+            Expression::For(o) => ArrowFunctionBody::For(o),
+            Expression::Switch(o) => ArrowFunctionBody::Switch(o),
+            Expression::Try(o) => ArrowFunctionBody::Try(o),
+            Expression::Style(o) => ArrowFunctionBody::Style(o),
+            Expression::Script(o) => ArrowFunctionBody::Script(o),
             Expression::ComputedMemberExpression(o) => {
                 ArrowFunctionBody::ComputedMemberExpression(o)
             }
             Expression::StaticMemberExpression(o) => ArrowFunctionBody::StaticMemberExpression(o),
             Expression::PrivateFieldExpression(o) => ArrowFunctionBody::PrivateFieldExpression(o),
+        }
+    }
+}
+
+impl<'a> ArrowFunctionBody<'a> {
+    /// Return if an [`ArrowFunctionBody`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert an [`ArrowFunctionBody`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert an [`&ArrowFunctionBody`] to a [`&TSRXExpression`].
+    ///
+    /// [`&ArrowFunctionBody`]: ArrowFunctionBody
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&mut ArrowFunctionBody`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut ArrowFunctionBody`]: ArrowFunctionBody
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&ArrowFunctionBody`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&ArrowFunctionBody`]: ArrowFunctionBody
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert an [`&mut ArrowFunctionBody`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut ArrowFunctionBody`]: ArrowFunctionBody
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to an [`&ArrowFunctionBody`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&ArrowFunctionBody`]: ArrowFunctionBody
+    #[inline]
+    pub fn as_arrow_function_body(&self) -> &ArrowFunctionBody<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<ArrowFunctionBody>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<ArrowFunctionBody<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert an [`ArrowFunctionBody`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: ArrowFunctionBody<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            ArrowFunctionBody::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            ArrowFunctionBody::If(o) => Ok(TSRXExpression::If(o)),
+            ArrowFunctionBody::For(o) => Ok(TSRXExpression::For(o)),
+            ArrowFunctionBody::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            ArrowFunctionBody::Try(o) => Ok(TSRXExpression::Try(o)),
+            ArrowFunctionBody::Style(o) => Ok(TSRXExpression::Style(o)),
+            ArrowFunctionBody::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for ArrowFunctionBody<'a> {
+    /// Convert a [`TSRXExpression`] to an [`ArrowFunctionBody`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => ArrowFunctionBody::CodeBlock(o),
+            TSRXExpression::If(o) => ArrowFunctionBody::If(o),
+            TSRXExpression::For(o) => ArrowFunctionBody::For(o),
+            TSRXExpression::Switch(o) => ArrowFunctionBody::Switch(o),
+            TSRXExpression::Try(o) => ArrowFunctionBody::Try(o),
+            TSRXExpression::Style(o) => ArrowFunctionBody::Style(o),
+            TSRXExpression::Script(o) => ArrowFunctionBody::Script(o),
         }
     }
 }
@@ -5288,6 +6209,13 @@ impl<'a> ExportDefaultDeclarationKind<'a> {
                 | Self::TSNonNullExpression(_)
                 | Self::TSInstantiationExpression(_)
                 | Self::V8IntrinsicExpression(_)
+                | Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
                 | Self::ComputedMemberExpression(_)
                 | Self::StaticMemberExpression(_)
                 | Self::PrivateFieldExpression(_)
@@ -5458,6 +6386,13 @@ impl<'a> TryFrom<ExportDefaultDeclarationKind<'a>> for Expression<'a> {
             ExportDefaultDeclarationKind::V8IntrinsicExpression(o) => {
                 Ok(Expression::V8IntrinsicExpression(o))
             }
+            ExportDefaultDeclarationKind::CodeBlock(o) => Ok(Expression::CodeBlock(o)),
+            ExportDefaultDeclarationKind::If(o) => Ok(Expression::If(o)),
+            ExportDefaultDeclarationKind::For(o) => Ok(Expression::For(o)),
+            ExportDefaultDeclarationKind::Switch(o) => Ok(Expression::Switch(o)),
+            ExportDefaultDeclarationKind::Try(o) => Ok(Expression::Try(o)),
+            ExportDefaultDeclarationKind::Style(o) => Ok(Expression::Style(o)),
+            ExportDefaultDeclarationKind::Script(o) => Ok(Expression::Script(o)),
             ExportDefaultDeclarationKind::ComputedMemberExpression(o) => {
                 Ok(Expression::ComputedMemberExpression(o))
             }
@@ -5544,6 +6479,13 @@ impl<'a> From<Expression<'a>> for ExportDefaultDeclarationKind<'a> {
             Expression::V8IntrinsicExpression(o) => {
                 ExportDefaultDeclarationKind::V8IntrinsicExpression(o)
             }
+            Expression::CodeBlock(o) => ExportDefaultDeclarationKind::CodeBlock(o),
+            Expression::If(o) => ExportDefaultDeclarationKind::If(o),
+            Expression::For(o) => ExportDefaultDeclarationKind::For(o),
+            Expression::Switch(o) => ExportDefaultDeclarationKind::Switch(o),
+            Expression::Try(o) => ExportDefaultDeclarationKind::Try(o),
+            Expression::Style(o) => ExportDefaultDeclarationKind::Style(o),
+            Expression::Script(o) => ExportDefaultDeclarationKind::Script(o),
             Expression::ComputedMemberExpression(o) => {
                 ExportDefaultDeclarationKind::ComputedMemberExpression(o)
             }
@@ -5553,6 +6495,141 @@ impl<'a> From<Expression<'a>> for ExportDefaultDeclarationKind<'a> {
             Expression::PrivateFieldExpression(o) => {
                 ExportDefaultDeclarationKind::PrivateFieldExpression(o)
             }
+        }
+    }
+}
+
+impl<'a> ExportDefaultDeclarationKind<'a> {
+    /// Return if an [`ExportDefaultDeclarationKind`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert an [`ExportDefaultDeclarationKind`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert an [`&ExportDefaultDeclarationKind`] to a [`&TSRXExpression`].
+    ///
+    /// [`&ExportDefaultDeclarationKind`]: ExportDefaultDeclarationKind
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&mut ExportDefaultDeclarationKind`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut ExportDefaultDeclarationKind`]: ExportDefaultDeclarationKind
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert an [`&ExportDefaultDeclarationKind`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&ExportDefaultDeclarationKind`]: ExportDefaultDeclarationKind
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert an [`&mut ExportDefaultDeclarationKind`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut ExportDefaultDeclarationKind`]: ExportDefaultDeclarationKind
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to an [`&ExportDefaultDeclarationKind`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&ExportDefaultDeclarationKind`]: ExportDefaultDeclarationKind
+    #[inline]
+    pub fn as_export_default_declaration_kind(&self) -> &ExportDefaultDeclarationKind<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<ExportDefaultDeclarationKind>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<ExportDefaultDeclarationKind<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert an [`ExportDefaultDeclarationKind`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: ExportDefaultDeclarationKind<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            ExportDefaultDeclarationKind::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            ExportDefaultDeclarationKind::If(o) => Ok(TSRXExpression::If(o)),
+            ExportDefaultDeclarationKind::For(o) => Ok(TSRXExpression::For(o)),
+            ExportDefaultDeclarationKind::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            ExportDefaultDeclarationKind::Try(o) => Ok(TSRXExpression::Try(o)),
+            ExportDefaultDeclarationKind::Style(o) => Ok(TSRXExpression::Style(o)),
+            ExportDefaultDeclarationKind::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for ExportDefaultDeclarationKind<'a> {
+    /// Convert a [`TSRXExpression`] to an [`ExportDefaultDeclarationKind`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => ExportDefaultDeclarationKind::CodeBlock(o),
+            TSRXExpression::If(o) => ExportDefaultDeclarationKind::If(o),
+            TSRXExpression::For(o) => ExportDefaultDeclarationKind::For(o),
+            TSRXExpression::Switch(o) => ExportDefaultDeclarationKind::Switch(o),
+            TSRXExpression::Try(o) => ExportDefaultDeclarationKind::Try(o),
+            TSRXExpression::Style(o) => ExportDefaultDeclarationKind::Style(o),
+            TSRXExpression::Script(o) => ExportDefaultDeclarationKind::Script(o),
         }
     }
 }
@@ -5739,6 +6816,13 @@ impl<'a> JSXExpression<'a> {
                 | Self::TSNonNullExpression(_)
                 | Self::TSInstantiationExpression(_)
                 | Self::V8IntrinsicExpression(_)
+                | Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
                 | Self::ComputedMemberExpression(_)
                 | Self::StaticMemberExpression(_)
                 | Self::PrivateFieldExpression(_)
@@ -5879,6 +6963,13 @@ impl<'a> TryFrom<JSXExpression<'a>> for Expression<'a> {
                 Ok(Expression::TSInstantiationExpression(o))
             }
             JSXExpression::V8IntrinsicExpression(o) => Ok(Expression::V8IntrinsicExpression(o)),
+            JSXExpression::CodeBlock(o) => Ok(Expression::CodeBlock(o)),
+            JSXExpression::If(o) => Ok(Expression::If(o)),
+            JSXExpression::For(o) => Ok(Expression::For(o)),
+            JSXExpression::Switch(o) => Ok(Expression::Switch(o)),
+            JSXExpression::Try(o) => Ok(Expression::Try(o)),
+            JSXExpression::Style(o) => Ok(Expression::Style(o)),
+            JSXExpression::Script(o) => Ok(Expression::Script(o)),
             JSXExpression::ComputedMemberExpression(o) => {
                 Ok(Expression::ComputedMemberExpression(o))
             }
@@ -5937,9 +7028,151 @@ impl<'a> From<Expression<'a>> for JSXExpression<'a> {
             Expression::TSNonNullExpression(o) => JSXExpression::TSNonNullExpression(o),
             Expression::TSInstantiationExpression(o) => JSXExpression::TSInstantiationExpression(o),
             Expression::V8IntrinsicExpression(o) => JSXExpression::V8IntrinsicExpression(o),
+            Expression::CodeBlock(o) => JSXExpression::CodeBlock(o),
+            Expression::If(o) => JSXExpression::If(o),
+            Expression::For(o) => JSXExpression::For(o),
+            Expression::Switch(o) => JSXExpression::Switch(o),
+            Expression::Try(o) => JSXExpression::Try(o),
+            Expression::Style(o) => JSXExpression::Style(o),
+            Expression::Script(o) => JSXExpression::Script(o),
             Expression::ComputedMemberExpression(o) => JSXExpression::ComputedMemberExpression(o),
             Expression::StaticMemberExpression(o) => JSXExpression::StaticMemberExpression(o),
             Expression::PrivateFieldExpression(o) => JSXExpression::PrivateFieldExpression(o),
+        }
+    }
+}
+
+impl<'a> JSXExpression<'a> {
+    /// Return if a [`JSXExpression`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert a [`JSXExpression`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert a [`&JSXExpression`] to a [`&TSRXExpression`].
+    ///
+    /// [`&JSXExpression`]: JSXExpression
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert a [`&mut JSXExpression`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut JSXExpression`]: JSXExpression
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert a [`&JSXExpression`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&JSXExpression`]: JSXExpression
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert a [`&mut JSXExpression`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut JSXExpression`]: JSXExpression
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to a [`&JSXExpression`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&JSXExpression`]: JSXExpression
+    #[inline]
+    pub fn as_jsx_expression(&self) -> &JSXExpression<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<JSXExpression>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<JSXExpression<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert a [`JSXExpression`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: JSXExpression<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            JSXExpression::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            JSXExpression::If(o) => Ok(TSRXExpression::If(o)),
+            JSXExpression::For(o) => Ok(TSRXExpression::For(o)),
+            JSXExpression::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            JSXExpression::Try(o) => Ok(TSRXExpression::Try(o)),
+            JSXExpression::Style(o) => Ok(TSRXExpression::Style(o)),
+            JSXExpression::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for JSXExpression<'a> {
+    /// Convert a [`TSRXExpression`] to a [`JSXExpression`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => JSXExpression::CodeBlock(o),
+            TSRXExpression::If(o) => JSXExpression::If(o),
+            TSRXExpression::For(o) => JSXExpression::For(o),
+            TSRXExpression::Switch(o) => JSXExpression::Switch(o),
+            TSRXExpression::Try(o) => JSXExpression::Try(o),
+            TSRXExpression::Style(o) => JSXExpression::Style(o),
+            TSRXExpression::Script(o) => JSXExpression::Script(o),
         }
     }
 }
@@ -6071,6 +7304,141 @@ impl<'a> From<MemberExpression<'a>> for JSXExpression<'a> {
             }
             MemberExpression::StaticMemberExpression(o) => JSXExpression::StaticMemberExpression(o),
             MemberExpression::PrivateFieldExpression(o) => JSXExpression::PrivateFieldExpression(o),
+        }
+    }
+}
+
+impl<'a> JSXChild<'a> {
+    /// Return if a [`JSXChild`] is a [`TSRXExpression`].
+    #[inline]
+    pub fn is_tsrx_expression(&self) -> bool {
+        matches!(
+            self,
+            Self::CodeBlock(_)
+                | Self::If(_)
+                | Self::For(_)
+                | Self::Switch(_)
+                | Self::Try(_)
+                | Self::Style(_)
+                | Self::Script(_)
+        )
+    }
+
+    /// Convert a [`JSXChild`] to a [`TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    #[inline]
+    pub fn into_tsrx_expression(self) -> TSRXExpression<'a> {
+        TSRXExpression::try_from(self).unwrap()
+    }
+
+    /// Convert a [`&JSXChild`] to a [`&TSRXExpression`].
+    ///
+    /// [`&JSXChild`]: JSXChild
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression(&self) -> Option<&TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_ref(self).cast::<TSRXExpression>().as_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert a [`&mut JSXChild`] to a [`&mut TSRXExpression`].
+    ///
+    /// [`&mut JSXChild`]: JSXChild
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn as_tsrx_expression_mut(&mut self) -> Option<&mut TSRXExpression<'a>> {
+        if self.is_tsrx_expression() {
+            // SAFETY: Transmute is safe because discriminants + types are identical between
+            // `parent` and `child` for the shared variants
+            Some(unsafe { NonNull::from_mut(self).cast::<TSRXExpression>().as_mut() })
+        } else {
+            None
+        }
+    }
+
+    /// Convert a [`&JSXChild`] to a [`&TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&JSXChild`]: JSXChild
+    /// [`&TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression(&self) -> &TSRXExpression<'a> {
+        self.as_tsrx_expression().unwrap()
+    }
+
+    /// Convert a [`&mut JSXChild`] to a [`&mut TSRXExpression`].
+    ///
+    /// # Panics
+    /// Panics if not convertible.
+    ///
+    /// [`&mut JSXChild`]: JSXChild
+    /// [`&mut TSRXExpression`]: TSRXExpression
+    #[inline]
+    pub fn to_tsrx_expression_mut(&mut self) -> &mut TSRXExpression<'a> {
+        self.as_tsrx_expression_mut().unwrap()
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Convert a [`&TSRXExpression`] to a [`&JSXChild`].
+    ///
+    /// [`&TSRXExpression`]: TSRXExpression
+    /// [`&JSXChild`]: JSXChild
+    #[inline]
+    pub fn as_jsx_child(&self) -> &JSXChild<'a> {
+        // SAFETY: Transmute is safe because discriminants + types are identical between
+        // `parent` and `child` for the shared variants
+        unsafe { NonNull::from_ref(self).cast::<JSXChild>().as_ref() }
+    }
+}
+
+impl<'a> TryFrom<JSXChild<'a>> for TSRXExpression<'a> {
+    type Error = ();
+
+    /// Convert a [`JSXChild`] to a [`TSRXExpression`].
+    ///
+    /// # Errors
+    /// Returns `Err` if not convertible.
+    #[inline]
+    fn try_from(value: JSXChild<'a>) -> Result<Self, Self::Error> {
+        // Compiler should implement this as a check of discriminant and then zero-cost transmute,
+        // as discriminants for `parent` and `child` are aligned
+        match value {
+            JSXChild::CodeBlock(o) => Ok(TSRXExpression::CodeBlock(o)),
+            JSXChild::If(o) => Ok(TSRXExpression::If(o)),
+            JSXChild::For(o) => Ok(TSRXExpression::For(o)),
+            JSXChild::Switch(o) => Ok(TSRXExpression::Switch(o)),
+            JSXChild::Try(o) => Ok(TSRXExpression::Try(o)),
+            JSXChild::Style(o) => Ok(TSRXExpression::Style(o)),
+            JSXChild::Script(o) => Ok(TSRXExpression::Script(o)),
+            _ => Err(()),
+        }
+    }
+}
+
+impl<'a> From<TSRXExpression<'a>> for JSXChild<'a> {
+    /// Convert a [`TSRXExpression`] to a [`JSXChild`].
+    #[inline]
+    fn from(value: TSRXExpression<'a>) -> Self {
+        // Compiler should implement this as zero-cost transmute as discriminants
+        // for `child` and `parent` are aligned
+        match value {
+            TSRXExpression::CodeBlock(o) => JSXChild::CodeBlock(o),
+            TSRXExpression::If(o) => JSXChild::If(o),
+            TSRXExpression::For(o) => JSXChild::For(o),
+            TSRXExpression::Switch(o) => JSXChild::Switch(o),
+            TSRXExpression::Try(o) => JSXChild::Try(o),
+            TSRXExpression::Style(o) => JSXChild::Style(o),
+            TSRXExpression::Script(o) => JSXChild::Script(o),
         }
     }
 }
@@ -6423,7 +7791,7 @@ impl<'a> From<TSTypeName<'a>> for TSTypeQueryExprName<'a> {
 
 /// Macro for matching [`Expression`]'s variants.
 ///
-/// Includes variants inherited from [`MemberExpression`].
+/// Includes variants inherited from [`TSRXExpression`], [`MemberExpression`].
 #[macro_export]
 macro_rules! match_expression {
     ($ty:ident) => {
@@ -6468,6 +7836,13 @@ macro_rules! match_expression {
             | $ty::TSNonNullExpression(_)
             | $ty::TSInstantiationExpression(_)
             | $ty::V8IntrinsicExpression(_)
+            | $ty::CodeBlock(_)
+            | $ty::If(_)
+            | $ty::For(_)
+            | $ty::Switch(_)
+            | $ty::Try(_)
+            | $ty::Style(_)
+            | $ty::Script(_)
             | $ty::ComputedMemberExpression(_)
             | $ty::StaticMemberExpression(_)
             | $ty::PrivateFieldExpression(_)
@@ -6568,6 +7943,7 @@ macro_rules! match_declaration {
             | $ty::TSNamespaceDeclaration(_)
             | $ty::TSGlobalDeclaration(_)
             | $ty::TSImportEqualsDeclaration(_)
+            | $ty::TSRXModuleDeclaration(_)
     };
 }
 pub use match_declaration;
@@ -6596,6 +7972,7 @@ macro_rules! match_module_declaration {
             | $ty::ExportFromDeclaration(_)
             | $ty::TSExportAssignment(_)
             | $ty::TSNamespaceExportDeclaration(_)
+            | $ty::TSRXImportDeclaration(_)
     };
 }
 pub use match_module_declaration;
@@ -6653,3 +8030,18 @@ macro_rules! match_ts_type_name {
     };
 }
 pub use match_ts_type_name;
+
+/// Macro for matching [`TSRXExpression`]'s variants.
+#[macro_export]
+macro_rules! match_tsrx_expression {
+    ($ty:ident) => {
+        $ty::CodeBlock(_)
+            | $ty::If(_)
+            | $ty::For(_)
+            | $ty::Switch(_)
+            | $ty::Try(_)
+            | $ty::Style(_)
+            | $ty::Script(_)
+    };
+}
+pub use match_tsrx_expression;

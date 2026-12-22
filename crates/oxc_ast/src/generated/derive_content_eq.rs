@@ -10,6 +10,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl ContentEq for Program<'_> {
     fn content_eq(&self, other: &Self) -> bool {
@@ -68,6 +71,13 @@ impl ContentEq for Expression<'_> {
                 a.content_eq(b)
             }
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 a.content_eq(b)
             }
@@ -164,6 +174,13 @@ impl ContentEq for ArrayExpressionElement<'_> {
                 a.content_eq(b)
             }
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 a.content_eq(b)
             }
@@ -272,6 +289,13 @@ impl ContentEq for PropertyKey<'_> {
                 a.content_eq(b)
             }
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 a.content_eq(b)
             }
@@ -434,6 +458,13 @@ impl ContentEq for Argument<'_> {
                 a.content_eq(b)
             }
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 a.content_eq(b)
             }
@@ -724,6 +755,8 @@ impl ContentEq for Statement<'_> {
             (Self::TryStatement(a), Self::TryStatement(b)) => a.content_eq(b),
             (Self::WhileStatement(a), Self::WhileStatement(b)) => a.content_eq(b),
             (Self::WithStatement(a), Self::WithStatement(b)) => a.content_eq(b),
+            (Self::TSRXFunctionBody(a), Self::TSRXFunctionBody(b)) => a.content_eq(b),
+            (Self::TSRXElementStatement(a), Self::TSRXElementStatement(b)) => a.content_eq(b),
             (Self::VariableDeclaration(a), Self::VariableDeclaration(b)) => a.content_eq(b),
             (Self::FunctionDeclaration(a), Self::FunctionDeclaration(b)) => a.content_eq(b),
             (Self::ClassDeclaration(a), Self::ClassDeclaration(b)) => a.content_eq(b),
@@ -738,6 +771,7 @@ impl ContentEq for Statement<'_> {
             (Self::TSImportEqualsDeclaration(a), Self::TSImportEqualsDeclaration(b)) => {
                 a.content_eq(b)
             }
+            (Self::TSRXModuleDeclaration(a), Self::TSRXModuleDeclaration(b)) => a.content_eq(b),
             (Self::ImportDeclaration(a), Self::ImportDeclaration(b)) => a.content_eq(b),
             (Self::ExportAllDeclaration(a), Self::ExportAllDeclaration(b)) => a.content_eq(b),
             (Self::ExportDefaultDeclaration(a), Self::ExportDefaultDeclaration(b)) => {
@@ -750,6 +784,7 @@ impl ContentEq for Statement<'_> {
             (Self::TSNamespaceExportDeclaration(a), Self::TSNamespaceExportDeclaration(b)) => {
                 a.content_eq(b)
             }
+            (Self::TSRXImportDeclaration(a), Self::TSRXImportDeclaration(b)) => a.content_eq(b),
             _ => false,
         }
     }
@@ -791,6 +826,7 @@ impl ContentEq for Declaration<'_> {
             (Self::TSImportEqualsDeclaration(a), Self::TSImportEqualsDeclaration(b)) => {
                 a.content_eq(b)
             }
+            (Self::TSRXModuleDeclaration(a), Self::TSRXModuleDeclaration(b)) => a.content_eq(b),
             _ => false,
         }
     }
@@ -911,6 +947,13 @@ impl ContentEq for ForStatementInit<'_> {
                 a.content_eq(b)
             }
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 a.content_eq(b)
             }
@@ -1215,6 +1258,13 @@ impl ContentEq for ArrowFunctionBody<'_> {
                 a.content_eq(b)
             }
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 a.content_eq(b)
             }
@@ -1366,6 +1416,7 @@ impl ContentEq for ModuleDeclaration<'_> {
             (Self::TSNamespaceExportDeclaration(a), Self::TSNamespaceExportDeclaration(b)) => {
                 a.content_eq(b)
             }
+            (Self::TSRXImportDeclaration(a), Self::TSRXImportDeclaration(b)) => a.content_eq(b),
             _ => false,
         }
     }
@@ -1574,6 +1625,13 @@ impl ContentEq for ExportDefaultDeclarationKind<'_> {
                 a.content_eq(b)
             }
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 a.content_eq(b)
             }
@@ -1707,6 +1765,7 @@ impl ContentEq for JSXElementName<'_> {
             (Self::NamespacedName(a), Self::NamespacedName(b)) => a.content_eq(b),
             (Self::MemberExpression(a), Self::MemberExpression(b)) => a.content_eq(b),
             (Self::ThisExpression(a), Self::ThisExpression(b)) => a.content_eq(b),
+            (Self::Dynamic(a), Self::Dynamic(b)) => a.content_eq(b),
             _ => false,
         }
     }
@@ -1792,6 +1851,13 @@ impl ContentEq for JSXExpression<'_> {
                 a.content_eq(b)
             }
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 a.content_eq(b)
             }
@@ -1813,6 +1879,7 @@ impl ContentEq for JSXAttributeItem<'_> {
         match (self, other) {
             (Self::Attribute(a), Self::Attribute(b)) => a.content_eq(b),
             (Self::SpreadAttribute(a), Self::SpreadAttribute(b)) => a.content_eq(b),
+            (Self::ShorthandAttribute(a), Self::ShorthandAttribute(b)) => a.content_eq(b),
             _ => false,
         }
     }
@@ -1848,6 +1915,8 @@ impl ContentEq for JSXAttributeValue<'_> {
             (Self::ExpressionContainer(a), Self::ExpressionContainer(b)) => a.content_eq(b),
             (Self::Element(a), Self::Element(b)) => a.content_eq(b),
             (Self::Fragment(a), Self::Fragment(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             _ => false,
         }
     }
@@ -1867,6 +1936,14 @@ impl ContentEq for JSXChild<'_> {
             (Self::Fragment(a), Self::Fragment(b)) => a.content_eq(b),
             (Self::ExpressionContainer(a), Self::ExpressionContainer(b)) => a.content_eq(b),
             (Self::Spread(a), Self::Spread(b)) => a.content_eq(b),
+            (Self::TemplateComment(a), Self::TemplateComment(b)) => a.content_eq(b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
             _ => false,
         }
     }
@@ -2682,5 +2759,243 @@ impl ContentEq for Comment {
             && ContentEq::content_eq(&self.position, &other.position)
             && ContentEq::content_eq(&self.newlines, &other.newlines)
             && ContentEq::content_eq(&self.content, &other.content)
+    }
+}
+
+impl ContentEq for TSRXForExpression<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.iteration, &other.iteration)
+            && ContentEq::content_eq(&self.empty, &other.empty)
+    }
+}
+
+impl ContentEq for TSRXForIteration<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.r#await, &other.r#await)
+            && ContentEq::content_eq(&self.iterable, &other.iterable)
+            && ContentEq::content_eq(&self.binding, &other.binding)
+            && ContentEq::content_eq(&self.index, &other.index)
+            && ContentEq::content_eq(&self.key, &other.key)
+            && ContentEq::content_eq(&self.body, &other.body)
+    }
+}
+
+impl ContentEq for TSRXRenderBlock<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.setup, &other.setup)
+            && ContentEq::content_eq(&self.render, &other.render)
+    }
+}
+
+impl ContentEq for TSRXExpression<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            (Self::For(a), Self::For(b)) => a.content_eq(b),
+            (Self::Switch(a), Self::Switch(b)) => a.content_eq(b),
+            (Self::Try(a), Self::Try(b)) => a.content_eq(b),
+            (Self::Style(a), Self::Style(b)) => a.content_eq(b),
+            (Self::Script(a), Self::Script(b)) => a.content_eq(b),
+            _ => false,
+        }
+    }
+}
+
+impl ContentEq for TSRXCodeBlock<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.body, &other.body)
+    }
+}
+
+impl ContentEq for TSRXFunctionBody<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.directives, &other.directives)
+            && ContentEq::content_eq(&self.setup, &other.setup)
+            && ContentEq::content_eq(&self.render, &other.render)
+    }
+}
+
+impl ContentEq for TSRXEmptyClause<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.body, &other.body)
+    }
+}
+
+impl ContentEq for TSRXIfExpression<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.test, &other.test)
+            && ContentEq::content_eq(&self.consequent, &other.consequent)
+            && ContentEq::content_eq(&self.alternate, &other.alternate)
+    }
+}
+
+impl ContentEq for TSRXElseClause<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.body, &other.body)
+    }
+}
+
+impl ContentEq for TSRXIfAlternate<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Block(a), Self::Block(b)) => a.content_eq(b),
+            (Self::If(a), Self::If(b)) => a.content_eq(b),
+            _ => false,
+        }
+    }
+}
+
+impl ContentEq for TSRXSwitchExpression<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.discriminant, &other.discriminant)
+            && ContentEq::content_eq(&self.cases, &other.cases)
+    }
+}
+
+impl ContentEq for TSRXSwitchCase<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.test, &other.test)
+            && ContentEq::content_eq(&self.body, &other.body)
+    }
+}
+
+impl ContentEq for TSRXCaseBlock<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.items, &other.items)
+    }
+}
+
+impl ContentEq for TSRXSwitchItem<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Setup(a), Self::Setup(b)) => a.content_eq(b),
+            (Self::Render(a), Self::Render(b)) => a.content_eq(b),
+            _ => false,
+        }
+    }
+}
+
+impl ContentEq for TSRXTryExpression<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.block, &other.block)
+            && ContentEq::content_eq(&self.pending, &other.pending)
+            && ContentEq::content_eq(&self.handler, &other.handler)
+    }
+}
+
+impl ContentEq for TSRXPendingClause<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.body, &other.body)
+    }
+}
+
+impl ContentEq for TSRXCatchClause<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.param, &other.param)
+            && ContentEq::content_eq(&self.reset_param, &other.reset_param)
+            && ContentEq::content_eq(&self.body, &other.body)
+    }
+}
+
+impl ContentEq for TSRXCaseSetup<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.statement, &other.statement)
+    }
+}
+
+impl ContentEq for TSRXCaseRender<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.child, &other.child)
+    }
+}
+
+impl ContentEq for TSRXCatchBody<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.setup, &other.setup)
+            && ContentEq::content_eq(&self.render, &other.render)
+    }
+}
+
+impl ContentEq for TSRXElementStatement<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.element, &other.element)
+            && ContentEq::content_eq(&self.terminated, &other.terminated)
+    }
+}
+
+impl ContentEq for TSRXDynamicName<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.expression, &other.expression)
+    }
+}
+
+impl ContentEq for TSRXShorthandAttribute<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.name, &other.name)
+            && ContentEq::content_eq(&self.argument, &other.argument)
+    }
+}
+
+impl ContentEq for TSRXRawText<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.value, &other.value)
+    }
+}
+
+impl ContentEq for TSRXTemplateComment<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.value, &other.value)
+    }
+}
+
+impl ContentEq for TSRXStyleElement<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.opening_element, &other.opening_element)
+            && ContentEq::content_eq(&self.content, &other.content)
+            && ContentEq::content_eq(&self.closing_element, &other.closing_element)
+    }
+}
+
+impl ContentEq for TSRXScriptElement<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.opening_element, &other.opening_element)
+            && ContentEq::content_eq(&self.content, &other.content)
+            && ContentEq::content_eq(&self.closing_element, &other.closing_element)
+    }
+}
+
+impl ContentEq for TSRXModuleDeclaration<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.id, &other.id) && ContentEq::content_eq(&self.body, &other.body)
+    }
+}
+
+impl ContentEq for TSRXModuleName<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::BindingIdentifier(a), Self::BindingIdentifier(b)) => a.content_eq(b),
+            (Self::StringLiteral(a), Self::StringLiteral(b)) => a.content_eq(b),
+            _ => false,
+        }
+    }
+}
+
+impl ContentEq for TSRXModuleBody<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::TSModuleBlock(a), Self::TSModuleBlock(b)) => a.content_eq(b),
+            (Self::TSRXModuleDeclaration(a), Self::TSRXModuleDeclaration(b)) => a.content_eq(b),
+            _ => false,
+        }
+    }
+}
+
+impl ContentEq for TSRXImportDeclaration<'_> {
+    fn content_eq(&self, other: &Self) -> bool {
+        ContentEq::content_eq(&self.specifiers, &other.specifiers)
+            && ContentEq::content_eq(&self.source, &other.source)
+            && ContentEq::content_eq(&self.with_clause, &other.with_clause)
+            && ContentEq::content_eq(&self.import_kind, &other.import_kind)
     }
 }

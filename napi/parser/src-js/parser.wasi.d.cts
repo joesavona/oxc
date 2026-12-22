@@ -163,15 +163,18 @@ export declare const enum ImportNameKind {
 export declare function parse(filename: string, sourceText: string, options?: ParserOptions | undefined | null): Promise<ParseResult>
 
 export interface ParserOptions {
-  /** Treat the source text as `js`, `jsx`, `ts`, `tsx` or `dts`. */
-  lang?: 'js' | 'jsx' | 'ts' | 'tsx' | 'dts'
+  /**
+   * Treat the source text as `js`, `jsx`, `ts`, `tsx`, `tsrx` or `dts`.
+   * Use `tsrx` explicitly to parse TSRX. The filename alone does not enable it.
+   */
+  lang?: 'js' | 'jsx' | 'ts' | 'tsx' | 'tsrx' | 'dts'
   /** Treat the source text as `script` or `module` code. */
   sourceType?: 'script' | 'module' | 'commonjs' | 'unambiguous' | undefined
   /**
    * Return an AST which includes TypeScript-related properties, or excludes them.
    *
    * `'js'` is default for JS / JSX files.
-   * `'ts'` is default for TS / TSX files.
+   * `'ts'` is default for TS, TSX and TSRX files.
    * The type of the file is determined from `lang` option, or extension of provided `filename`.
    */
   astType?: 'js' | 'ts'

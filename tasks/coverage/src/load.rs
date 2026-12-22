@@ -255,7 +255,11 @@ fn load_misc(filter: Option<&str>) -> Vec<MiscFile> {
         .into_par_iter()
         .filter_map(|(path, code)| {
             let should_fail = path.to_string_lossy().contains("fail");
-            let source_type = SourceType::from_path(&path).ok()?;
+            let source_type = if path.extension().is_some_and(|ext| ext == "tsrx") {
+                SourceType::tsrx()
+            } else {
+                SourceType::from_path(&path).ok()?
+            };
             Some(MiscFile { path, code, source_type, should_fail })
         })
         .collect();

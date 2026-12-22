@@ -452,6 +452,21 @@ fn print_with_renamed_root_binding(
 }
 
 #[test]
+fn renamed_template_tag_keeps_its_computed_keys_and_public_props() {
+    let source =
+        r#"const palette = getTags(); const view = <{palette["row"][1e400]} {palette} />;"#;
+    for minify in [false, true] {
+        let code =
+            print_with_renamed_root_binding(source, SourceType::tsrx(), "palette", "p", minify);
+        assert!(code.contains("<{p["), "{code}");
+        assert!(code.contains(" palette={p}"), "{code}");
+        let allocator = Allocator::default();
+        let parsed = Source::from_str(&code, SourceType::tsrx(), &allocator).parse();
+        assert!(parsed.diagnostics.is_empty(), "{code}");
+    }
+}
+
+#[test]
 fn renamed_proto_shorthand() {
     let source = "let __proto__; x = [{ __proto__ }, { __proto__: __proto__ }];";
     for (minify, expected) in [

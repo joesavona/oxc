@@ -164,6 +164,21 @@ pub fn check_ts_external_module_declaration<'a>(
     }
 }
 
+pub(super) fn check_tsrx_module_item(span: Span, ctx: &SemanticBuilder<'_>) {
+    // For an exported declaration, check the export statement's parent.
+    let mut ancestors = ctx.ancestry().ancestor_kinds();
+    let mut parent = ancestors.next();
+    if matches!(parent, Some(AstKind::ExportDeclaration(_))) {
+        parent = ancestors.next();
+    }
+    if !matches!(
+        parent,
+        Some(AstKind::Program(_) | AstKind::TSModuleBlock(_) | AstKind::TSRXModuleDeclaration(_))
+    ) {
+        ctx.error(diagnostics::misplaced_tsrx_module_item(span));
+    }
+}
+
 pub fn check_ts_namespace_declaration<'a>(
     decl: &TSNamespaceDeclaration<'a>,
     ctx: &SemanticBuilder<'a>,
@@ -190,6 +205,7 @@ fn check_ts_module_or_global_declaration(span: Span, ctx: &SemanticBuilder<'_>) 
             | AstKind::TSModuleBlock(_)
             | AstKind::TSExternalModuleDeclaration(_)
             | AstKind::TSNamespaceDeclaration(_)
+            | AstKind::TSRXModuleDeclaration(_)
             | AstKind::TSGlobalDeclaration(_) => {
                 break;
             }

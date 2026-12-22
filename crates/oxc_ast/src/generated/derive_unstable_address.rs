@@ -7,6 +7,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl UnstableAddress for Program<'_> {}
 
@@ -393,3 +396,55 @@ impl UnstableAddress for JSDocNullableType<'_> {}
 impl UnstableAddress for JSDocNonNullableType<'_> {}
 
 impl UnstableAddress for JSDocUnknownType {}
+
+impl UnstableAddress for TSRXForExpression<'_> {}
+
+impl UnstableAddress for TSRXForIteration<'_> {}
+
+impl UnstableAddress for TSRXRenderBlock<'_> {}
+
+impl UnstableAddress for TSRXCodeBlock<'_> {}
+
+impl UnstableAddress for TSRXFunctionBody<'_> {}
+
+impl UnstableAddress for TSRXEmptyClause<'_> {}
+
+impl UnstableAddress for TSRXIfExpression<'_> {}
+
+impl UnstableAddress for TSRXElseClause<'_> {}
+
+impl UnstableAddress for TSRXSwitchExpression<'_> {}
+
+impl UnstableAddress for TSRXSwitchCase<'_> {}
+
+impl UnstableAddress for TSRXCaseBlock<'_> {}
+
+impl UnstableAddress for TSRXTryExpression<'_> {}
+
+impl UnstableAddress for TSRXPendingClause<'_> {}
+
+impl UnstableAddress for TSRXCatchClause<'_> {}
+
+impl UnstableAddress for TSRXCaseSetup<'_> {}
+
+impl UnstableAddress for TSRXCaseRender<'_> {}
+
+impl UnstableAddress for TSRXCatchBody<'_> {}
+
+impl UnstableAddress for TSRXElementStatement<'_> {}
+
+impl UnstableAddress for TSRXDynamicName<'_> {}
+
+impl UnstableAddress for TSRXShorthandAttribute<'_> {}
+
+impl UnstableAddress for TSRXRawText<'_> {}
+
+impl UnstableAddress for TSRXTemplateComment<'_> {}
+
+impl UnstableAddress for TSRXStyleElement<'_> {}
+
+impl UnstableAddress for TSRXScriptElement<'_> {}
+
+impl UnstableAddress for TSRXModuleDeclaration<'_> {}
+
+impl UnstableAddress for TSRXImportDeclaration<'_> {}

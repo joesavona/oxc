@@ -8,7 +8,7 @@ use oxc_syntax::node::NodeId;
 use crate::ast::*;
 
 /// The largest integer value that can be mapped to an `AstType`/`AstKind` enum variant.
-pub const AST_TYPE_MAX: u8 = 192;
+pub const AST_TYPE_MAX: u8 = 218;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
@@ -206,6 +206,32 @@ pub enum AstType {
     JSDocNullableType = 190,
     JSDocNonNullableType = 191,
     JSDocUnknownType = 192,
+    TSRXForExpression = 193,
+    TSRXForIteration = 194,
+    TSRXRenderBlock = 195,
+    TSRXCodeBlock = 196,
+    TSRXFunctionBody = 197,
+    TSRXEmptyClause = 198,
+    TSRXIfExpression = 199,
+    TSRXElseClause = 200,
+    TSRXSwitchExpression = 201,
+    TSRXSwitchCase = 202,
+    TSRXCaseBlock = 203,
+    TSRXTryExpression = 204,
+    TSRXPendingClause = 205,
+    TSRXCatchClause = 206,
+    TSRXCaseSetup = 207,
+    TSRXCaseRender = 208,
+    TSRXCatchBody = 209,
+    TSRXElementStatement = 210,
+    TSRXDynamicName = 211,
+    TSRXShorthandAttribute = 212,
+    TSRXRawText = 213,
+    TSRXTemplateComment = 214,
+    TSRXStyleElement = 215,
+    TSRXScriptElement = 216,
+    TSRXModuleDeclaration = 217,
+    TSRXImportDeclaration = 218,
 }
 
 /// Untyped AST Node Kind
@@ -424,6 +450,32 @@ pub enum AstKind<'a> {
     JSDocNullableType(&'a JSDocNullableType<'a>) = AstType::JSDocNullableType as u8,
     JSDocNonNullableType(&'a JSDocNonNullableType<'a>) = AstType::JSDocNonNullableType as u8,
     JSDocUnknownType(&'a JSDocUnknownType) = AstType::JSDocUnknownType as u8,
+    TSRXForExpression(&'a TSRXForExpression<'a>) = AstType::TSRXForExpression as u8,
+    TSRXForIteration(&'a TSRXForIteration<'a>) = AstType::TSRXForIteration as u8,
+    TSRXRenderBlock(&'a TSRXRenderBlock<'a>) = AstType::TSRXRenderBlock as u8,
+    TSRXCodeBlock(&'a TSRXCodeBlock<'a>) = AstType::TSRXCodeBlock as u8,
+    TSRXFunctionBody(&'a TSRXFunctionBody<'a>) = AstType::TSRXFunctionBody as u8,
+    TSRXEmptyClause(&'a TSRXEmptyClause<'a>) = AstType::TSRXEmptyClause as u8,
+    TSRXIfExpression(&'a TSRXIfExpression<'a>) = AstType::TSRXIfExpression as u8,
+    TSRXElseClause(&'a TSRXElseClause<'a>) = AstType::TSRXElseClause as u8,
+    TSRXSwitchExpression(&'a TSRXSwitchExpression<'a>) = AstType::TSRXSwitchExpression as u8,
+    TSRXSwitchCase(&'a TSRXSwitchCase<'a>) = AstType::TSRXSwitchCase as u8,
+    TSRXCaseBlock(&'a TSRXCaseBlock<'a>) = AstType::TSRXCaseBlock as u8,
+    TSRXTryExpression(&'a TSRXTryExpression<'a>) = AstType::TSRXTryExpression as u8,
+    TSRXPendingClause(&'a TSRXPendingClause<'a>) = AstType::TSRXPendingClause as u8,
+    TSRXCatchClause(&'a TSRXCatchClause<'a>) = AstType::TSRXCatchClause as u8,
+    TSRXCaseSetup(&'a TSRXCaseSetup<'a>) = AstType::TSRXCaseSetup as u8,
+    TSRXCaseRender(&'a TSRXCaseRender<'a>) = AstType::TSRXCaseRender as u8,
+    TSRXCatchBody(&'a TSRXCatchBody<'a>) = AstType::TSRXCatchBody as u8,
+    TSRXElementStatement(&'a TSRXElementStatement<'a>) = AstType::TSRXElementStatement as u8,
+    TSRXDynamicName(&'a TSRXDynamicName<'a>) = AstType::TSRXDynamicName as u8,
+    TSRXShorthandAttribute(&'a TSRXShorthandAttribute<'a>) = AstType::TSRXShorthandAttribute as u8,
+    TSRXRawText(&'a TSRXRawText<'a>) = AstType::TSRXRawText as u8,
+    TSRXTemplateComment(&'a TSRXTemplateComment<'a>) = AstType::TSRXTemplateComment as u8,
+    TSRXStyleElement(&'a TSRXStyleElement<'a>) = AstType::TSRXStyleElement as u8,
+    TSRXScriptElement(&'a TSRXScriptElement<'a>) = AstType::TSRXScriptElement as u8,
+    TSRXModuleDeclaration(&'a TSRXModuleDeclaration<'a>) = AstType::TSRXModuleDeclaration as u8,
+    TSRXImportDeclaration(&'a TSRXImportDeclaration<'a>) = AstType::TSRXImportDeclaration as u8,
 }
 
 impl AstKind<'_> {
@@ -625,6 +677,32 @@ impl AstKind<'_> {
             Self::JSDocNullableType(it) => it.node_id(),
             Self::JSDocNonNullableType(it) => it.node_id(),
             Self::JSDocUnknownType(it) => it.node_id(),
+            Self::TSRXForExpression(it) => it.node_id(),
+            Self::TSRXForIteration(it) => it.node_id(),
+            Self::TSRXRenderBlock(it) => it.node_id(),
+            Self::TSRXCodeBlock(it) => it.node_id(),
+            Self::TSRXFunctionBody(it) => it.node_id(),
+            Self::TSRXEmptyClause(it) => it.node_id(),
+            Self::TSRXIfExpression(it) => it.node_id(),
+            Self::TSRXElseClause(it) => it.node_id(),
+            Self::TSRXSwitchExpression(it) => it.node_id(),
+            Self::TSRXSwitchCase(it) => it.node_id(),
+            Self::TSRXCaseBlock(it) => it.node_id(),
+            Self::TSRXTryExpression(it) => it.node_id(),
+            Self::TSRXPendingClause(it) => it.node_id(),
+            Self::TSRXCatchClause(it) => it.node_id(),
+            Self::TSRXCaseSetup(it) => it.node_id(),
+            Self::TSRXCaseRender(it) => it.node_id(),
+            Self::TSRXCatchBody(it) => it.node_id(),
+            Self::TSRXElementStatement(it) => it.node_id(),
+            Self::TSRXDynamicName(it) => it.node_id(),
+            Self::TSRXShorthandAttribute(it) => it.node_id(),
+            Self::TSRXRawText(it) => it.node_id(),
+            Self::TSRXTemplateComment(it) => it.node_id(),
+            Self::TSRXStyleElement(it) => it.node_id(),
+            Self::TSRXScriptElement(it) => it.node_id(),
+            Self::TSRXModuleDeclaration(it) => it.node_id(),
+            Self::TSRXImportDeclaration(it) => it.node_id(),
         }
     }
 
@@ -826,6 +904,32 @@ impl AstKind<'_> {
             Self::JSDocNullableType(it) => it.set_node_id(node_id),
             Self::JSDocNonNullableType(it) => it.set_node_id(node_id),
             Self::JSDocUnknownType(it) => it.set_node_id(node_id),
+            Self::TSRXForExpression(it) => it.set_node_id(node_id),
+            Self::TSRXForIteration(it) => it.set_node_id(node_id),
+            Self::TSRXRenderBlock(it) => it.set_node_id(node_id),
+            Self::TSRXCodeBlock(it) => it.set_node_id(node_id),
+            Self::TSRXFunctionBody(it) => it.set_node_id(node_id),
+            Self::TSRXEmptyClause(it) => it.set_node_id(node_id),
+            Self::TSRXIfExpression(it) => it.set_node_id(node_id),
+            Self::TSRXElseClause(it) => it.set_node_id(node_id),
+            Self::TSRXSwitchExpression(it) => it.set_node_id(node_id),
+            Self::TSRXSwitchCase(it) => it.set_node_id(node_id),
+            Self::TSRXCaseBlock(it) => it.set_node_id(node_id),
+            Self::TSRXTryExpression(it) => it.set_node_id(node_id),
+            Self::TSRXPendingClause(it) => it.set_node_id(node_id),
+            Self::TSRXCatchClause(it) => it.set_node_id(node_id),
+            Self::TSRXCaseSetup(it) => it.set_node_id(node_id),
+            Self::TSRXCaseRender(it) => it.set_node_id(node_id),
+            Self::TSRXCatchBody(it) => it.set_node_id(node_id),
+            Self::TSRXElementStatement(it) => it.set_node_id(node_id),
+            Self::TSRXDynamicName(it) => it.set_node_id(node_id),
+            Self::TSRXShorthandAttribute(it) => it.set_node_id(node_id),
+            Self::TSRXRawText(it) => it.set_node_id(node_id),
+            Self::TSRXTemplateComment(it) => it.set_node_id(node_id),
+            Self::TSRXStyleElement(it) => it.set_node_id(node_id),
+            Self::TSRXScriptElement(it) => it.set_node_id(node_id),
+            Self::TSRXModuleDeclaration(it) => it.set_node_id(node_id),
+            Self::TSRXImportDeclaration(it) => it.set_node_id(node_id),
         }
     }
 }
@@ -1029,6 +1133,32 @@ impl GetSpan for AstKind<'_> {
             Self::JSDocNullableType(it) => it.span(),
             Self::JSDocNonNullableType(it) => it.span(),
             Self::JSDocUnknownType(it) => it.span(),
+            Self::TSRXForExpression(it) => it.span(),
+            Self::TSRXForIteration(it) => it.span(),
+            Self::TSRXRenderBlock(it) => it.span(),
+            Self::TSRXCodeBlock(it) => it.span(),
+            Self::TSRXFunctionBody(it) => it.span(),
+            Self::TSRXEmptyClause(it) => it.span(),
+            Self::TSRXIfExpression(it) => it.span(),
+            Self::TSRXElseClause(it) => it.span(),
+            Self::TSRXSwitchExpression(it) => it.span(),
+            Self::TSRXSwitchCase(it) => it.span(),
+            Self::TSRXCaseBlock(it) => it.span(),
+            Self::TSRXTryExpression(it) => it.span(),
+            Self::TSRXPendingClause(it) => it.span(),
+            Self::TSRXCatchClause(it) => it.span(),
+            Self::TSRXCaseSetup(it) => it.span(),
+            Self::TSRXCaseRender(it) => it.span(),
+            Self::TSRXCatchBody(it) => it.span(),
+            Self::TSRXElementStatement(it) => it.span(),
+            Self::TSRXDynamicName(it) => it.span(),
+            Self::TSRXShorthandAttribute(it) => it.span(),
+            Self::TSRXRawText(it) => it.span(),
+            Self::TSRXTemplateComment(it) => it.span(),
+            Self::TSRXStyleElement(it) => it.span(),
+            Self::TSRXScriptElement(it) => it.span(),
+            Self::TSRXModuleDeclaration(it) => it.span(),
+            Self::TSRXImportDeclaration(it) => it.span(),
         }
     }
 }
@@ -1233,6 +1363,32 @@ impl GetAddress for AstKind<'_> {
             Self::JSDocNullableType(it) => it.unstable_address(),
             Self::JSDocNonNullableType(it) => it.unstable_address(),
             Self::JSDocUnknownType(it) => it.unstable_address(),
+            Self::TSRXForExpression(it) => it.unstable_address(),
+            Self::TSRXForIteration(it) => it.unstable_address(),
+            Self::TSRXRenderBlock(it) => it.unstable_address(),
+            Self::TSRXCodeBlock(it) => it.unstable_address(),
+            Self::TSRXFunctionBody(it) => it.unstable_address(),
+            Self::TSRXEmptyClause(it) => it.unstable_address(),
+            Self::TSRXIfExpression(it) => it.unstable_address(),
+            Self::TSRXElseClause(it) => it.unstable_address(),
+            Self::TSRXSwitchExpression(it) => it.unstable_address(),
+            Self::TSRXSwitchCase(it) => it.unstable_address(),
+            Self::TSRXCaseBlock(it) => it.unstable_address(),
+            Self::TSRXTryExpression(it) => it.unstable_address(),
+            Self::TSRXPendingClause(it) => it.unstable_address(),
+            Self::TSRXCatchClause(it) => it.unstable_address(),
+            Self::TSRXCaseSetup(it) => it.unstable_address(),
+            Self::TSRXCaseRender(it) => it.unstable_address(),
+            Self::TSRXCatchBody(it) => it.unstable_address(),
+            Self::TSRXElementStatement(it) => it.unstable_address(),
+            Self::TSRXDynamicName(it) => it.unstable_address(),
+            Self::TSRXShorthandAttribute(it) => it.unstable_address(),
+            Self::TSRXRawText(it) => it.unstable_address(),
+            Self::TSRXTemplateComment(it) => it.unstable_address(),
+            Self::TSRXStyleElement(it) => it.unstable_address(),
+            Self::TSRXScriptElement(it) => it.unstable_address(),
+            Self::TSRXModuleDeclaration(it) => it.unstable_address(),
+            Self::TSRXImportDeclaration(it) => it.unstable_address(),
         }
     }
 }
@@ -2211,5 +2367,135 @@ impl<'a> AstKind<'a> {
     #[inline]
     pub fn as_js_doc_unknown_type(self) -> Option<&'a JSDocUnknownType> {
         if let Self::JSDocUnknownType(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_for_expression(self) -> Option<&'a TSRXForExpression<'a>> {
+        if let Self::TSRXForExpression(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_for_iteration(self) -> Option<&'a TSRXForIteration<'a>> {
+        if let Self::TSRXForIteration(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_render_block(self) -> Option<&'a TSRXRenderBlock<'a>> {
+        if let Self::TSRXRenderBlock(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_code_block(self) -> Option<&'a TSRXCodeBlock<'a>> {
+        if let Self::TSRXCodeBlock(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_function_body(self) -> Option<&'a TSRXFunctionBody<'a>> {
+        if let Self::TSRXFunctionBody(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_empty_clause(self) -> Option<&'a TSRXEmptyClause<'a>> {
+        if let Self::TSRXEmptyClause(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_if_expression(self) -> Option<&'a TSRXIfExpression<'a>> {
+        if let Self::TSRXIfExpression(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_else_clause(self) -> Option<&'a TSRXElseClause<'a>> {
+        if let Self::TSRXElseClause(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_switch_expression(self) -> Option<&'a TSRXSwitchExpression<'a>> {
+        if let Self::TSRXSwitchExpression(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_switch_case(self) -> Option<&'a TSRXSwitchCase<'a>> {
+        if let Self::TSRXSwitchCase(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_case_block(self) -> Option<&'a TSRXCaseBlock<'a>> {
+        if let Self::TSRXCaseBlock(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_try_expression(self) -> Option<&'a TSRXTryExpression<'a>> {
+        if let Self::TSRXTryExpression(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_pending_clause(self) -> Option<&'a TSRXPendingClause<'a>> {
+        if let Self::TSRXPendingClause(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_catch_clause(self) -> Option<&'a TSRXCatchClause<'a>> {
+        if let Self::TSRXCatchClause(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_case_setup(self) -> Option<&'a TSRXCaseSetup<'a>> {
+        if let Self::TSRXCaseSetup(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_case_render(self) -> Option<&'a TSRXCaseRender<'a>> {
+        if let Self::TSRXCaseRender(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_catch_body(self) -> Option<&'a TSRXCatchBody<'a>> {
+        if let Self::TSRXCatchBody(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_element_statement(self) -> Option<&'a TSRXElementStatement<'a>> {
+        if let Self::TSRXElementStatement(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_dynamic_name(self) -> Option<&'a TSRXDynamicName<'a>> {
+        if let Self::TSRXDynamicName(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_shorthand_attribute(self) -> Option<&'a TSRXShorthandAttribute<'a>> {
+        if let Self::TSRXShorthandAttribute(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_raw_text(self) -> Option<&'a TSRXRawText<'a>> {
+        if let Self::TSRXRawText(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_template_comment(self) -> Option<&'a TSRXTemplateComment<'a>> {
+        if let Self::TSRXTemplateComment(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_style_element(self) -> Option<&'a TSRXStyleElement<'a>> {
+        if let Self::TSRXStyleElement(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_script_element(self) -> Option<&'a TSRXScriptElement<'a>> {
+        if let Self::TSRXScriptElement(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_module_declaration(self) -> Option<&'a TSRXModuleDeclaration<'a>> {
+        if let Self::TSRXModuleDeclaration(v) = self { Some(v) } else { None }
+    }
+
+    #[inline]
+    pub fn as_tsrx_import_declaration(self) -> Option<&'a TSRXImportDeclaration<'a>> {
+        if let Self::TSRXImportDeclaration(v) = self { Some(v) } else { None }
     }
 }

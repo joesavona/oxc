@@ -761,6 +761,29 @@ describe("Visitor", () => {
   const Visitor = experimentalGetLazyVisitor();
   const lazyTypeNames = [...NODE_TYPE_IDS_MAP.keys()];
 
+  it("visits a template's authored key and lexical import source", () => {
+    const code =
+      "module ui { export const rows = @for(const x of xs; key x.id) { <Row/> } } import {} from ui;";
+    const ret = parseSyncLazy("test.tsx", code, { lang: "tsrx" });
+    try {
+      expect(ret.errors).toEqual([]);
+      const slices = [];
+      ret.visit(
+        new Visitor({
+          TSRXForIteration({ key }) {
+            slices.push(code.slice(key.start, key.end));
+          },
+          TSRXImportDeclaration({ source }) {
+            slices.push(source.name);
+          },
+        }),
+      );
+      expect(slices).toEqual(["x.id", "ui"]);
+    } finally {
+      ret.dispose();
+    }
+  });
+
   // Visit `sourceText` with lazy visitor, and call `visit(typeName, node)` for every node visited
   function visitLazy(filename, sourceText, visit) {
     const ret = parseSyncLazy(filename, sourceText);

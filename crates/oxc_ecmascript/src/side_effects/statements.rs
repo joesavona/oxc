@@ -25,6 +25,8 @@ impl<'a> MayHaveSideEffects<'a> for Statement<'a> {
             Statement::ForInStatement(_)
             | Statement::ForOfStatement(_)
             | Statement::ForStatement(_)
+            | Statement::TSRXFunctionBody(_)
+            | Statement::TSRXElementStatement(_)
             | Statement::ThrowStatement(_)
             | Statement::WithStatement(_)
             | Statement::DebuggerStatement(_) => true,
@@ -89,6 +91,7 @@ impl<'a> MayHaveSideEffects<'a> for Declaration<'a> {
         match self {
             Declaration::VariableDeclaration(var_decl) => var_decl.may_have_side_effects(ctx),
             Declaration::FunctionDeclaration(_) => false,
+            Declaration::TSRXModuleDeclaration(_) => true,
             Declaration::ClassDeclaration(class_decl) => class_decl.may_have_side_effects(ctx),
             Declaration::TSEnumDeclaration(_)
             | Declaration::TSImportEqualsDeclaration(_)

@@ -111,6 +111,12 @@ impl ConformanceTest for SymbolDeclarationTest {
             AstKind::TSImportEqualsDeclaration(import) => check_binding(symbol_id, &import.id),
             AstKind::TSTypeParameter(decl) => check_binding(symbol_id, &decl.name),
             AstKind::TSMappedType(decl) => check_binding(symbol_id, &decl.key),
+            AstKind::TSRXForIteration(iteration) => {
+                check_binding(symbol_id, iteration.index.as_ref().expect("iteration index binding"))
+            }
+            AstKind::TSRXModuleDeclaration(decl) => {
+                check_binding(symbol_id, decl.id.binding().expect("quoted modules have no symbol"))
+            }
             AstKind::TSNamespaceDeclaration(decl) => check_binding(symbol_id, &decl.id),
             AstKind::TSTypeAliasDeclaration(decl) => check_binding(symbol_id, &decl.id),
             AstKind::TSInterfaceDeclaration(decl) => check_binding(symbol_id, &decl.id),

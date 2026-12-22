@@ -352,7 +352,7 @@ fn get_component_name<'a>(name: &'a JSXElementName<'a>) -> Option<&'a str> {
         JSXElementName::IdentifierReference(ident) => Some(ident.name.as_str()),
         JSXElementName::NamespacedName(ns) => Some(ns.name.name.as_str()),
         JSXElementName::MemberExpression(member) => Some(member.property.name.as_str()),
-        JSXElementName::ThisExpression(_) => None,
+        JSXElementName::Dynamic(_) | JSXElementName::ThisExpression(_) => None,
     }
 }
 

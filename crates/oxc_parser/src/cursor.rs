@@ -144,6 +144,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         self.token = self.lexer.next_token();
     }
 
+    pub(crate) fn advance_for_tsrx_raw_body(&mut self, tag: crate::lexer::RawTag) {
+        self.prev_token_end = self.token.end();
+        self.token = self.lexer.next_tsrx_raw_body(tag);
+    }
+
     /// Move to the next `JSXChild`
     /// Checks if the current token is escaped if it is a keyword
     pub(crate) fn advance_for_jsx_child(&mut self) {

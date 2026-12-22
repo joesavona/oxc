@@ -55,6 +55,13 @@ impl NeedsParentheses<'_> for AstNodes<'_, '_> {
             AstNodes::PrivateInExpression(it) => it.needs_parentheses(f),
             AstNodes::JSXElement(it) => it.needs_parentheses(f),
             AstNodes::JSXFragment(it) => it.needs_parentheses(f),
+            AstNodes::TSRXScriptElement(it) => it.needs_parentheses(f),
+            AstNodes::TSRXStyleElement(it) => it.needs_parentheses(f),
+            AstNodes::TSRXSwitchExpression(it) => it.needs_parentheses(f),
+            AstNodes::TSRXTryExpression(it) => it.needs_parentheses(f),
+            AstNodes::TSRXForExpression(it) => it.needs_parentheses(f),
+            AstNodes::TSRXIfExpression(it) => it.needs_parentheses(f),
+            AstNodes::TSRXCodeBlock(it) => it.needs_parentheses(f),
             AstNodes::TSAsExpression(it) => it.needs_parentheses(f),
             AstNodes::TSSatisfiesExpression(it) => it.needs_parentheses(f),
             AstNodes::TSTypeAssertion(it) => it.needs_parentheses(f),
@@ -1290,7 +1297,7 @@ fn is_class_extends(span: Span, parent: &AstNodes<'_, '_>) -> bool {
     false
 }
 
-fn jsx_element_or_fragment_needs_paren(span: Span, parent: &AstNodes<'_, '_>) -> bool {
+fn jsx_needs_parens(span: Span, parent: &AstNodes<'_, '_>) -> bool {
     if is_class_extends(span, parent) {
         return true;
     }
@@ -1314,22 +1321,56 @@ fn jsx_element_or_fragment_needs_paren(span: Span, parent: &AstNodes<'_, '_>) ->
     }
 }
 
-impl NeedsParentheses<'_> for AstNode<'_, '_, JSXElement<'_>> {
-    fn needs_parentheses(&self, f: &JsFormatter<'_, '_>) -> bool {
-        if f.comments().is_marked_as_type_cast_node(self) {
-            return false;
-        }
-
-        jsx_element_or_fragment_needs_paren(self.span, self.parent())
-    }
+fn element_needs_parens(span: Span, parent: &AstNodes<'_, '_>, f: &JsFormatter<'_, '_>) -> bool {
+    jsx_needs_parens(span, parent)
+        || (f.context().source_type().is_tsrx()
+            && matches!(
+                leftmost_container(span, parent, f),
+                Some((AstNodes::ExpressionStatement(_), _))
+            ))
 }
 
-impl NeedsParentheses<'_> for AstNode<'_, '_, JSXFragment<'_>> {
+macro_rules! jsx_parentheses {
+    ($needs:ident, $($ty:ident),+ $(,)?) => {$(
+        impl NeedsParentheses<'_> for AstNode<'_, '_, $ty<'_>> {
+            fn needs_parentheses(&self, f: &JsFormatter<'_, '_>) -> bool {
+                !f.comments().is_marked_as_type_cast_node(self)
+                    && $needs(self.span, self.parent(), f)
+            }
+        }
+    )+};
+}
+
+fn directive_needs_parens(span: Span, parent: &AstNodes<'_, '_>, _f: &JsFormatter<'_, '_>) -> bool {
+    // Directive lookahead can consume a following slash or angle bracket as markup.
+    matches!(parent, AstNodes::BinaryExpression(_)) || jsx_needs_parens(span, parent)
+}
+
+jsx_parentheses!(
+    element_needs_parens,
+    JSXElement,
+    JSXFragment,
+    TSRXStyleElement,
+    TSRXScriptElement
+);
+jsx_parentheses!(
+    directive_needs_parens,
+    TSRXIfExpression,
+    TSRXForExpression,
+    TSRXTryExpression,
+    TSRXSwitchExpression
+);
+
+impl NeedsParentheses<'_> for AstNode<'_, '_, TSRXCodeBlock<'_>> {
     fn needs_parentheses(&self, f: &JsFormatter<'_, '_>) -> bool {
         if f.comments().is_marked_as_type_cast_node(self) {
             return false;
         }
-
-        jsx_element_or_fragment_needs_paren(self.span, self.parent())
+        // An unparenthesized block here would give the arrow a template function body.
+        directive_needs_parens(self.span, self.parent(), f)
+            || matches!(
+                leftmost_container(self.span, self.parent(), f),
+                Some((AstNodes::ArrowFunctionExpression(_), _))
+            )
     }
 }

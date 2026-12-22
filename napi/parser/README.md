@@ -49,6 +49,27 @@ Fields omitted by the selected `astType` do not change the relative order of the
 A generic walker which recursively inspects `Object.keys(node)` therefore visits standard ESTree
 children in the same relative order as Oxc's `Visitor` and the exported `visitorKeys`.
 
+### Experimental TSRX
+
+Pass `lang: "tsrx"` to `parse` or `parseSync`. Filename detection and the
+default TSX grammar are unchanged. The returned tree retains the loop's
+binding, index, key, output and empty fallback.
+
+```ts
+import { parseSync, Visitor } from "oxc-parser";
+
+const source = "<ul>@for (const row of rows; key row.id) { <Row {row} /> }</ul>";
+const { program } = parseSync("view.tsrx", source, { lang: "tsrx" });
+new Visitor({
+  TSRXForIteration({ key }) {
+    if (key) console.log(source.slice(key.start, key.end)); // row.id
+  },
+}).visit(program);
+```
+
+The parser leaves lowering to your compiler. Use OXC's Rust semantic API to
+resolve the bindings or inspect the scope of a branch.
+
 ### AST Types
 
 [@oxc-project/types](https://npmx.dev/package/@oxc-project/types) can be used. For example:

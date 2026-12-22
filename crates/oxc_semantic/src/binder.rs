@@ -311,7 +311,11 @@ impl<'a> Binder<'a> for CatchParameter<'a> {
         // https://tc39.es/ecma262/#sec-variablestatements-in-catch-blocks
         // It is a Syntax Error if any element of the BoundNames of CatchParameter also occurs in the VarDeclaredNames of Block
         // unless CatchParameter is CatchParameter : BindingIdentifier
-        if let BindingPattern::BindingIdentifier(ident) = &self.pattern {
+        if let BindingPattern::BindingIdentifier(ident) = &self.pattern
+            // Both template catch parameters are lexical. Annex B catch-var
+            // shadowing would silently merge an error and reset of the same name.
+            && !matches!(builder.ancestry().parent_kind(), AstKind::TSRXCatchClause(_))
+        {
             let includes = SymbolFlags::FunctionScopedVariable | SymbolFlags::CatchVariable;
             let symbol_id =
                 builder.declare_shadow_symbol(ident.name, ident.span, current_scope_id, includes);
@@ -336,8 +340,11 @@ fn declare_symbol_for_import_specifier<'a>(
     builder: &mut SemanticBuilder<'a>,
 ) {
     let includes = if is_type
-        || matches!(builder.ancestry().parent_kind(), AstKind::ImportDeclaration(decl) if decl.import_kind.is_type(),
-        ) {
+        || match builder.ancestry().parent_kind() {
+            AstKind::ImportDeclaration(decl) => decl.import_kind.is_type(),
+            AstKind::TSRXImportDeclaration(decl) => decl.import_kind.is_type(),
+            _ => false,
+        } {
         SymbolFlags::TypeImport
     } else {
         SymbolFlags::Import
@@ -440,6 +447,20 @@ impl<'a> Binder<'a> for TSEnumMember<'a> {
             SymbolFlags::EnumMember,
             SymbolFlags::EnumMemberExcludes,
         );
+    }
+}
+
+impl<'a> Binder<'a> for TSRXModuleDeclaration<'a> {
+    fn bind(&self, builder: &mut SemanticBuilder<'a>) {
+        if let Some(id) = self.id.binding() {
+            let symbol = builder.declare_symbol(
+                id.span,
+                id.name,
+                SymbolFlags::ValueModule,
+                SymbolFlags::BlockScopedVariableExcludes,
+            );
+            id.set_symbol_id(symbol);
+        }
     }
 }
 

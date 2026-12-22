@@ -1055,6 +1055,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     pub(crate) fn parse_type_arguments_in_expression(
         &mut self,
     ) -> Option<ArenaBox<'a, TSTypeParameterInstantiation<'a>>> {
+        if self.at_tsrx_render_boundary() {
+            return None;
+        }
         // A type-argument list can only open with `<`, or `<<` for nested generics like
         // `f<<T>() => U>()`. This mirrors TypeScript's `reScanLessThanToken`, which re-scans only
         // `<`/`<<`.
@@ -1260,6 +1263,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             // Prefer generic calls and tagged templates over relational expressions:
             // `f<T>(x)`, ``f<T>`text` `` and ``f<T>`text${x}` ``.
             Kind::LParen | Kind::NoSubstitutionTemplate | Kind::TemplateHead => true,
+            Kind::LAngle if self.at_tsrx_render_boundary() => true,
             // `<` cannot continue an instantiation here; `>` may belong to a shift.
             // In `a < b > +c` / `a < b > -c`, preserve the unary operand of the comparison.
             // These exclusions take precedence even when there is a line break.

@@ -14,10 +14,7 @@ use oxc::{
     semantic::SemanticBuilder,
 };
 use oxc_allocator::fixed_size::RawTransferMetadata;
-use oxc_napi::{
-    get_source_type,
-    raw_transfer::{self, RawTransferBuffer},
-};
+use oxc_napi::raw_transfer::{self, RawTransferBuffer};
 
 #[cfg(feature = "tokens")]
 use oxc_estree_tokens::{ESTreeTokenOptions, update_tokens};
@@ -259,8 +256,7 @@ unsafe fn parse_raw_impl(
     options: &mut Option<ParserOptions>,
 ) {
     let options = &*options.get_or_insert_default();
-    let source_type =
-        get_source_type(filename, options.lang.as_deref(), options.source_type.as_deref());
+    let source_type = options.source_type_for(filename);
 
     // Parse source, and write AST into buffer.
     // SAFETY: Caller guarantees the same requirements as `parse_into_buffer` has.

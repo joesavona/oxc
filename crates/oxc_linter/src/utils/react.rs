@@ -698,6 +698,7 @@ pub fn get_jsx_element_name<'a>(name: &JSXElementName<'a>) -> Cow<'a, str> {
             Cow::Owned(format!("{}:{}", namespaced.namespace.name, namespaced.name.name))
         }
         JSXElementName::MemberExpression(jsx_mem_expr) => get_jsx_mem_expr_name(jsx_mem_expr),
+        JSXElementName::Dynamic(_) => Cow::Owned(name.to_string()),
         JSXElementName::ThisExpression(_) => Cow::Borrowed("this"),
     }
 }
@@ -884,6 +885,7 @@ pub fn is_jsx_fragment(elem: &JSXOpeningElement) -> bool {
         }
         JSXElementName::NamespacedName(_)
         | JSXElementName::Identifier(_)
+        | JSXElementName::Dynamic(_)
         | JSXElementName::ThisExpression(_) => false,
     }
 }
@@ -942,6 +944,7 @@ pub fn is_react_fragment_element(elem: &JSXOpeningElement, ctx: &LintContext) ->
         }
         JSXElementName::NamespacedName(_)
         | JSXElementName::Identifier(_)
+        | JSXElementName::Dynamic(_)
         | JSXElementName::ThisExpression(_) => false,
     }
 }

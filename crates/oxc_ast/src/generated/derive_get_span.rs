@@ -10,6 +10,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl GetSpan for Program<'_> {
     #[inline]
@@ -62,6 +65,13 @@ impl GetSpan for Expression<'_> {
             Self::TSNonNullExpression(it) => GetSpan::span(&**it),
             Self::TSInstantiationExpression(it) => GetSpan::span(&**it),
             Self::V8IntrinsicExpression(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
             Self::ComputedMemberExpression(it) => GetSpan::span(&**it),
             Self::StaticMemberExpression(it) => GetSpan::span(&**it),
             Self::PrivateFieldExpression(it) => GetSpan::span(&**it),
@@ -157,6 +167,13 @@ impl GetSpan for ArrayExpressionElement<'_> {
             Self::TSNonNullExpression(it) => GetSpan::span(&**it),
             Self::TSInstantiationExpression(it) => GetSpan::span(&**it),
             Self::V8IntrinsicExpression(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
             Self::ComputedMemberExpression(it) => GetSpan::span(&**it),
             Self::StaticMemberExpression(it) => GetSpan::span(&**it),
             Self::PrivateFieldExpression(it) => GetSpan::span(&**it),
@@ -251,6 +268,13 @@ impl GetSpan for PropertyKey<'_> {
             Self::TSNonNullExpression(it) => GetSpan::span(&**it),
             Self::TSInstantiationExpression(it) => GetSpan::span(&**it),
             Self::V8IntrinsicExpression(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
             Self::ComputedMemberExpression(it) => GetSpan::span(&**it),
             Self::StaticMemberExpression(it) => GetSpan::span(&**it),
             Self::PrivateFieldExpression(it) => GetSpan::span(&**it),
@@ -390,6 +414,13 @@ impl GetSpan for Argument<'_> {
             Self::TSNonNullExpression(it) => GetSpan::span(&**it),
             Self::TSInstantiationExpression(it) => GetSpan::span(&**it),
             Self::V8IntrinsicExpression(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
             Self::ComputedMemberExpression(it) => GetSpan::span(&**it),
             Self::StaticMemberExpression(it) => GetSpan::span(&**it),
             Self::PrivateFieldExpression(it) => GetSpan::span(&**it),
@@ -643,6 +674,8 @@ impl GetSpan for Statement<'_> {
             Self::TryStatement(it) => GetSpan::span(&**it),
             Self::WhileStatement(it) => GetSpan::span(&**it),
             Self::WithStatement(it) => GetSpan::span(&**it),
+            Self::TSRXFunctionBody(it) => GetSpan::span(&**it),
+            Self::TSRXElementStatement(it) => GetSpan::span(&**it),
             Self::VariableDeclaration(it) => GetSpan::span(&**it),
             Self::FunctionDeclaration(it) => GetSpan::span(&**it),
             Self::ClassDeclaration(it) => GetSpan::span(&**it),
@@ -653,6 +686,7 @@ impl GetSpan for Statement<'_> {
             Self::TSNamespaceDeclaration(it) => GetSpan::span(&**it),
             Self::TSGlobalDeclaration(it) => GetSpan::span(&**it),
             Self::TSImportEqualsDeclaration(it) => GetSpan::span(&**it),
+            Self::TSRXModuleDeclaration(it) => GetSpan::span(&**it),
             Self::ImportDeclaration(it) => GetSpan::span(&**it),
             Self::ExportAllDeclaration(it) => GetSpan::span(&**it),
             Self::ExportDefaultDeclaration(it) => GetSpan::span(&**it),
@@ -661,6 +695,7 @@ impl GetSpan for Statement<'_> {
             Self::ExportFromDeclaration(it) => GetSpan::span(&**it),
             Self::TSExportAssignment(it) => GetSpan::span(&**it),
             Self::TSNamespaceExportDeclaration(it) => GetSpan::span(&**it),
+            Self::TSRXImportDeclaration(it) => GetSpan::span(&**it),
         }
     }
 }
@@ -699,6 +734,7 @@ impl GetSpan for Declaration<'_> {
             Self::TSNamespaceDeclaration(it) => GetSpan::span(&**it),
             Self::TSGlobalDeclaration(it) => GetSpan::span(&**it),
             Self::TSImportEqualsDeclaration(it) => GetSpan::span(&**it),
+            Self::TSRXModuleDeclaration(it) => GetSpan::span(&**it),
         }
     }
 }
@@ -804,6 +840,13 @@ impl GetSpan for ForStatementInit<'_> {
             Self::TSNonNullExpression(it) => GetSpan::span(&**it),
             Self::TSInstantiationExpression(it) => GetSpan::span(&**it),
             Self::V8IntrinsicExpression(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
             Self::ComputedMemberExpression(it) => GetSpan::span(&**it),
             Self::StaticMemberExpression(it) => GetSpan::span(&**it),
             Self::PrivateFieldExpression(it) => GetSpan::span(&**it),
@@ -1065,6 +1108,13 @@ impl GetSpan for ArrowFunctionBody<'_> {
             Self::TSNonNullExpression(it) => GetSpan::span(&**it),
             Self::TSInstantiationExpression(it) => GetSpan::span(&**it),
             Self::V8IntrinsicExpression(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
             Self::ComputedMemberExpression(it) => GetSpan::span(&**it),
             Self::StaticMemberExpression(it) => GetSpan::span(&**it),
             Self::PrivateFieldExpression(it) => GetSpan::span(&**it),
@@ -1151,6 +1201,7 @@ impl GetSpan for ModuleDeclaration<'_> {
             Self::ExportFromDeclaration(it) => GetSpan::span(&**it),
             Self::TSExportAssignment(it) => GetSpan::span(&**it),
             Self::TSNamespaceExportDeclaration(it) => GetSpan::span(&**it),
+            Self::TSRXImportDeclaration(it) => GetSpan::span(&**it),
         }
     }
 }
@@ -1319,6 +1370,13 @@ impl GetSpan for ExportDefaultDeclarationKind<'_> {
             Self::TSNonNullExpression(it) => GetSpan::span(&**it),
             Self::TSInstantiationExpression(it) => GetSpan::span(&**it),
             Self::V8IntrinsicExpression(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
             Self::ComputedMemberExpression(it) => GetSpan::span(&**it),
             Self::StaticMemberExpression(it) => GetSpan::span(&**it),
             Self::PrivateFieldExpression(it) => GetSpan::span(&**it),
@@ -1435,6 +1493,7 @@ impl GetSpan for JSXElementName<'_> {
             Self::NamespacedName(it) => GetSpan::span(&**it),
             Self::MemberExpression(it) => GetSpan::span(&**it),
             Self::ThisExpression(it) => GetSpan::span(&**it),
+            Self::Dynamic(it) => GetSpan::span(&**it),
         }
     }
 }
@@ -1515,6 +1574,13 @@ impl GetSpan for JSXExpression<'_> {
             Self::TSNonNullExpression(it) => GetSpan::span(&**it),
             Self::TSInstantiationExpression(it) => GetSpan::span(&**it),
             Self::V8IntrinsicExpression(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
             Self::ComputedMemberExpression(it) => GetSpan::span(&**it),
             Self::StaticMemberExpression(it) => GetSpan::span(&**it),
             Self::PrivateFieldExpression(it) => GetSpan::span(&**it),
@@ -1534,6 +1600,7 @@ impl GetSpan for JSXAttributeItem<'_> {
         match self {
             Self::Attribute(it) => GetSpan::span(&**it),
             Self::SpreadAttribute(it) => GetSpan::span(&**it),
+            Self::ShorthandAttribute(it) => GetSpan::span(&**it),
         }
     }
 }
@@ -1568,6 +1635,8 @@ impl GetSpan for JSXAttributeValue<'_> {
             Self::ExpressionContainer(it) => GetSpan::span(&**it),
             Self::Element(it) => GetSpan::span(&**it),
             Self::Fragment(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
         }
     }
 }
@@ -1587,6 +1656,14 @@ impl GetSpan for JSXChild<'_> {
             Self::Fragment(it) => GetSpan::span(&**it),
             Self::ExpressionContainer(it) => GetSpan::span(&**it),
             Self::Spread(it) => GetSpan::span(&**it),
+            Self::TemplateComment(it) => GetSpan::span(&**it),
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
         }
     }
 }
@@ -2308,6 +2385,238 @@ impl GetSpan for JSDocUnknownType {
 }
 
 impl GetSpan for Comment {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXForExpression<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXForIteration<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXRenderBlock<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXExpression<'_> {
+    fn span(&self) -> Span {
+        match self {
+            Self::CodeBlock(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+            Self::For(it) => GetSpan::span(&**it),
+            Self::Switch(it) => GetSpan::span(&**it),
+            Self::Try(it) => GetSpan::span(&**it),
+            Self::Style(it) => GetSpan::span(&**it),
+            Self::Script(it) => GetSpan::span(&**it),
+        }
+    }
+}
+
+impl GetSpan for TSRXCodeBlock<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXFunctionBody<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXEmptyClause<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXIfExpression<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXElseClause<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXIfAlternate<'_> {
+    fn span(&self) -> Span {
+        match self {
+            Self::Block(it) => GetSpan::span(&**it),
+            Self::If(it) => GetSpan::span(&**it),
+        }
+    }
+}
+
+impl GetSpan for TSRXSwitchExpression<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXSwitchCase<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXCaseBlock<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXSwitchItem<'_> {
+    fn span(&self) -> Span {
+        match self {
+            Self::Setup(it) => GetSpan::span(&**it),
+            Self::Render(it) => GetSpan::span(&**it),
+        }
+    }
+}
+
+impl GetSpan for TSRXTryExpression<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXPendingClause<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXCatchClause<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXCaseSetup<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXCaseRender<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXCatchBody<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXElementStatement<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXDynamicName<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXShorthandAttribute<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXRawText<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXTemplateComment<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXStyleElement<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXScriptElement<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXModuleDeclaration<'_> {
+    #[inline]
+    fn span(&self) -> Span {
+        self.span
+    }
+}
+
+impl GetSpan for TSRXModuleName<'_> {
+    fn span(&self) -> Span {
+        match self {
+            Self::BindingIdentifier(it) => GetSpan::span(it),
+            Self::StringLiteral(it) => GetSpan::span(it),
+        }
+    }
+}
+
+impl GetSpan for TSRXModuleBody<'_> {
+    fn span(&self) -> Span {
+        match self {
+            Self::TSModuleBlock(it) => GetSpan::span(&**it),
+            Self::TSRXModuleDeclaration(it) => GetSpan::span(&**it),
+        }
+    }
+}
+
+impl GetSpan for TSRXImportDeclaration<'_> {
     #[inline]
     fn span(&self) -> Span {
         self.span

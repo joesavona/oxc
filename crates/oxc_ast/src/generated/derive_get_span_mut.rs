@@ -9,6 +9,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl GetSpanMut for Program<'_> {
     #[inline]
@@ -61,6 +64,13 @@ impl GetSpanMut for Expression<'_> {
             Self::TSNonNullExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSInstantiationExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::V8IntrinsicExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
             Self::ComputedMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::StaticMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::PrivateFieldExpression(it) => GetSpanMut::span_mut(&mut **it),
@@ -156,6 +166,13 @@ impl GetSpanMut for ArrayExpressionElement<'_> {
             Self::TSNonNullExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSInstantiationExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::V8IntrinsicExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
             Self::ComputedMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::StaticMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::PrivateFieldExpression(it) => GetSpanMut::span_mut(&mut **it),
@@ -250,6 +267,13 @@ impl GetSpanMut for PropertyKey<'_> {
             Self::TSNonNullExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSInstantiationExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::V8IntrinsicExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
             Self::ComputedMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::StaticMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::PrivateFieldExpression(it) => GetSpanMut::span_mut(&mut **it),
@@ -389,6 +413,13 @@ impl GetSpanMut for Argument<'_> {
             Self::TSNonNullExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSInstantiationExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::V8IntrinsicExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
             Self::ComputedMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::StaticMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::PrivateFieldExpression(it) => GetSpanMut::span_mut(&mut **it),
@@ -642,6 +673,8 @@ impl GetSpanMut for Statement<'_> {
             Self::TryStatement(it) => GetSpanMut::span_mut(&mut **it),
             Self::WhileStatement(it) => GetSpanMut::span_mut(&mut **it),
             Self::WithStatement(it) => GetSpanMut::span_mut(&mut **it),
+            Self::TSRXFunctionBody(it) => GetSpanMut::span_mut(&mut **it),
+            Self::TSRXElementStatement(it) => GetSpanMut::span_mut(&mut **it),
             Self::VariableDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::FunctionDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::ClassDeclaration(it) => GetSpanMut::span_mut(&mut **it),
@@ -652,6 +685,7 @@ impl GetSpanMut for Statement<'_> {
             Self::TSNamespaceDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSGlobalDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSImportEqualsDeclaration(it) => GetSpanMut::span_mut(&mut **it),
+            Self::TSRXModuleDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::ImportDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::ExportAllDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::ExportDefaultDeclaration(it) => GetSpanMut::span_mut(&mut **it),
@@ -660,6 +694,7 @@ impl GetSpanMut for Statement<'_> {
             Self::ExportFromDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSExportAssignment(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSNamespaceExportDeclaration(it) => GetSpanMut::span_mut(&mut **it),
+            Self::TSRXImportDeclaration(it) => GetSpanMut::span_mut(&mut **it),
         }
     }
 }
@@ -698,6 +733,7 @@ impl GetSpanMut for Declaration<'_> {
             Self::TSNamespaceDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSGlobalDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSImportEqualsDeclaration(it) => GetSpanMut::span_mut(&mut **it),
+            Self::TSRXModuleDeclaration(it) => GetSpanMut::span_mut(&mut **it),
         }
     }
 }
@@ -803,6 +839,13 @@ impl GetSpanMut for ForStatementInit<'_> {
             Self::TSNonNullExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSInstantiationExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::V8IntrinsicExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
             Self::ComputedMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::StaticMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::PrivateFieldExpression(it) => GetSpanMut::span_mut(&mut **it),
@@ -1064,6 +1107,13 @@ impl GetSpanMut for ArrowFunctionBody<'_> {
             Self::TSNonNullExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSInstantiationExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::V8IntrinsicExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
             Self::ComputedMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::StaticMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::PrivateFieldExpression(it) => GetSpanMut::span_mut(&mut **it),
@@ -1150,6 +1200,7 @@ impl GetSpanMut for ModuleDeclaration<'_> {
             Self::ExportFromDeclaration(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSExportAssignment(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSNamespaceExportDeclaration(it) => GetSpanMut::span_mut(&mut **it),
+            Self::TSRXImportDeclaration(it) => GetSpanMut::span_mut(&mut **it),
         }
     }
 }
@@ -1318,6 +1369,13 @@ impl GetSpanMut for ExportDefaultDeclarationKind<'_> {
             Self::TSNonNullExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSInstantiationExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::V8IntrinsicExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
             Self::ComputedMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::StaticMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::PrivateFieldExpression(it) => GetSpanMut::span_mut(&mut **it),
@@ -1434,6 +1492,7 @@ impl GetSpanMut for JSXElementName<'_> {
             Self::NamespacedName(it) => GetSpanMut::span_mut(&mut **it),
             Self::MemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::ThisExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Dynamic(it) => GetSpanMut::span_mut(&mut **it),
         }
     }
 }
@@ -1514,6 +1573,13 @@ impl GetSpanMut for JSXExpression<'_> {
             Self::TSNonNullExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::TSInstantiationExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::V8IntrinsicExpression(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
             Self::ComputedMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::StaticMemberExpression(it) => GetSpanMut::span_mut(&mut **it),
             Self::PrivateFieldExpression(it) => GetSpanMut::span_mut(&mut **it),
@@ -1533,6 +1599,7 @@ impl GetSpanMut for JSXAttributeItem<'_> {
         match self {
             Self::Attribute(it) => GetSpanMut::span_mut(&mut **it),
             Self::SpreadAttribute(it) => GetSpanMut::span_mut(&mut **it),
+            Self::ShorthandAttribute(it) => GetSpanMut::span_mut(&mut **it),
         }
     }
 }
@@ -1567,6 +1634,8 @@ impl GetSpanMut for JSXAttributeValue<'_> {
             Self::ExpressionContainer(it) => GetSpanMut::span_mut(&mut **it),
             Self::Element(it) => GetSpanMut::span_mut(&mut **it),
             Self::Fragment(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
         }
     }
 }
@@ -1586,6 +1655,14 @@ impl GetSpanMut for JSXChild<'_> {
             Self::Fragment(it) => GetSpanMut::span_mut(&mut **it),
             Self::ExpressionContainer(it) => GetSpanMut::span_mut(&mut **it),
             Self::Spread(it) => GetSpanMut::span_mut(&mut **it),
+            Self::TemplateComment(it) => GetSpanMut::span_mut(&mut **it),
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
         }
     }
 }
@@ -2300,6 +2377,238 @@ impl GetSpanMut for JSDocNonNullableType<'_> {
 }
 
 impl GetSpanMut for JSDocUnknownType {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXForExpression<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXForIteration<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXRenderBlock<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXExpression<'_> {
+    fn span_mut(&mut self) -> &mut Span {
+        match self {
+            Self::CodeBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+            Self::For(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Switch(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Try(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Style(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Script(it) => GetSpanMut::span_mut(&mut **it),
+        }
+    }
+}
+
+impl GetSpanMut for TSRXCodeBlock<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXFunctionBody<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXEmptyClause<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXIfExpression<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXElseClause<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXIfAlternate<'_> {
+    fn span_mut(&mut self) -> &mut Span {
+        match self {
+            Self::Block(it) => GetSpanMut::span_mut(&mut **it),
+            Self::If(it) => GetSpanMut::span_mut(&mut **it),
+        }
+    }
+}
+
+impl GetSpanMut for TSRXSwitchExpression<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXSwitchCase<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXCaseBlock<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXSwitchItem<'_> {
+    fn span_mut(&mut self) -> &mut Span {
+        match self {
+            Self::Setup(it) => GetSpanMut::span_mut(&mut **it),
+            Self::Render(it) => GetSpanMut::span_mut(&mut **it),
+        }
+    }
+}
+
+impl GetSpanMut for TSRXTryExpression<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXPendingClause<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXCatchClause<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXCaseSetup<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXCaseRender<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXCatchBody<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXElementStatement<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXDynamicName<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXShorthandAttribute<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXRawText<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXTemplateComment<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXStyleElement<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXScriptElement<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXModuleDeclaration<'_> {
+    #[inline]
+    fn span_mut(&mut self) -> &mut Span {
+        &mut self.span
+    }
+}
+
+impl GetSpanMut for TSRXModuleName<'_> {
+    fn span_mut(&mut self) -> &mut Span {
+        match self {
+            Self::BindingIdentifier(it) => GetSpanMut::span_mut(it),
+            Self::StringLiteral(it) => GetSpanMut::span_mut(it),
+        }
+    }
+}
+
+impl GetSpanMut for TSRXModuleBody<'_> {
+    fn span_mut(&mut self) -> &mut Span {
+        match self {
+            Self::TSModuleBlock(it) => GetSpanMut::span_mut(&mut **it),
+            Self::TSRXModuleDeclaration(it) => GetSpanMut::span_mut(&mut **it),
+        }
+    }
+}
+
+impl GetSpanMut for TSRXImportDeclaration<'_> {
     #[inline]
     fn span_mut(&mut self) -> &mut Span {
         &mut self.span

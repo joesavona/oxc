@@ -132,6 +132,9 @@ impl Rule for InlineScriptId {
                             prop_names_hash_set.insert(ident.name);
                         }
                     }
+                    JSXAttributeItem::ShorthandAttribute(a) => {
+                        prop_names_hash_set.insert(a.name);
+                    }
                     JSXAttributeItem::SpreadAttribute(spread_attr) => {
                         if let Expression::ObjectExpression(obj_expr) =
                             spread_attr.argument.without_parentheses()

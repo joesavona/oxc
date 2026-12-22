@@ -764,6 +764,33 @@ parser_diagnostics! {
         .with_label(span)
     };
 
+    tsrx_orphan_clause(span: Span) => {
+        OxcDiagnostic::error("TSRX clause has no matching directive").with_label(span)
+    };
+
+    tsrx_clause_prefix(span: Span) => {
+        OxcDiagnostic::error("Expected @ before this TSRX clause")
+            .with_label(span.label("Add @ before this keyword"))
+    };
+
+    tsrx_missing_handler(span: Span) => {
+        OxcDiagnostic::error("@try requires an @pending or @catch clause").with_label(span)
+    };
+
+    tsrx_for_header(span: Span) => {
+        OxcDiagnostic::error("@for requires a for-of loop with a let or const binding").with_label(span)
+    };
+
+    tsrx_for_initializer(span: Span) => {
+        OxcDiagnostic::error("An @for binding cannot have an initializer").with_label(span)
+    };
+
+    tsrx_after_output(span: Span) => {
+        OxcDiagnostic::error("Render output must be the last item in a TSRX block")
+            .with_label(span)
+            .with_help("Place setup before the output. Wrap multiple outputs in a fragment.")
+    };
+
     initializer_in_for_in_lexical_declaration(span: Span) => {
         OxcDiagnostic::error("for-in loop variable declaration may not have an initializer")
             .with_label(span)
@@ -802,6 +829,29 @@ parser_diagnostics! {
             .with_label(span)
     };
 
+    tsrx_unclosed_raw_tag(span: Span, tag: &'a str) => {
+        OxcDiagnostic::error(format!("Expected a closing </{tag}> tag")).with_label(span)
+    };
+
+    tsrx_script_end_tag(span: Span) => {
+        OxcDiagnostic::error("Unexpected script end tag in script body")
+            .with_help(r"Escape the slash as <\/script to keep it inside the body.")
+            .with_label(span)
+    };
+
+    tsrx_dynamic_type_arguments(span: Span) => {
+        OxcDiagnostic::error("Dynamic tags cannot have type arguments").with_label(span)
+    };
+
+    tsrx_invalid_dynamic_name(span: Span) => {
+        OxcDiagnostic::error("Invalid dynamic tag name")
+            .with_help("Assign this expression to a variable and use that variable as the tag.")
+            .with_label(span)
+    };
+
+    tsrx_namespaced_tag(span: Span) => {
+        OxcDiagnostic::error("TSRX element names cannot contain a namespace").with_label(span)
+    };
     jsx_element_no_match(opening_span: Span, closing_span: Span, name: &'a str) => {
         OxcDiagnostic::error(format!("Expected corresponding JSX closing tag for '{name}'."))
             .with_labels([

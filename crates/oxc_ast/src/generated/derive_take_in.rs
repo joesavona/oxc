@@ -9,6 +9,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl<'a> TakeIn<'a> for Program<'a> {}
 
@@ -491,3 +494,65 @@ impl<'a> TakeIn<'a> for JSDocNullableType<'a> {}
 impl<'a> TakeIn<'a> for JSDocNonNullableType<'a> {}
 
 impl<'a> TakeIn<'a> for JSDocUnknownType {}
+
+impl<'a> TakeIn<'a> for TSRXForExpression<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXForIteration<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXRenderBlock<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXExpression<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXCodeBlock<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXFunctionBody<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXEmptyClause<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXIfExpression<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXElseClause<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXIfAlternate<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXSwitchExpression<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXSwitchCase<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXCaseBlock<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXSwitchItem<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXTryExpression<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXPendingClause<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXCatchClause<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXCaseSetup<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXCaseRender<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXCatchBody<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXElementStatement<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXDynamicName<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXShorthandAttribute<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXRawText<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXTemplateComment<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXStyleElement<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXScriptElement<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXModuleDeclaration<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXModuleName<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXModuleBody<'a> {}
+
+impl<'a> TakeIn<'a> for TSRXImportDeclaration<'a> {}

@@ -1855,6 +1855,237 @@ const _: () = {
     assert!(offset_of!(Comment, position) == 18);
     assert!(offset_of!(Comment, newlines) == 19);
     assert!(offset_of!(Comment, content) == 20);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXForExpression>() == 32);
+    assert!(align_of::<TSRXForExpression>() == 8);
+    assert!(offset_of!(TSRXForExpression, span) == 0);
+    assert!(offset_of!(TSRXForExpression, node_id) == 8);
+    assert!(offset_of!(TSRXForExpression, iteration) == 16);
+    assert!(offset_of!(TSRXForExpression, empty) == 24);
+
+    // Padding: 7 bytes
+    assert!(size_of::<TSRXForIteration>() == 104);
+    assert!(align_of::<TSRXForIteration>() == 8);
+    assert!(offset_of!(TSRXForIteration, span) == 0);
+    assert!(offset_of!(TSRXForIteration, node_id) == 8);
+    assert!(offset_of!(TSRXForIteration, scope_id) == 12);
+    assert!(offset_of!(TSRXForIteration, iterable) == 16);
+    assert!(offset_of!(TSRXForIteration, binding) == 32);
+    assert!(offset_of!(TSRXForIteration, index) == 40);
+    assert!(offset_of!(TSRXForIteration, key) == 72);
+    assert!(offset_of!(TSRXForIteration, body) == 88);
+    assert!(offset_of!(TSRXForIteration, r#await) == 96);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXRenderBlock>() == 56);
+    assert!(align_of::<TSRXRenderBlock>() == 8);
+    assert!(offset_of!(TSRXRenderBlock, span) == 0);
+    assert!(offset_of!(TSRXRenderBlock, node_id) == 8);
+    assert!(offset_of!(TSRXRenderBlock, scope_id) == 12);
+    assert!(offset_of!(TSRXRenderBlock, setup) == 16);
+    assert!(offset_of!(TSRXRenderBlock, render) == 40);
+
+    assert!(size_of::<TSRXExpression>() == 16);
+    assert!(align_of::<TSRXExpression>() == 8);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXCodeBlock>() == 24);
+    assert!(align_of::<TSRXCodeBlock>() == 8);
+    assert!(offset_of!(TSRXCodeBlock, span) == 0);
+    assert!(offset_of!(TSRXCodeBlock, node_id) == 8);
+    assert!(offset_of!(TSRXCodeBlock, body) == 16);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXFunctionBody>() == 80);
+    assert!(align_of::<TSRXFunctionBody>() == 8);
+    assert!(offset_of!(TSRXFunctionBody, span) == 0);
+    assert!(offset_of!(TSRXFunctionBody, node_id) == 8);
+    assert!(offset_of!(TSRXFunctionBody, directives) == 16);
+    assert!(offset_of!(TSRXFunctionBody, setup) == 40);
+    assert!(offset_of!(TSRXFunctionBody, render) == 64);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXEmptyClause>() == 24);
+    assert!(align_of::<TSRXEmptyClause>() == 8);
+    assert!(offset_of!(TSRXEmptyClause, span) == 0);
+    assert!(offset_of!(TSRXEmptyClause, node_id) == 8);
+    assert!(offset_of!(TSRXEmptyClause, body) == 16);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXIfExpression>() == 48);
+    assert!(align_of::<TSRXIfExpression>() == 8);
+    assert!(offset_of!(TSRXIfExpression, span) == 0);
+    assert!(offset_of!(TSRXIfExpression, node_id) == 8);
+    assert!(offset_of!(TSRXIfExpression, test) == 16);
+    assert!(offset_of!(TSRXIfExpression, consequent) == 32);
+    assert!(offset_of!(TSRXIfExpression, alternate) == 40);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXElseClause>() == 32);
+    assert!(align_of::<TSRXElseClause>() == 8);
+    assert!(offset_of!(TSRXElseClause, span) == 0);
+    assert!(offset_of!(TSRXElseClause, node_id) == 8);
+    assert!(offset_of!(TSRXElseClause, body) == 16);
+
+    assert!(size_of::<TSRXIfAlternate>() == 16);
+    assert!(align_of::<TSRXIfAlternate>() == 8);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXSwitchExpression>() == 56);
+    assert!(align_of::<TSRXSwitchExpression>() == 8);
+    assert!(offset_of!(TSRXSwitchExpression, span) == 0);
+    assert!(offset_of!(TSRXSwitchExpression, node_id) == 8);
+    assert!(offset_of!(TSRXSwitchExpression, scope_id) == 12);
+    assert!(offset_of!(TSRXSwitchExpression, discriminant) == 16);
+    assert!(offset_of!(TSRXSwitchExpression, cases) == 32);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXSwitchCase>() == 40);
+    assert!(align_of::<TSRXSwitchCase>() == 8);
+    assert!(offset_of!(TSRXSwitchCase, span) == 0);
+    assert!(offset_of!(TSRXSwitchCase, node_id) == 8);
+    assert!(offset_of!(TSRXSwitchCase, test) == 16);
+    assert!(offset_of!(TSRXSwitchCase, body) == 32);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXCaseBlock>() == 40);
+    assert!(align_of::<TSRXCaseBlock>() == 8);
+    assert!(offset_of!(TSRXCaseBlock, span) == 0);
+    assert!(offset_of!(TSRXCaseBlock, node_id) == 8);
+    assert!(offset_of!(TSRXCaseBlock, scope_id) == 12);
+    assert!(offset_of!(TSRXCaseBlock, items) == 16);
+
+    assert!(size_of::<TSRXSwitchItem>() == 16);
+    assert!(align_of::<TSRXSwitchItem>() == 8);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXTryExpression>() == 40);
+    assert!(align_of::<TSRXTryExpression>() == 8);
+    assert!(offset_of!(TSRXTryExpression, span) == 0);
+    assert!(offset_of!(TSRXTryExpression, node_id) == 8);
+    assert!(offset_of!(TSRXTryExpression, block) == 16);
+    assert!(offset_of!(TSRXTryExpression, pending) == 24);
+    assert!(offset_of!(TSRXTryExpression, handler) == 32);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXPendingClause>() == 24);
+    assert!(align_of::<TSRXPendingClause>() == 8);
+    assert!(offset_of!(TSRXPendingClause, span) == 0);
+    assert!(offset_of!(TSRXPendingClause, node_id) == 8);
+    assert!(offset_of!(TSRXPendingClause, body) == 16);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXCatchClause>() == 104);
+    assert!(align_of::<TSRXCatchClause>() == 8);
+    assert!(offset_of!(TSRXCatchClause, span) == 0);
+    assert!(offset_of!(TSRXCatchClause, node_id) == 8);
+    assert!(offset_of!(TSRXCatchClause, scope_id) == 12);
+    assert!(offset_of!(TSRXCatchClause, param) == 16);
+    assert!(offset_of!(TSRXCatchClause, reset_param) == 56);
+    assert!(offset_of!(TSRXCatchClause, body) == 96);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXCaseSetup>() == 32);
+    assert!(align_of::<TSRXCaseSetup>() == 8);
+    assert!(offset_of!(TSRXCaseSetup, span) == 0);
+    assert!(offset_of!(TSRXCaseSetup, node_id) == 8);
+    assert!(offset_of!(TSRXCaseSetup, statement) == 16);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXCaseRender>() == 32);
+    assert!(align_of::<TSRXCaseRender>() == 8);
+    assert!(offset_of!(TSRXCaseRender, span) == 0);
+    assert!(offset_of!(TSRXCaseRender, node_id) == 8);
+    assert!(offset_of!(TSRXCaseRender, child) == 16);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXCatchBody>() == 56);
+    assert!(align_of::<TSRXCatchBody>() == 8);
+    assert!(offset_of!(TSRXCatchBody, span) == 0);
+    assert!(offset_of!(TSRXCatchBody, node_id) == 8);
+    assert!(offset_of!(TSRXCatchBody, setup) == 16);
+    assert!(offset_of!(TSRXCatchBody, render) == 40);
+
+    // Padding: 3 bytes
+    assert!(size_of::<TSRXElementStatement>() == 32);
+    assert!(align_of::<TSRXElementStatement>() == 8);
+    assert!(offset_of!(TSRXElementStatement, span) == 0);
+    assert!(offset_of!(TSRXElementStatement, node_id) == 8);
+    assert!(offset_of!(TSRXElementStatement, terminated) == 12);
+    assert!(offset_of!(TSRXElementStatement, element) == 16);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXDynamicName>() == 32);
+    assert!(align_of::<TSRXDynamicName>() == 8);
+    assert!(offset_of!(TSRXDynamicName, span) == 0);
+    assert!(offset_of!(TSRXDynamicName, node_id) == 8);
+    assert!(offset_of!(TSRXDynamicName, expression) == 16);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXShorthandAttribute>() == 64);
+    assert!(align_of::<TSRXShorthandAttribute>() == 8);
+    assert!(offset_of!(TSRXShorthandAttribute, span) == 0);
+    assert!(offset_of!(TSRXShorthandAttribute, node_id) == 8);
+    assert!(offset_of!(TSRXShorthandAttribute, name) == 16);
+    assert!(offset_of!(TSRXShorthandAttribute, argument) == 32);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXRawText>() == 32);
+    assert!(align_of::<TSRXRawText>() == 8);
+    assert!(offset_of!(TSRXRawText, span) == 0);
+    assert!(offset_of!(TSRXRawText, node_id) == 8);
+    assert!(offset_of!(TSRXRawText, value) == 16);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXTemplateComment>() == 32);
+    assert!(align_of::<TSRXTemplateComment>() == 8);
+    assert!(offset_of!(TSRXTemplateComment, span) == 0);
+    assert!(offset_of!(TSRXTemplateComment, node_id) == 8);
+    assert!(offset_of!(TSRXTemplateComment, value) == 16);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXStyleElement>() == 40);
+    assert!(align_of::<TSRXStyleElement>() == 8);
+    assert!(offset_of!(TSRXStyleElement, span) == 0);
+    assert!(offset_of!(TSRXStyleElement, node_id) == 8);
+    assert!(offset_of!(TSRXStyleElement, opening_element) == 16);
+    assert!(offset_of!(TSRXStyleElement, content) == 24);
+    assert!(offset_of!(TSRXStyleElement, closing_element) == 32);
+
+    // Padding: 4 bytes
+    assert!(size_of::<TSRXScriptElement>() == 40);
+    assert!(align_of::<TSRXScriptElement>() == 8);
+    assert!(offset_of!(TSRXScriptElement, span) == 0);
+    assert!(offset_of!(TSRXScriptElement, node_id) == 8);
+    assert!(offset_of!(TSRXScriptElement, opening_element) == 16);
+    assert!(offset_of!(TSRXScriptElement, content) == 24);
+    assert!(offset_of!(TSRXScriptElement, closing_element) == 32);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXModuleDeclaration>() == 88);
+    assert!(align_of::<TSRXModuleDeclaration>() == 8);
+    assert!(offset_of!(TSRXModuleDeclaration, span) == 0);
+    assert!(offset_of!(TSRXModuleDeclaration, node_id) == 8);
+    assert!(offset_of!(TSRXModuleDeclaration, scope_id) == 12);
+    assert!(offset_of!(TSRXModuleDeclaration, id) == 16);
+    assert!(offset_of!(TSRXModuleDeclaration, body) == 72);
+
+    assert!(size_of::<TSRXModuleName>() == 56);
+    assert!(align_of::<TSRXModuleName>() == 8);
+
+    assert!(size_of::<TSRXModuleBody>() == 16);
+    assert!(align_of::<TSRXModuleBody>() == 8);
+
+    // Padding: 3 bytes
+    assert!(size_of::<TSRXImportDeclaration>() == 80);
+    assert!(align_of::<TSRXImportDeclaration>() == 8);
+    assert!(offset_of!(TSRXImportDeclaration, span) == 0);
+    assert!(offset_of!(TSRXImportDeclaration, node_id) == 8);
+    assert!(offset_of!(TSRXImportDeclaration, import_kind) == 12);
+    assert!(offset_of!(TSRXImportDeclaration, specifiers) == 16);
+    assert!(offset_of!(TSRXImportDeclaration, source) == 40);
+    assert!(offset_of!(TSRXImportDeclaration, with_clause) == 72);
 };
 
 #[cfg(target_pointer_width = "32")]
@@ -3705,6 +3936,237 @@ const _: () = if cfg!(target_family = "wasm") || align_of::<u64>() == 8 {
     assert!(offset_of!(Comment, position) == 18);
     assert!(offset_of!(Comment, newlines) == 19);
     assert!(offset_of!(Comment, content) == 20);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXForExpression>() == 20);
+    assert!(align_of::<TSRXForExpression>() == 4);
+    assert!(offset_of!(TSRXForExpression, span) == 0);
+    assert!(offset_of!(TSRXForExpression, node_id) == 8);
+    assert!(offset_of!(TSRXForExpression, iteration) == 12);
+    assert!(offset_of!(TSRXForExpression, empty) == 16);
+
+    // Padding: 3 bytes
+    assert!(size_of::<TSRXForIteration>() == 72);
+    assert!(align_of::<TSRXForIteration>() == 4);
+    assert!(offset_of!(TSRXForIteration, span) == 0);
+    assert!(offset_of!(TSRXForIteration, node_id) == 8);
+    assert!(offset_of!(TSRXForIteration, scope_id) == 12);
+    assert!(offset_of!(TSRXForIteration, iterable) == 16);
+    assert!(offset_of!(TSRXForIteration, binding) == 24);
+    assert!(offset_of!(TSRXForIteration, index) == 28);
+    assert!(offset_of!(TSRXForIteration, key) == 56);
+    assert!(offset_of!(TSRXForIteration, body) == 64);
+    assert!(offset_of!(TSRXForIteration, r#await) == 68);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXRenderBlock>() == 40);
+    assert!(align_of::<TSRXRenderBlock>() == 4);
+    assert!(offset_of!(TSRXRenderBlock, span) == 0);
+    assert!(offset_of!(TSRXRenderBlock, node_id) == 8);
+    assert!(offset_of!(TSRXRenderBlock, scope_id) == 12);
+    assert!(offset_of!(TSRXRenderBlock, setup) == 16);
+    assert!(offset_of!(TSRXRenderBlock, render) == 32);
+
+    assert!(size_of::<TSRXExpression>() == 8);
+    assert!(align_of::<TSRXExpression>() == 4);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXCodeBlock>() == 16);
+    assert!(align_of::<TSRXCodeBlock>() == 4);
+    assert!(offset_of!(TSRXCodeBlock, span) == 0);
+    assert!(offset_of!(TSRXCodeBlock, node_id) == 8);
+    assert!(offset_of!(TSRXCodeBlock, body) == 12);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXFunctionBody>() == 52);
+    assert!(align_of::<TSRXFunctionBody>() == 4);
+    assert!(offset_of!(TSRXFunctionBody, span) == 0);
+    assert!(offset_of!(TSRXFunctionBody, node_id) == 8);
+    assert!(offset_of!(TSRXFunctionBody, directives) == 12);
+    assert!(offset_of!(TSRXFunctionBody, setup) == 28);
+    assert!(offset_of!(TSRXFunctionBody, render) == 44);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXEmptyClause>() == 16);
+    assert!(align_of::<TSRXEmptyClause>() == 4);
+    assert!(offset_of!(TSRXEmptyClause, span) == 0);
+    assert!(offset_of!(TSRXEmptyClause, node_id) == 8);
+    assert!(offset_of!(TSRXEmptyClause, body) == 12);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXIfExpression>() == 28);
+    assert!(align_of::<TSRXIfExpression>() == 4);
+    assert!(offset_of!(TSRXIfExpression, span) == 0);
+    assert!(offset_of!(TSRXIfExpression, node_id) == 8);
+    assert!(offset_of!(TSRXIfExpression, test) == 12);
+    assert!(offset_of!(TSRXIfExpression, consequent) == 20);
+    assert!(offset_of!(TSRXIfExpression, alternate) == 24);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXElseClause>() == 20);
+    assert!(align_of::<TSRXElseClause>() == 4);
+    assert!(offset_of!(TSRXElseClause, span) == 0);
+    assert!(offset_of!(TSRXElseClause, node_id) == 8);
+    assert!(offset_of!(TSRXElseClause, body) == 12);
+
+    assert!(size_of::<TSRXIfAlternate>() == 8);
+    assert!(align_of::<TSRXIfAlternate>() == 4);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXSwitchExpression>() == 40);
+    assert!(align_of::<TSRXSwitchExpression>() == 4);
+    assert!(offset_of!(TSRXSwitchExpression, span) == 0);
+    assert!(offset_of!(TSRXSwitchExpression, node_id) == 8);
+    assert!(offset_of!(TSRXSwitchExpression, scope_id) == 12);
+    assert!(offset_of!(TSRXSwitchExpression, discriminant) == 16);
+    assert!(offset_of!(TSRXSwitchExpression, cases) == 24);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXSwitchCase>() == 24);
+    assert!(align_of::<TSRXSwitchCase>() == 4);
+    assert!(offset_of!(TSRXSwitchCase, span) == 0);
+    assert!(offset_of!(TSRXSwitchCase, node_id) == 8);
+    assert!(offset_of!(TSRXSwitchCase, test) == 12);
+    assert!(offset_of!(TSRXSwitchCase, body) == 20);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXCaseBlock>() == 32);
+    assert!(align_of::<TSRXCaseBlock>() == 4);
+    assert!(offset_of!(TSRXCaseBlock, span) == 0);
+    assert!(offset_of!(TSRXCaseBlock, node_id) == 8);
+    assert!(offset_of!(TSRXCaseBlock, scope_id) == 12);
+    assert!(offset_of!(TSRXCaseBlock, items) == 16);
+
+    assert!(size_of::<TSRXSwitchItem>() == 8);
+    assert!(align_of::<TSRXSwitchItem>() == 4);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXTryExpression>() == 24);
+    assert!(align_of::<TSRXTryExpression>() == 4);
+    assert!(offset_of!(TSRXTryExpression, span) == 0);
+    assert!(offset_of!(TSRXTryExpression, node_id) == 8);
+    assert!(offset_of!(TSRXTryExpression, block) == 12);
+    assert!(offset_of!(TSRXTryExpression, pending) == 16);
+    assert!(offset_of!(TSRXTryExpression, handler) == 20);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXPendingClause>() == 16);
+    assert!(align_of::<TSRXPendingClause>() == 4);
+    assert!(offset_of!(TSRXPendingClause, span) == 0);
+    assert!(offset_of!(TSRXPendingClause, node_id) == 8);
+    assert!(offset_of!(TSRXPendingClause, body) == 12);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXCatchClause>() == 68);
+    assert!(align_of::<TSRXCatchClause>() == 4);
+    assert!(offset_of!(TSRXCatchClause, span) == 0);
+    assert!(offset_of!(TSRXCatchClause, node_id) == 8);
+    assert!(offset_of!(TSRXCatchClause, scope_id) == 12);
+    assert!(offset_of!(TSRXCatchClause, param) == 16);
+    assert!(offset_of!(TSRXCatchClause, reset_param) == 40);
+    assert!(offset_of!(TSRXCatchClause, body) == 64);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXCaseSetup>() == 20);
+    assert!(align_of::<TSRXCaseSetup>() == 4);
+    assert!(offset_of!(TSRXCaseSetup, span) == 0);
+    assert!(offset_of!(TSRXCaseSetup, node_id) == 8);
+    assert!(offset_of!(TSRXCaseSetup, statement) == 12);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXCaseRender>() == 20);
+    assert!(align_of::<TSRXCaseRender>() == 4);
+    assert!(offset_of!(TSRXCaseRender, span) == 0);
+    assert!(offset_of!(TSRXCaseRender, node_id) == 8);
+    assert!(offset_of!(TSRXCaseRender, child) == 12);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXCatchBody>() == 36);
+    assert!(align_of::<TSRXCatchBody>() == 4);
+    assert!(offset_of!(TSRXCatchBody, span) == 0);
+    assert!(offset_of!(TSRXCatchBody, node_id) == 8);
+    assert!(offset_of!(TSRXCatchBody, setup) == 12);
+    assert!(offset_of!(TSRXCatchBody, render) == 28);
+
+    // Padding: 3 bytes
+    assert!(size_of::<TSRXElementStatement>() == 24);
+    assert!(align_of::<TSRXElementStatement>() == 4);
+    assert!(offset_of!(TSRXElementStatement, span) == 0);
+    assert!(offset_of!(TSRXElementStatement, node_id) == 8);
+    assert!(offset_of!(TSRXElementStatement, terminated) == 12);
+    assert!(offset_of!(TSRXElementStatement, element) == 16);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXDynamicName>() == 20);
+    assert!(align_of::<TSRXDynamicName>() == 4);
+    assert!(offset_of!(TSRXDynamicName, span) == 0);
+    assert!(offset_of!(TSRXDynamicName, node_id) == 8);
+    assert!(offset_of!(TSRXDynamicName, expression) == 12);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXShorthandAttribute>() == 48);
+    assert!(align_of::<TSRXShorthandAttribute>() == 4);
+    assert!(offset_of!(TSRXShorthandAttribute, span) == 0);
+    assert!(offset_of!(TSRXShorthandAttribute, node_id) == 8);
+    assert!(offset_of!(TSRXShorthandAttribute, name) == 12);
+    assert!(offset_of!(TSRXShorthandAttribute, argument) == 20);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXRawText>() == 20);
+    assert!(align_of::<TSRXRawText>() == 4);
+    assert!(offset_of!(TSRXRawText, span) == 0);
+    assert!(offset_of!(TSRXRawText, node_id) == 8);
+    assert!(offset_of!(TSRXRawText, value) == 12);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXTemplateComment>() == 20);
+    assert!(align_of::<TSRXTemplateComment>() == 4);
+    assert!(offset_of!(TSRXTemplateComment, span) == 0);
+    assert!(offset_of!(TSRXTemplateComment, node_id) == 8);
+    assert!(offset_of!(TSRXTemplateComment, value) == 12);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXStyleElement>() == 24);
+    assert!(align_of::<TSRXStyleElement>() == 4);
+    assert!(offset_of!(TSRXStyleElement, span) == 0);
+    assert!(offset_of!(TSRXStyleElement, node_id) == 8);
+    assert!(offset_of!(TSRXStyleElement, opening_element) == 12);
+    assert!(offset_of!(TSRXStyleElement, content) == 16);
+    assert!(offset_of!(TSRXStyleElement, closing_element) == 20);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXScriptElement>() == 24);
+    assert!(align_of::<TSRXScriptElement>() == 4);
+    assert!(offset_of!(TSRXScriptElement, span) == 0);
+    assert!(offset_of!(TSRXScriptElement, node_id) == 8);
+    assert!(offset_of!(TSRXScriptElement, opening_element) == 12);
+    assert!(offset_of!(TSRXScriptElement, content) == 16);
+    assert!(offset_of!(TSRXScriptElement, closing_element) == 20);
+
+    // Padding: 0 bytes
+    assert!(size_of::<TSRXModuleDeclaration>() == 60);
+    assert!(align_of::<TSRXModuleDeclaration>() == 4);
+    assert!(offset_of!(TSRXModuleDeclaration, span) == 0);
+    assert!(offset_of!(TSRXModuleDeclaration, node_id) == 8);
+    assert!(offset_of!(TSRXModuleDeclaration, scope_id) == 12);
+    assert!(offset_of!(TSRXModuleDeclaration, id) == 16);
+    assert!(offset_of!(TSRXModuleDeclaration, body) == 52);
+
+    assert!(size_of::<TSRXModuleName>() == 36);
+    assert!(align_of::<TSRXModuleName>() == 4);
+
+    assert!(size_of::<TSRXModuleBody>() == 8);
+    assert!(align_of::<TSRXModuleBody>() == 4);
+
+    // Padding: 3 bytes
+    assert!(size_of::<TSRXImportDeclaration>() == 64);
+    assert!(align_of::<TSRXImportDeclaration>() == 4);
+    assert!(offset_of!(TSRXImportDeclaration, span) == 0);
+    assert!(offset_of!(TSRXImportDeclaration, node_id) == 8);
+    assert!(offset_of!(TSRXImportDeclaration, import_kind) == 12);
+    assert!(offset_of!(TSRXImportDeclaration, specifiers) == 16);
+    assert!(offset_of!(TSRXImportDeclaration, source) == 32);
+    assert!(offset_of!(TSRXImportDeclaration, with_clause) == 60);
 };
 
 #[cfg(not(any(target_pointer_width = "64", target_pointer_width = "32")))]

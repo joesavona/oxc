@@ -394,7 +394,7 @@ impl JsxNoLiterals {
             JSXElementName::NamespacedName(namespaced) => CompactStr::from(
                 format!("{}:{}", namespaced.namespace.name, namespaced.name.name).as_str(),
             ),
-            JSXElementName::ThisExpression(_) => {
+            JSXElementName::Dynamic(_) | JSXElementName::ThisExpression(_) => {
                 return None;
             }
         };

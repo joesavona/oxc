@@ -15,6 +15,7 @@ import {
   printTSEnumDeclaration,
   printTSImportEqualsDeclaration,
   printTSInterfaceDeclaration,
+  printTSRXModuleDeclaration,
   printTSModuleDeclaration,
   printTSTypeAliasDeclaration,
 } from "./typescript.ts";
@@ -33,7 +34,10 @@ import type * as ESTree from "../../../../npm/oxc-types/types.d.ts";
  * @param node - Import declaration
  * @param state - Printer state
  */
-export function printImportDeclaration(node: ESTree.ImportDeclaration, state: State): void {
+export function printImportDeclaration(
+  node: ESTree.ImportDeclaration | ESTree.TSRXImportDeclaration,
+  state: State,
+): void {
   printIndent(state);
 
   printSpaceBeforeIdentifier(state);
@@ -41,14 +45,14 @@ export function printImportDeclaration(node: ESTree.ImportDeclaration, state: St
 
   if (TS && node.importKind === "type") writeIdent(state, " type");
 
-  if (node.phase != null) {
+  if (node.type === "ImportDeclaration" && node.phase != null) {
     writeNoLast(state, " ");
     writeIdent(state, node.phase);
   }
 
   const { specifiers } = node;
   const { length } = specifiers;
-  if (length === 0) {
+  if (length === 0 && node.type === "ImportDeclaration") {
     // `import "source";`
     write(state, " ", CAT_OTHER);
     printString(state, node.source.value, node.source.start, node.source.end, node.source);
@@ -133,9 +137,19 @@ export function printImportDeclaration(node: ESTree.ImportDeclaration, state: St
     }
   }
 
+  if (length === 0) write(state, " {} ", CAT_OTHER);
   write(state, inBlock ? " } from " : "from ", CAT_OTHER);
-  printString(state, node.source.value, node.source.start, node.source.end, node.source);
-  printImportAttributes(node.attributes, state);
+  const { source } = node;
+  if (source.type === "Identifier") {
+    writeWithMapNamed(state, source.name, source.start, source.end, source);
+  } else {
+    printString(state, source.value, source.start, source.end, source);
+  }
+  if (node.type === "TSRXImportDeclaration" && node.attributes?.length === 0) {
+    write(state, " with {}", CAT_OTHER);
+  } else {
+    printImportAttributes(node.attributes, state);
+  }
   write(state, ";\n", CAT_OTHER);
 }
 
@@ -242,6 +256,10 @@ export function printExportNamedDeclaration(
         write(state, "\n", CAT_OTHER);
         break;
       /* IF TS */
+      case "TSRXModuleDeclaration":
+        printTSRXModuleDeclaration(declaration, state);
+        write(state, "\n", CAT_OTHER);
+        break;
       case "TSModuleDeclaration":
         printTSModuleDeclaration(declaration, state);
         write(state, "\n", CAT_OTHER);

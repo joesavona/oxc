@@ -1,7 +1,7 @@
 parser_misc Summary:
-AST Parsed     : 212/212 (100.00%)
-Positive Passed: 212/212 (100.00%)
-Negative Passed: 357/357 (100.00%)
+AST Parsed     : 220/220 (100.00%)
+Positive Passed: 220/220 (100.00%)
+Negative Passed: 383/383 (100.00%)
 
   × TS(1029): 'declare' modifier must precede 'abstract' modifier.
    ╭─[misc/fail/abstract-declare-property-order.ts:2:14]
@@ -6632,6 +6632,187 @@ Negative Passed: 357/357 (100.00%)
    ·                                 ▲
    ╰────
   help: Try inserting a semicolon here
+
+  × Render output must be the last item in a TSRX block
+   ╭─[misc/fail/tsrx-after-output.tsrx:1:35]
+ 1 │ <ul>@for (const x of xs) { <li /> <li /> }</ul>
+   ·                                   ─
+   ╰────
+  help: Place setup before the output. Wrap multiple outputs in a fragment.
+
+  × `for await` loops are only allowed within async functions and at the top levels of modules
+   ╭─[misc/fail/tsrx-await-in-sync-body.tsrx:1:32]
+ 1 │ function synchronous() @{ @for await (const x of xs) { <Row {x}/> } }
+   ·                                ─────
+   ╰────
+  help: Either remove this `await` or add the `async` keyword to the enclosing function
+
+  × Expected `{` but found `<`
+   ╭─[misc/fail/tsrx-case-block.tsrx:1:34]
+ 1 │ const f = @switch(x) { @default: <p/> }
+   ·                                  ┬
+   ·                                  ╰── `{` expected
+   ╰────
+
+  × Identifier `e` has already been declared
+   ╭─[misc/fail/tsrx-catch-binding.tsrx:1:26]
+ 1 │ const f = @try {} @catch(e, e) {}
+   ·                          ┬  ┬
+   ·                          │  ╰── It can not be redeclared here
+   ·                          ╰── `e` has already been declared here
+   ╰────
+
+  × Expected `)` but found `;`
+   ╭─[misc/fail/tsrx-clause-order.tsrx:1:31]
+ 1 │ <ul>@for (const x of xs; key x; index i) {}</ul>
+   ·          ┬                    ┬
+   ·          │                    ╰── `)` expected
+   ·          ╰── Opened here
+   ╰────
+
+  × Expected @ before this TSRX clause
+   ╭─[misc/fail/tsrx-clause-prefix.tsrx:1:34]
+ 1 │ const result = <p>@if (ready) {} else /* loading */ {}</p>;
+   ·                                  ──┬─
+   ·                                    ╰── Add @ before this keyword
+   ╰────
+
+  × TS(18058): Default imports are not allowed in a deferred import.
+   ╭─[misc/fail/tsrx-defer-ambiguous-source.tsrx:1:8]
+ 1 │ import defer from from;
+   ·        ─────
+   ╰────
+
+  × Unexpected token
+   ╭─[misc/fail/tsrx-defer-ambiguous-source.tsrx:1:23]
+ 1 │ import defer from from;
+   ·                       ─
+   ╰────
+
+  × TS(1113): A 'default' clause cannot appear more than once in a 'switch' statement.
+   ╭─[misc/fail/tsrx-duplicate-case.tsrx:1:24]
+ 1 │ const f = @switch(x) { @default: {} @default: {} }
+   ·                        ────┬───     ────┬───
+   ·                            │            ╰── Another 'default' clause cannot appear here.
+   ·                            ╰── First 'default' clause is here.
+   ╰────
+
+  × Invalid dynamic tag name
+   ╭─[misc/fail/tsrx-dynamic-call.tsrx:1:15]
+ 1 │ const bad = <{pick()} />;
+   ·               ──────
+   ╰────
+  help: Assign this expression to a variable and use that variable as the tag.
+
+  × Expected corresponding JSX closing tag for '{registry["row"]}'.
+   ╭─[misc/fail/tsrx-dynamic-close.tsrx:1:34]
+ 1 │ const bad = <{registry["row"]}></{registry['row']}>;
+   ·              ────────┬────────   ────────┬────────
+   ·                      │                   ╰── Expected `</{registry["row"]}>`
+   ·                      ╰── Opened here
+   ╰────
+
+  × Invalid dynamic tag name
+   ╭─[misc/fail/tsrx-dynamic-parenthesized-key.tsrx:1:20]
+ 1 │ const bad = <{tags[(key)]} />;
+   ·                    ─────
+   ╰────
+  help: Assign this expression to a variable and use that variable as the tag.
+
+  × Dynamic tags cannot have type arguments
+   ╭─[misc/fail/tsrx-dynamic-type-arguments.tsrx:1:19]
+ 1 │ const bad = <{Tag}<Title> />;
+   ·                   ───────
+   ╰────
+
+  × A submodule declaration or import must appear directly in a namespace or module.
+   ╭─[misc/fail/tsrx-import-in-function.tsrx:2:19]
+ 1 │ module data {}
+ 2 │ function load() { import { first } from data; }
+   ·                   ───────────────────────────
+   ╰────
+
+  × Jump target cannot cross function boundary.
+   ╭─[misc/fail/tsrx-jump.tsrx:1:39]
+ 1 │ outer: while (running) { use(@{ break outer; }); }
+   ·                                       ─────
+   ╰────
+
+  × @try requires an @pending or @catch clause
+   ╭─[misc/fail/tsrx-missing-handler.tsrx:1:16]
+ 1 │ export default @try {}
+   ·                ───────
+   ╰────
+
+  × Unexpected token
+   ╭─[misc/fail/tsrx-missing-key.tsrx:1:29]
+ 1 │ <ul>@for (const x of xs; key) { <li /> }</ul>
+   ·                             ─
+   ╰────
+
+  × A submodule declaration or import must appear directly in a namespace or module.
+   ╭─[misc/fail/tsrx-module-in-function.tsrx:1:16]
+ 1 │ function f() { module misplaced {} }
+   ·                ───────────────────
+   ╰────
+
+  × Only a single declaration is allowed in a `for...of` statement
+   ╭─[misc/fail/tsrx-multiple-bindings.tsrx:1:11]
+ 1 │ <ul>@for (const x, y of xs) {}</ul>
+   ·           ──────────
+   ╰────
+
+  × TSRX element names cannot contain a namespace
+   ╭─[misc/fail/tsrx-namespaced-tag.tsrx:1:14]
+ 1 │ const bad = <svg:path />;
+   ·              ────
+   ╰────
+
+  × TSRX clause has no matching directive
+   ╭─[misc/fail/tsrx-orphan.tsrx:1:14]
+ 1 │ const f = <p>@catch {}</p>
+   ·              ──────
+   ╰────
+
+  × Unexpected token
+   ╭─[misc/fail/tsrx-phase-lexical-import.tsrx:1:22]
+ 1 │ import source x from server;
+   ·                      ──────
+   ╰────
+
+  × Expected a semicolon or an implicit semicolon after a statement, but found none
+   ╭─[misc/fail/tsrx-qualified-import-source.tsrx:1:25]
+ 1 │ import { x } from server.child;
+   ·                         ▲
+   ╰────
+  help: Try inserting a semicolon here
+
+  × Expected a closing </style> tag
+   ╭─[misc/fail/tsrx-raw-style-unclosed.tsrx:1:13]
+ 1 │ const bad = <style>li { color: red; };
+   ·             ───────
+   ╰────
+
+  × Unexpected script end tag in script body
+   ╭─[misc/fail/tsrx-script-end-tag.tsrx:1:35]
+ 1 │ const bad = <script>const name = "</SCRIPT>";</script>;
+   ·                                   ────────
+   ╰────
+  help: Escape the slash as <\/script to keep it inside the body.
+
+  × Expected `}` but found `.`
+   ╭─[misc/fail/tsrx-shorthand-expression.tsrx:1:27]
+ 1 │ const bad = <button {props.value} />;
+   ·                           ┬
+   ·                           ╰── `}` expected
+   ╰────
+
+  × Expected `}` but found `EOF`
+   ╭─[misc/fail/tsrx-unclosed-empty.tsrx:2:1]
+ 1 │ <ul>@for (const x of xs) {} @empty { <li />
+   ·                                    ┬
+   ·                                    ╰── Opened here
+   ╰────
 
   × TS(8011): Type arguments can only be used in TypeScript files.
    ╭─[misc/fail/type-arguments-in-js.js:1:18]

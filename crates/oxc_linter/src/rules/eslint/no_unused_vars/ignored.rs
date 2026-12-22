@@ -152,6 +152,8 @@ impl NoUnusedVars {
             | AstKind::TSImportEqualsDeclaration(_)
             | AstKind::TSInterfaceDeclaration(_)
             | AstKind::TSMappedType(_)
+            | AstKind::TSRXModuleDeclaration(_)
+            | AstKind::TSRXForIteration(_)
             | AstKind::TSNamespaceDeclaration(_)
             | AstKind::TSTypeAliasDeclaration(_)
             | AstKind::TSTypeParameter(_) => self.is_ignored_var(declared_binding),

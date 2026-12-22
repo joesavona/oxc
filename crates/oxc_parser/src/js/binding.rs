@@ -11,10 +11,12 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     pub(super) fn parse_binding_pattern_with_initializer(&mut self) -> BindingPattern<'a> {
         let start = self.cur_start();
         let pattern = self.parse_binding_pattern();
-        self.context_add(Context::In, |p| p.parse_initializer(start, pattern))
+        self.context_add(Context::In | Context::TSRXBracketed, |p| {
+            p.parse_initializer(start, pattern)
+        })
     }
 
-    pub(super) fn parse_binding_pattern_with_type_annotation(
+    pub(crate) fn parse_binding_pattern_with_type_annotation(
         &mut self,
     ) -> (BindingPattern<'a>, Option<ArenaBox<'a, TSTypeAnnotation<'a>>>) {
         let pattern = self.parse_binding_pattern();
@@ -124,7 +126,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         //                    ^^^^ A rest element cannot have an initializer
         // function foo(...x = []) { }
         //                 ^^^^^^ A rest parameter cannot have an initializer
-        let argument = self.context_add(Context::In, |p| p.parse_initializer(init_start, pattern));
+        let argument = self.context_add(Context::In | Context::TSRXBracketed, |p| {
+            p.parse_initializer(init_start, pattern)
+        });
         if let BindingPattern::AssignmentPattern(pat) = &argument {
             let error = if is_formal_parameter {
                 diagnostics::a_rest_parameter_cannot_have_an_initializer(pat.span)
@@ -157,7 +161,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 self.check_identifier_with_span(key_cur_kind, self.ctx, ident.span);
                 let identifier =
                     BindingPattern::new_binding_identifier(ident.span, ident.name, self);
-                self.context_add(Context::In, |p| p.parse_initializer(start, identifier))
+                self.context_add(Context::In | Context::TSRXBracketed, |p| {
+                    p.parse_initializer(start, identifier)
+                })
             } else {
                 return self.unexpected();
             }

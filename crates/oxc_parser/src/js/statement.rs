@@ -12,6 +12,48 @@ use crate::{
 };
 
 impl<'a, C: Config> ParserImpl<'a, C> {
+    fn parse_for_body(&mut self) -> Statement<'a> {
+        self.with_tsrx_brackets(false, |p| p.parse_statement_list_item(StatementContext::For))
+    }
+
+    pub(crate) fn eat_for_await(&mut self) -> bool {
+        // [+Await]
+        if self.at(Kind::Await) {
+            if !self.ctx.has_await() {
+                if self.ctx.has_top_level() && self.source_type.is_unambiguous() {
+                    // Top-level `for await` is module syntax in unambiguous mode.
+                    self.module_record_builder.set_module_syntax();
+                    self.set_await_context(true);
+                } else {
+                    self.error(diagnostics::for_await_statement(self.cur_token().span()));
+                }
+            }
+            self.bump_any();
+            true
+        } else {
+            false
+        }
+    }
+
+    pub(crate) fn parse_possible_directive(
+        &mut self,
+        directives: &mut ArenaVec<'a, Directive<'a>>,
+    ) -> Option<Statement<'a>> {
+        let start = self.cur_start();
+        let expression = self.parse_expr();
+        self.asi();
+        match ExpressionStatement::new(self.end_span(start), expression, self) {
+            ExpressionStatement { span, expression: Expression::StringLiteral(string), .. } => {
+                let string = string.unbox();
+                let src =
+                    &self.source_text[string.span.start as usize + 1..string.span.end as usize - 1];
+                directives.push(Directive::new(span, string, Str::from(src), self));
+                None
+            }
+            statement => Some(Statement::ExpressionStatement(self.alloc(statement))),
+        }
+    }
+
     // Section 12
     // The InputElementHashbangOrRegExp goal is used at the start of a Script
     // or Module.
@@ -77,23 +119,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 // Starting at a string token also excludes parenthesized strings when
                 // `preserve_parens = false`.
                 let stmt = if expecting_directives && p.at(Kind::Str) {
-                    let start = p.cur_start();
-                    let expression = p.parse_expr();
-                    p.asi();
-                    match ExpressionStatement::new(p.end_span(start), expression, p) {
-                        ExpressionStatement {
-                            span,
-                            expression: Expression::StringLiteral(string),
-                            ..
-                        } => {
-                            let string = string.unbox();
-                            let src = &p.source_text
-                                [string.span.start as usize + 1..string.span.end as usize - 1];
-                            directives.push(Directive::new(span, string, Str::from(src), p));
-                            continue;
-                        }
-                        statement => Statement::ExpressionStatement(p.alloc(statement)),
-                    }
+                    let Some(stmt) = p.parse_possible_directive(&mut directives) else { continue };
+                    stmt
                 } else {
                     p.parse_statement_list_item(stmt_ctx)
                 };
@@ -148,7 +175,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             Kind::If => self.parse_if_statement(),
             Kind::Do => self.parse_do_while_statement(),
             Kind::While => self.parse_while_statement(),
-            Kind::For => self.parse_for_statement(),
+            Kind::For => self.with_tsrx_brackets(true, Self::parse_for_statement),
             Kind::Continue => self.parse_continue_statement(),
             Kind::Break => self.parse_break_statement(),
             Kind::With => self.parse_with_statement(),
@@ -176,6 +203,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             Kind::Function => {
                 self.parse_function_declaration(self.cur_start(), /* async */ false, stmt_ctx)
             }
+            Kind::LAngle if self.source_type.is_tsrx() => {
+                self.parse_tsrx_element_statement(stmt_ctx)
+            }
+            Kind::At if self.at_tsrx_expression() => self.parse_expression_or_labeled_statement(),
             Kind::At => self.parse_decorated_statement(stmt_ctx),
             Kind::Let if !self.cur_token().escaped() => self.parse_let(stmt_ctx),
             Kind::Async => self.parse_async_statement(self.cur_start(), stmt_ctx),
@@ -373,22 +404,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let for_start = self.cur_start();
         self.bump_any(); // bump `for`
 
-        // [+Await]
-        let r#await = if self.at(Kind::Await) {
-            if !self.ctx.has_await() {
-                if self.ctx.has_top_level() && self.source_type.is_unambiguous() {
-                    // Top-level `for await` is module syntax in unambiguous mode.
-                    self.module_record_builder.set_module_syntax();
-                    self.set_await_context(true);
-                } else {
-                    self.error(diagnostics::for_await_statement(self.cur_token().span()));
-                }
-            }
-            self.bump_any();
-            true
-        } else {
-            false
-        };
+        let r#await = self.eat_for_await();
 
         let parenthesis_opening_span = self.cur_token().span();
         self.expect(Kind::LParen);
@@ -673,7 +689,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         if r#await {
             self.error(diagnostics::for_await(self.end_span(start)));
         }
-        let body = self.parse_statement_list_item(StatementContext::For);
+        let body = self.parse_for_body();
         Statement::new_for_statement(self.end_span(start), init, test, update, body, self)
     }
 
@@ -692,7 +708,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             self.error(diagnostics::for_await(self.end_span(start)));
         }
 
-        let body = self.parse_statement_list_item(StatementContext::For);
+        let body = self.parse_for_body();
         let span = self.end_span(start);
         Statement::new_for_in_statement(span, left, right, body, self)
     }
@@ -708,7 +724,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let right = self.parse_assignment_expression_or_higher();
         self.expect_closing(Kind::RParen, parenthesis_opening_span);
 
-        let body = self.parse_statement_list_item(StatementContext::For);
+        let body = self.parse_for_body();
         let span = self.end_span(start);
         Statement::new_for_of_statement(span, r#await, left, right, body, self)
     }
@@ -806,7 +822,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             }
             Kind::Case => {
                 self.bump_any();
-                let expression = self.parse_expr();
+                let expression = self.with_tsrx_brackets(true, Self::parse_expr);
                 Some(expression)
             }
             _ => {

@@ -68,6 +68,7 @@ impl Rule for AriaUnsupportedElements {
                 for (index, attr) in jsx_el.attributes.iter().enumerate() {
                     let attr = match attr {
                         JSXAttributeItem::Attribute(attr) => attr,
+                        JSXAttributeItem::ShorthandAttribute(_) => continue,
                         JSXAttributeItem::SpreadAttribute(_) => {
                             has_earlier_spread = true;
                             continue;
@@ -112,7 +113,12 @@ fn is_safe_to_delete_attribute(value: Option<&JSXAttributeValue<'_>>) -> bool {
             JSXExpression::EmptyExpression(_) => true,
             expr => expr.to_expression().get_inner_expression().is_literal(),
         },
-        Some(JSXAttributeValue::Element(_) | JSXAttributeValue::Fragment(_)) => false,
+        Some(
+            JSXAttributeValue::Style(_)
+            | JSXAttributeValue::Script(_)
+            | JSXAttributeValue::Element(_)
+            | JSXAttributeValue::Fragment(_),
+        ) => false,
     }
 }
 

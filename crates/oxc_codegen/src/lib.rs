@@ -32,6 +32,7 @@ mod options;
 #[cfg(feature = "sourcemap")]
 mod sourcemap_builder;
 mod str;
+mod tsrx;
 
 use binary_expr_visitor::BinaryExpressionVisitor;
 use comment::CommentsMap;
@@ -143,6 +144,7 @@ pub struct Codegen<'a> {
     next_class_id: ClassId,
     /// Indicates the output is JSX type, it is set in [`Program::gen`] and the result
     /// is obtained by [`oxc_span::SourceType::is_jsx`]
+    is_tsrx: bool,
     is_jsx: bool,
 
     /// For avoiding `;` if the previous statement ends with `}`.
@@ -150,6 +152,9 @@ pub struct Codegen<'a> {
 
     prev_op: Option<Operator>,
 
+    /// Avoid joining a bare element and the next expression into one,
+    /// e.g. when removing the parens from `<b/>(+n)`.
+    after_bare_element: bool,
     start_of_stmt: usize,
     start_of_arrow_expr: usize,
     start_of_default_export: usize,
@@ -240,9 +245,11 @@ impl<'a> Codegen<'a> {
             prev_op_end: 0,
             need_space_before_identifier: 0,
             prev_op: None,
+            after_bare_element: false,
             start_of_stmt: 0,
-            start_of_arrow_expr: 0,
+            start_of_arrow_expr: usize::MAX,
             start_of_default_export: 0,
+            is_tsrx: false,
             is_jsx: false,
             indent: 0,
             quote: Quote::Double,
@@ -274,6 +281,7 @@ impl<'a> Codegen<'a> {
     /// Sets the source type for code fragments printed without a [`Program`].
     #[must_use]
     pub fn with_source_type(mut self, source_type: SourceType) -> Self {
+        self.is_tsrx = source_type.is_tsrx();
         self.is_jsx = source_type.is_jsx();
         self
     }
@@ -956,7 +964,7 @@ impl<'a> Codegen<'a> {
                 self.print_indent();
                 self.add_source_mapping(stmt.span);
             }
-            if self.options.minify {
+            if self.options.minify && !self.is_tsrx {
                 self.print_string_literal_as_template(string);
             } else {
                 self.print_ascii_byte(b'(');

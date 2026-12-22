@@ -221,6 +221,10 @@ impl<'a> IsolatedDeclarations<'a> {
                     ))
                 }
             }
+            Declaration::TSRXModuleDeclaration(module) => {
+                self.error(crate::diagnostics::tsrx_requires_lowering(module.span));
+                Some(decl.clone_in(self.allocator()))
+            }
             Declaration::TSNamespaceDeclaration(decl) => {
                 if !check_binding || self.scope.has_reference(decl.id.name) {
                     Some(Declaration::TSNamespaceDeclaration(

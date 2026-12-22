@@ -90,6 +90,8 @@ pub enum LanguageVariant {
     Standard = 0,
     /// For sources using JSX or TSX
     Jsx = 1,
+    /// TypeScript with TSRX template syntax.
+    Tsrx = 2,
 }
 
 impl Default for SourceType {
@@ -348,6 +350,13 @@ impl SourceType {
         Self::ts().with_jsx(true)
     }
 
+    /// Opt in to experimental TSRX parsing. Like the reference frontend,
+    /// this uses the ES module grammar even in files without imports or exports.
+    /// This mode is deliberately not inferred from file extensions.
+    pub const fn tsrx() -> Self {
+        Self { variant: LanguageVariant::Tsrx, module_kind: ModuleKind::Module, ..Self::ts() }
+    }
+
     /// Creates a [`SourceType`] representing a [`TypeScript definition`] file.
     ///
     /// ## Example
@@ -424,7 +433,12 @@ impl SourceType {
     ///
     /// Note that TSX is considered JSX in this context.
     pub fn is_jsx(self) -> bool {
-        self.variant == LanguageVariant::Jsx
+        matches!(self.variant, LanguageVariant::Jsx | LanguageVariant::Tsrx)
+    }
+
+    /// Whether TSRX template syntax is enabled.
+    pub const fn is_tsrx(self) -> bool {
+        matches!(self.variant, LanguageVariant::Tsrx)
     }
 
     /// Does this source type implicitly use strict mode semantics?
@@ -495,6 +509,9 @@ impl SourceType {
     pub const fn with_javascript(mut self, yes: bool) -> Self {
         if yes {
             self.language = Language::JavaScript;
+            if self.is_tsrx() {
+                self.variant = LanguageVariant::Jsx;
+            }
         }
         self
     }
@@ -516,6 +533,9 @@ impl SourceType {
     pub const fn with_typescript_definition(mut self, yes: bool) -> Self {
         if yes {
             self.language = Language::TypeScriptDefinition;
+            if self.is_tsrx() {
+                self.variant = LanguageVariant::Jsx;
+            }
         }
         self
     }
@@ -529,7 +549,7 @@ impl SourceType {
     /// [TypeScript]: Language::TypeScript
     #[must_use]
     pub const fn with_jsx(mut self, yes: bool) -> Self {
-        if yes {
+        if yes && !self.is_tsrx() {
             self.variant = LanguageVariant::Jsx;
         }
         self
@@ -658,6 +678,18 @@ impl Error for UnknownExtension {}
 #[cfg(test)]
 mod tests {
     use super::{FileExtension, SourceType};
+
+    #[test]
+    fn tsrx_requires_explicit_opt_in() {
+        let ty = SourceType::tsrx();
+        assert!(ty.is_typescript() && ty.is_jsx() && ty.is_tsrx());
+        assert_eq!(ty.with_jsx(true), ty);
+        assert!(ty.is_module());
+        assert_eq!(ty.with_standard(true), SourceType::ts().with_module(true));
+        assert!(!ty.with_javascript(true).is_tsrx());
+        assert!(!SourceType::tsx().is_tsrx());
+        assert!(SourceType::from_path("view.tsrx").is_err());
+    }
 
     #[test]
     fn test_ts_from_path() {

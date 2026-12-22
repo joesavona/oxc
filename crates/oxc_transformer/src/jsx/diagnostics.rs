@@ -44,3 +44,8 @@ pub fn valueless_key(span: Span) -> OxcDiagnostic {
     OxcDiagnostic::warn("Please provide an explicit key value. Using \"key\" as a shorthand for \"key={true}\" is not allowed.")
         .with_label(span)
 }
+
+#[cold]
+pub fn unlowered_tsrx(span: Span) -> OxcDiagnostic {
+    OxcDiagnostic::error("Lower TSRX before the JSX transform").with_label(span)
+}

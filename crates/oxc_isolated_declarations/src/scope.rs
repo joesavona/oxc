@@ -201,6 +201,11 @@ impl<'a> Visit<'a> for ScopeTree<'a> {
             Declaration::TSExternalModuleDeclaration(_) => {
                 // no binding
             }
+            Declaration::TSRXModuleDeclaration(decl) => {
+                if let Some(id) = decl.id.binding() {
+                    self.add_binding(id.name, KindFlags::All);
+                }
+            }
             Declaration::TSNamespaceDeclaration(decl) => {
                 self.add_binding(decl.id.name, KindFlags::All);
             }

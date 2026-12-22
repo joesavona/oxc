@@ -3217,6 +3217,467 @@ pub trait Traverse<'a, State> {
     }
 
     #[inline]
+    fn enter_tsrx_for_expression(
+        &mut self,
+        node: &mut TSRXForExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_for_expression(
+        &mut self,
+        node: &mut TSRXForExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_for_iteration(
+        &mut self,
+        node: &mut TSRXForIteration<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_for_iteration(
+        &mut self,
+        node: &mut TSRXForIteration<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_render_block(
+        &mut self,
+        node: &mut TSRXRenderBlock<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_render_block(
+        &mut self,
+        node: &mut TSRXRenderBlock<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_expression(
+        &mut self,
+        node: &mut TSRXExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_expression(
+        &mut self,
+        node: &mut TSRXExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_code_block(
+        &mut self,
+        node: &mut TSRXCodeBlock<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_code_block(
+        &mut self,
+        node: &mut TSRXCodeBlock<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_function_body(
+        &mut self,
+        node: &mut TSRXFunctionBody<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_function_body(
+        &mut self,
+        node: &mut TSRXFunctionBody<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_empty_clause(
+        &mut self,
+        node: &mut TSRXEmptyClause<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_empty_clause(
+        &mut self,
+        node: &mut TSRXEmptyClause<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_if_expression(
+        &mut self,
+        node: &mut TSRXIfExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_if_expression(
+        &mut self,
+        node: &mut TSRXIfExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_else_clause(
+        &mut self,
+        node: &mut TSRXElseClause<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_else_clause(
+        &mut self,
+        node: &mut TSRXElseClause<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_if_alternate(
+        &mut self,
+        node: &mut TSRXIfAlternate<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_if_alternate(
+        &mut self,
+        node: &mut TSRXIfAlternate<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_switch_expression(
+        &mut self,
+        node: &mut TSRXSwitchExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_switch_expression(
+        &mut self,
+        node: &mut TSRXSwitchExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_switch_case(
+        &mut self,
+        node: &mut TSRXSwitchCase<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_switch_case(
+        &mut self,
+        node: &mut TSRXSwitchCase<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_case_block(
+        &mut self,
+        node: &mut TSRXCaseBlock<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_case_block(
+        &mut self,
+        node: &mut TSRXCaseBlock<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_switch_item(
+        &mut self,
+        node: &mut TSRXSwitchItem<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_switch_item(
+        &mut self,
+        node: &mut TSRXSwitchItem<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_try_expression(
+        &mut self,
+        node: &mut TSRXTryExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_try_expression(
+        &mut self,
+        node: &mut TSRXTryExpression<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_pending_clause(
+        &mut self,
+        node: &mut TSRXPendingClause<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_pending_clause(
+        &mut self,
+        node: &mut TSRXPendingClause<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_catch_clause(
+        &mut self,
+        node: &mut TSRXCatchClause<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_catch_clause(
+        &mut self,
+        node: &mut TSRXCatchClause<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_case_setup(
+        &mut self,
+        node: &mut TSRXCaseSetup<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_case_setup(
+        &mut self,
+        node: &mut TSRXCaseSetup<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_case_render(
+        &mut self,
+        node: &mut TSRXCaseRender<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_case_render(
+        &mut self,
+        node: &mut TSRXCaseRender<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_catch_body(
+        &mut self,
+        node: &mut TSRXCatchBody<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_catch_body(
+        &mut self,
+        node: &mut TSRXCatchBody<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_element_statement(
+        &mut self,
+        node: &mut TSRXElementStatement<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_element_statement(
+        &mut self,
+        node: &mut TSRXElementStatement<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_dynamic_name(
+        &mut self,
+        node: &mut TSRXDynamicName<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_dynamic_name(
+        &mut self,
+        node: &mut TSRXDynamicName<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_shorthand_attribute(
+        &mut self,
+        node: &mut TSRXShorthandAttribute<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_shorthand_attribute(
+        &mut self,
+        node: &mut TSRXShorthandAttribute<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_raw_text(
+        &mut self,
+        node: &mut TSRXRawText<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_raw_text(&mut self, node: &mut TSRXRawText<'a>, ctx: &mut TraverseCtx<'a, State>) {
+    }
+
+    #[inline]
+    fn enter_tsrx_template_comment(
+        &mut self,
+        node: &mut TSRXTemplateComment<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_template_comment(
+        &mut self,
+        node: &mut TSRXTemplateComment<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_style_element(
+        &mut self,
+        node: &mut TSRXStyleElement<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_style_element(
+        &mut self,
+        node: &mut TSRXStyleElement<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_script_element(
+        &mut self,
+        node: &mut TSRXScriptElement<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_script_element(
+        &mut self,
+        node: &mut TSRXScriptElement<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_module_declaration(
+        &mut self,
+        node: &mut TSRXModuleDeclaration<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_module_declaration(
+        &mut self,
+        node: &mut TSRXModuleDeclaration<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_module_name(
+        &mut self,
+        node: &mut TSRXModuleName<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_module_name(
+        &mut self,
+        node: &mut TSRXModuleName<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_module_body(
+        &mut self,
+        node: &mut TSRXModuleBody<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_module_body(
+        &mut self,
+        node: &mut TSRXModuleBody<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
+    fn enter_tsrx_import_declaration(
+        &mut self,
+        node: &mut TSRXImportDeclaration<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+    #[inline]
+    fn exit_tsrx_import_declaration(
+        &mut self,
+        node: &mut TSRXImportDeclaration<'a>,
+        ctx: &mut TraverseCtx<'a, State>,
+    ) {
+    }
+
+    #[inline]
     fn enter_statements(
         &mut self,
         node: &mut ArenaVec<'a, Statement<'a>>,

@@ -3571,6 +3571,524 @@ impl JSDocUnknownType {
     }
 }
 
+impl TSRXForExpression<'_> {
+    /// Get [`NodeId`] of [`TSRXForExpression`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXForExpression`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXForIteration<'_> {
+    /// Get [`NodeId`] of [`TSRXForIteration`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXForIteration`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+
+    /// Get [`ScopeId`] of [`TSRXForIteration`].
+    ///
+    /// Only use this method on a post-semantic AST where [`ScopeId`]s are always defined.
+    ///
+    /// # Panics
+    /// Panics if `scope_id` is [`None`].
+    #[inline]
+    pub fn scope_id(&self) -> ScopeId {
+        self.scope_id.get().unwrap()
+    }
+
+    /// Set [`ScopeId`] of [`TSRXForIteration`].
+    #[inline]
+    pub fn set_scope_id(&self, scope_id: ScopeId) {
+        self.scope_id.set(Some(scope_id));
+    }
+}
+
+impl TSRXRenderBlock<'_> {
+    /// Get [`NodeId`] of [`TSRXRenderBlock`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXRenderBlock`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+
+    /// Get [`ScopeId`] of [`TSRXRenderBlock`].
+    ///
+    /// Only use this method on a post-semantic AST where [`ScopeId`]s are always defined.
+    ///
+    /// # Panics
+    /// Panics if `scope_id` is [`None`].
+    #[inline]
+    pub fn scope_id(&self) -> ScopeId {
+        self.scope_id.get().unwrap()
+    }
+
+    /// Set [`ScopeId`] of [`TSRXRenderBlock`].
+    #[inline]
+    pub fn set_scope_id(&self, scope_id: ScopeId) {
+        self.scope_id.set(Some(scope_id));
+    }
+}
+
+impl TSRXCodeBlock<'_> {
+    /// Get [`NodeId`] of [`TSRXCodeBlock`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXCodeBlock`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXFunctionBody<'_> {
+    /// Get [`NodeId`] of [`TSRXFunctionBody`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXFunctionBody`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXEmptyClause<'_> {
+    /// Get [`NodeId`] of [`TSRXEmptyClause`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXEmptyClause`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXIfExpression<'_> {
+    /// Get [`NodeId`] of [`TSRXIfExpression`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXIfExpression`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXElseClause<'_> {
+    /// Get [`NodeId`] of [`TSRXElseClause`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXElseClause`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXSwitchExpression<'_> {
+    /// Get [`NodeId`] of [`TSRXSwitchExpression`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXSwitchExpression`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+
+    /// Get [`ScopeId`] of [`TSRXSwitchExpression`].
+    ///
+    /// Only use this method on a post-semantic AST where [`ScopeId`]s are always defined.
+    ///
+    /// # Panics
+    /// Panics if `scope_id` is [`None`].
+    #[inline]
+    pub fn scope_id(&self) -> ScopeId {
+        self.scope_id.get().unwrap()
+    }
+
+    /// Set [`ScopeId`] of [`TSRXSwitchExpression`].
+    #[inline]
+    pub fn set_scope_id(&self, scope_id: ScopeId) {
+        self.scope_id.set(Some(scope_id));
+    }
+}
+
+impl TSRXSwitchCase<'_> {
+    /// Get [`NodeId`] of [`TSRXSwitchCase`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXSwitchCase`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXCaseBlock<'_> {
+    /// Get [`NodeId`] of [`TSRXCaseBlock`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXCaseBlock`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+
+    /// Get [`ScopeId`] of [`TSRXCaseBlock`].
+    ///
+    /// Only use this method on a post-semantic AST where [`ScopeId`]s are always defined.
+    ///
+    /// # Panics
+    /// Panics if `scope_id` is [`None`].
+    #[inline]
+    pub fn scope_id(&self) -> ScopeId {
+        self.scope_id.get().unwrap()
+    }
+
+    /// Set [`ScopeId`] of [`TSRXCaseBlock`].
+    #[inline]
+    pub fn set_scope_id(&self, scope_id: ScopeId) {
+        self.scope_id.set(Some(scope_id));
+    }
+}
+
+impl TSRXTryExpression<'_> {
+    /// Get [`NodeId`] of [`TSRXTryExpression`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXTryExpression`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXPendingClause<'_> {
+    /// Get [`NodeId`] of [`TSRXPendingClause`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXPendingClause`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXCatchClause<'_> {
+    /// Get [`NodeId`] of [`TSRXCatchClause`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXCatchClause`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+
+    /// Get [`ScopeId`] of [`TSRXCatchClause`].
+    ///
+    /// Only use this method on a post-semantic AST where [`ScopeId`]s are always defined.
+    ///
+    /// # Panics
+    /// Panics if `scope_id` is [`None`].
+    #[inline]
+    pub fn scope_id(&self) -> ScopeId {
+        self.scope_id.get().unwrap()
+    }
+
+    /// Set [`ScopeId`] of [`TSRXCatchClause`].
+    #[inline]
+    pub fn set_scope_id(&self, scope_id: ScopeId) {
+        self.scope_id.set(Some(scope_id));
+    }
+}
+
+impl TSRXCaseSetup<'_> {
+    /// Get [`NodeId`] of [`TSRXCaseSetup`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXCaseSetup`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXCaseRender<'_> {
+    /// Get [`NodeId`] of [`TSRXCaseRender`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXCaseRender`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXCatchBody<'_> {
+    /// Get [`NodeId`] of [`TSRXCatchBody`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXCatchBody`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXElementStatement<'_> {
+    /// Get [`NodeId`] of [`TSRXElementStatement`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXElementStatement`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXDynamicName<'_> {
+    /// Get [`NodeId`] of [`TSRXDynamicName`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXDynamicName`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXShorthandAttribute<'_> {
+    /// Get [`NodeId`] of [`TSRXShorthandAttribute`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXShorthandAttribute`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXRawText<'_> {
+    /// Get [`NodeId`] of [`TSRXRawText`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXRawText`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXTemplateComment<'_> {
+    /// Get [`NodeId`] of [`TSRXTemplateComment`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXTemplateComment`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXStyleElement<'_> {
+    /// Get [`NodeId`] of [`TSRXStyleElement`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXStyleElement`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXScriptElement<'_> {
+    /// Get [`NodeId`] of [`TSRXScriptElement`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXScriptElement`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
+impl TSRXModuleDeclaration<'_> {
+    /// Get [`NodeId`] of [`TSRXModuleDeclaration`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXModuleDeclaration`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+
+    /// Get [`ScopeId`] of [`TSRXModuleDeclaration`].
+    ///
+    /// Only use this method on a post-semantic AST where [`ScopeId`]s are always defined.
+    ///
+    /// # Panics
+    /// Panics if `scope_id` is [`None`].
+    #[inline]
+    pub fn scope_id(&self) -> ScopeId {
+        self.scope_id.get().unwrap()
+    }
+
+    /// Set [`ScopeId`] of [`TSRXModuleDeclaration`].
+    #[inline]
+    pub fn set_scope_id(&self, scope_id: ScopeId) {
+        self.scope_id.set(Some(scope_id));
+    }
+}
+
+impl TSRXImportDeclaration<'_> {
+    /// Get [`NodeId`] of [`TSRXImportDeclaration`].
+    ///
+    /// Only use this method on a post-semantic AST where [`NodeId`]s are always defined.
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.node_id.get()
+    }
+
+    /// Set [`NodeId`] of [`TSRXImportDeclaration`].
+    #[inline]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        self.node_id.set(node_id);
+    }
+}
+
 impl Expression<'_> {
     /// Get [`NodeId`] of [`Expression`].
     // `#[inline(always)]` because this should boil down to a single instruction.
@@ -3618,6 +4136,13 @@ impl Expression<'_> {
             Self::TSNonNullExpression(it) => it.node_id(),
             Self::TSInstantiationExpression(it) => it.node_id(),
             Self::V8IntrinsicExpression(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
             Self::ComputedMemberExpression(it) => it.node_id(),
             Self::StaticMemberExpression(it) => it.node_id(),
             Self::PrivateFieldExpression(it) => it.node_id(),
@@ -3669,6 +4194,13 @@ impl Expression<'_> {
             Self::TSNonNullExpression(it) => it.set_node_id(node_id),
             Self::TSInstantiationExpression(it) => it.set_node_id(node_id),
             Self::V8IntrinsicExpression(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
             Self::ComputedMemberExpression(it) => it.set_node_id(node_id),
             Self::StaticMemberExpression(it) => it.set_node_id(node_id),
             Self::PrivateFieldExpression(it) => it.set_node_id(node_id),
@@ -3725,6 +4257,13 @@ impl ArrayExpressionElement<'_> {
             Self::TSNonNullExpression(it) => it.node_id(),
             Self::TSInstantiationExpression(it) => it.node_id(),
             Self::V8IntrinsicExpression(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
             Self::ComputedMemberExpression(it) => it.node_id(),
             Self::StaticMemberExpression(it) => it.node_id(),
             Self::PrivateFieldExpression(it) => it.node_id(),
@@ -3778,6 +4317,13 @@ impl ArrayExpressionElement<'_> {
             Self::TSNonNullExpression(it) => it.set_node_id(node_id),
             Self::TSInstantiationExpression(it) => it.set_node_id(node_id),
             Self::V8IntrinsicExpression(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
             Self::ComputedMemberExpression(it) => it.set_node_id(node_id),
             Self::StaticMemberExpression(it) => it.set_node_id(node_id),
             Self::PrivateFieldExpression(it) => it.set_node_id(node_id),
@@ -3860,6 +4406,13 @@ impl PropertyKey<'_> {
             Self::TSNonNullExpression(it) => it.node_id(),
             Self::TSInstantiationExpression(it) => it.node_id(),
             Self::V8IntrinsicExpression(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
             Self::ComputedMemberExpression(it) => it.node_id(),
             Self::StaticMemberExpression(it) => it.node_id(),
             Self::PrivateFieldExpression(it) => it.node_id(),
@@ -3916,6 +4469,13 @@ impl PropertyKey<'_> {
             Self::TSNonNullExpression(it) => it.set_node_id(node_id),
             Self::TSInstantiationExpression(it) => it.set_node_id(node_id),
             Self::V8IntrinsicExpression(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
             Self::ComputedMemberExpression(it) => it.set_node_id(node_id),
             Self::StaticMemberExpression(it) => it.set_node_id(node_id),
             Self::PrivateFieldExpression(it) => it.set_node_id(node_id),
@@ -3994,6 +4554,13 @@ impl Argument<'_> {
             Self::TSNonNullExpression(it) => it.node_id(),
             Self::TSInstantiationExpression(it) => it.node_id(),
             Self::V8IntrinsicExpression(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
             Self::ComputedMemberExpression(it) => it.node_id(),
             Self::StaticMemberExpression(it) => it.node_id(),
             Self::PrivateFieldExpression(it) => it.node_id(),
@@ -4046,6 +4613,13 @@ impl Argument<'_> {
             Self::TSNonNullExpression(it) => it.set_node_id(node_id),
             Self::TSInstantiationExpression(it) => it.set_node_id(node_id),
             Self::V8IntrinsicExpression(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
             Self::ComputedMemberExpression(it) => it.set_node_id(node_id),
             Self::StaticMemberExpression(it) => it.set_node_id(node_id),
             Self::PrivateFieldExpression(it) => it.set_node_id(node_id),
@@ -4296,6 +4870,8 @@ impl Statement<'_> {
             Self::TryStatement(it) => it.node_id(),
             Self::WhileStatement(it) => it.node_id(),
             Self::WithStatement(it) => it.node_id(),
+            Self::TSRXFunctionBody(it) => it.node_id(),
+            Self::TSRXElementStatement(it) => it.node_id(),
             Self::VariableDeclaration(it) => it.node_id(),
             Self::FunctionDeclaration(it) => it.node_id(),
             Self::ClassDeclaration(it) => it.node_id(),
@@ -4306,6 +4882,7 @@ impl Statement<'_> {
             Self::TSNamespaceDeclaration(it) => it.node_id(),
             Self::TSGlobalDeclaration(it) => it.node_id(),
             Self::TSImportEqualsDeclaration(it) => it.node_id(),
+            Self::TSRXModuleDeclaration(it) => it.node_id(),
             Self::ImportDeclaration(it) => it.node_id(),
             Self::ExportAllDeclaration(it) => it.node_id(),
             Self::ExportDefaultDeclaration(it) => it.node_id(),
@@ -4314,6 +4891,7 @@ impl Statement<'_> {
             Self::ExportFromDeclaration(it) => it.node_id(),
             Self::TSExportAssignment(it) => it.node_id(),
             Self::TSNamespaceExportDeclaration(it) => it.node_id(),
+            Self::TSRXImportDeclaration(it) => it.node_id(),
         }
     }
     /// Set [`NodeId`] of [`Statement`].
@@ -4339,6 +4917,8 @@ impl Statement<'_> {
             Self::TryStatement(it) => it.set_node_id(node_id),
             Self::WhileStatement(it) => it.set_node_id(node_id),
             Self::WithStatement(it) => it.set_node_id(node_id),
+            Self::TSRXFunctionBody(it) => it.set_node_id(node_id),
+            Self::TSRXElementStatement(it) => it.set_node_id(node_id),
             Self::VariableDeclaration(it) => it.set_node_id(node_id),
             Self::FunctionDeclaration(it) => it.set_node_id(node_id),
             Self::ClassDeclaration(it) => it.set_node_id(node_id),
@@ -4349,6 +4929,7 @@ impl Statement<'_> {
             Self::TSNamespaceDeclaration(it) => it.set_node_id(node_id),
             Self::TSGlobalDeclaration(it) => it.set_node_id(node_id),
             Self::TSImportEqualsDeclaration(it) => it.set_node_id(node_id),
+            Self::TSRXModuleDeclaration(it) => it.set_node_id(node_id),
             Self::ImportDeclaration(it) => it.set_node_id(node_id),
             Self::ExportAllDeclaration(it) => it.set_node_id(node_id),
             Self::ExportDefaultDeclaration(it) => it.set_node_id(node_id),
@@ -4357,6 +4938,7 @@ impl Statement<'_> {
             Self::ExportFromDeclaration(it) => it.set_node_id(node_id),
             Self::TSExportAssignment(it) => it.set_node_id(node_id),
             Self::TSNamespaceExportDeclaration(it) => it.set_node_id(node_id),
+            Self::TSRXImportDeclaration(it) => it.set_node_id(node_id),
         }
     }
 }
@@ -4377,6 +4959,7 @@ impl Declaration<'_> {
             Self::TSNamespaceDeclaration(it) => it.node_id(),
             Self::TSGlobalDeclaration(it) => it.node_id(),
             Self::TSImportEqualsDeclaration(it) => it.node_id(),
+            Self::TSRXModuleDeclaration(it) => it.node_id(),
         }
     }
     /// Set [`NodeId`] of [`Declaration`].
@@ -4394,6 +4977,7 @@ impl Declaration<'_> {
             Self::TSNamespaceDeclaration(it) => it.set_node_id(node_id),
             Self::TSGlobalDeclaration(it) => it.set_node_id(node_id),
             Self::TSImportEqualsDeclaration(it) => it.set_node_id(node_id),
+            Self::TSRXModuleDeclaration(it) => it.set_node_id(node_id),
         }
     }
 }
@@ -4446,6 +5030,13 @@ impl ForStatementInit<'_> {
             Self::TSNonNullExpression(it) => it.node_id(),
             Self::TSInstantiationExpression(it) => it.node_id(),
             Self::V8IntrinsicExpression(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
             Self::ComputedMemberExpression(it) => it.node_id(),
             Self::StaticMemberExpression(it) => it.node_id(),
             Self::PrivateFieldExpression(it) => it.node_id(),
@@ -4498,6 +5089,13 @@ impl ForStatementInit<'_> {
             Self::TSNonNullExpression(it) => it.set_node_id(node_id),
             Self::TSInstantiationExpression(it) => it.set_node_id(node_id),
             Self::V8IntrinsicExpression(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
             Self::ComputedMemberExpression(it) => it.set_node_id(node_id),
             Self::StaticMemberExpression(it) => it.set_node_id(node_id),
             Self::PrivateFieldExpression(it) => it.set_node_id(node_id),
@@ -4644,6 +5242,13 @@ impl ArrowFunctionBody<'_> {
             Self::TSNonNullExpression(it) => it.node_id(),
             Self::TSInstantiationExpression(it) => it.node_id(),
             Self::V8IntrinsicExpression(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
             Self::ComputedMemberExpression(it) => it.node_id(),
             Self::StaticMemberExpression(it) => it.node_id(),
             Self::PrivateFieldExpression(it) => it.node_id(),
@@ -4696,6 +5301,13 @@ impl ArrowFunctionBody<'_> {
             Self::TSNonNullExpression(it) => it.set_node_id(node_id),
             Self::TSInstantiationExpression(it) => it.set_node_id(node_id),
             Self::V8IntrinsicExpression(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
             Self::ComputedMemberExpression(it) => it.set_node_id(node_id),
             Self::StaticMemberExpression(it) => it.set_node_id(node_id),
             Self::PrivateFieldExpression(it) => it.set_node_id(node_id),
@@ -4744,6 +5356,7 @@ impl ModuleDeclaration<'_> {
             Self::ExportFromDeclaration(it) => it.node_id(),
             Self::TSExportAssignment(it) => it.node_id(),
             Self::TSNamespaceExportDeclaration(it) => it.node_id(),
+            Self::TSRXImportDeclaration(it) => it.node_id(),
         }
     }
     /// Set [`NodeId`] of [`ModuleDeclaration`].
@@ -4759,6 +5372,7 @@ impl ModuleDeclaration<'_> {
             Self::ExportFromDeclaration(it) => it.set_node_id(node_id),
             Self::TSExportAssignment(it) => it.set_node_id(node_id),
             Self::TSNamespaceExportDeclaration(it) => it.set_node_id(node_id),
+            Self::TSRXImportDeclaration(it) => it.set_node_id(node_id),
         }
     }
 }
@@ -4857,6 +5471,13 @@ impl ExportDefaultDeclarationKind<'_> {
             Self::TSNonNullExpression(it) => it.node_id(),
             Self::TSInstantiationExpression(it) => it.node_id(),
             Self::V8IntrinsicExpression(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
             Self::ComputedMemberExpression(it) => it.node_id(),
             Self::StaticMemberExpression(it) => it.node_id(),
             Self::PrivateFieldExpression(it) => it.node_id(),
@@ -4911,6 +5532,13 @@ impl ExportDefaultDeclarationKind<'_> {
             Self::TSNonNullExpression(it) => it.set_node_id(node_id),
             Self::TSInstantiationExpression(it) => it.set_node_id(node_id),
             Self::V8IntrinsicExpression(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
             Self::ComputedMemberExpression(it) => it.set_node_id(node_id),
             Self::StaticMemberExpression(it) => it.set_node_id(node_id),
             Self::PrivateFieldExpression(it) => it.set_node_id(node_id),
@@ -4952,6 +5580,7 @@ impl JSXElementName<'_> {
             Self::NamespacedName(it) => it.node_id(),
             Self::MemberExpression(it) => it.node_id(),
             Self::ThisExpression(it) => it.node_id(),
+            Self::Dynamic(it) => it.node_id(),
         }
     }
     /// Set [`NodeId`] of [`JSXElementName`].
@@ -4964,6 +5593,7 @@ impl JSXElementName<'_> {
             Self::NamespacedName(it) => it.set_node_id(node_id),
             Self::MemberExpression(it) => it.set_node_id(node_id),
             Self::ThisExpression(it) => it.set_node_id(node_id),
+            Self::Dynamic(it) => it.set_node_id(node_id),
         }
     }
 }
@@ -5039,6 +5669,13 @@ impl JSXExpression<'_> {
             Self::TSNonNullExpression(it) => it.node_id(),
             Self::TSInstantiationExpression(it) => it.node_id(),
             Self::V8IntrinsicExpression(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
             Self::ComputedMemberExpression(it) => it.node_id(),
             Self::StaticMemberExpression(it) => it.node_id(),
             Self::PrivateFieldExpression(it) => it.node_id(),
@@ -5091,6 +5728,13 @@ impl JSXExpression<'_> {
             Self::TSNonNullExpression(it) => it.set_node_id(node_id),
             Self::TSInstantiationExpression(it) => it.set_node_id(node_id),
             Self::V8IntrinsicExpression(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
             Self::ComputedMemberExpression(it) => it.set_node_id(node_id),
             Self::StaticMemberExpression(it) => it.set_node_id(node_id),
             Self::PrivateFieldExpression(it) => it.set_node_id(node_id),
@@ -5106,6 +5750,7 @@ impl JSXAttributeItem<'_> {
         match self {
             Self::Attribute(it) => it.node_id(),
             Self::SpreadAttribute(it) => it.node_id(),
+            Self::ShorthandAttribute(it) => it.node_id(),
         }
     }
     /// Set [`NodeId`] of [`JSXAttributeItem`].
@@ -5115,6 +5760,7 @@ impl JSXAttributeItem<'_> {
         match self {
             Self::Attribute(it) => it.set_node_id(node_id),
             Self::SpreadAttribute(it) => it.set_node_id(node_id),
+            Self::ShorthandAttribute(it) => it.set_node_id(node_id),
         }
     }
 }
@@ -5150,6 +5796,8 @@ impl JSXAttributeValue<'_> {
             Self::ExpressionContainer(it) => it.node_id(),
             Self::Element(it) => it.node_id(),
             Self::Fragment(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
         }
     }
     /// Set [`NodeId`] of [`JSXAttributeValue`].
@@ -5161,6 +5809,8 @@ impl JSXAttributeValue<'_> {
             Self::ExpressionContainer(it) => it.set_node_id(node_id),
             Self::Element(it) => it.set_node_id(node_id),
             Self::Fragment(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
         }
     }
 }
@@ -5176,6 +5826,14 @@ impl JSXChild<'_> {
             Self::Fragment(it) => it.node_id(),
             Self::ExpressionContainer(it) => it.node_id(),
             Self::Spread(it) => it.node_id(),
+            Self::TemplateComment(it) => it.node_id(),
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
         }
     }
     /// Set [`NodeId`] of [`JSXChild`].
@@ -5188,6 +5846,14 @@ impl JSXChild<'_> {
             Self::Fragment(it) => it.set_node_id(node_id),
             Self::ExpressionContainer(it) => it.set_node_id(node_id),
             Self::Spread(it) => it.set_node_id(node_id),
+            Self::TemplateComment(it) => it.set_node_id(node_id),
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
         }
     }
 }
@@ -5589,6 +6255,121 @@ impl TSModuleReference<'_> {
             Self::ExternalModuleReference(it) => it.set_node_id(node_id),
             Self::IdentifierReference(it) => it.set_node_id(node_id),
             Self::QualifiedName(it) => it.set_node_id(node_id),
+        }
+    }
+}
+
+impl TSRXExpression<'_> {
+    /// Get [`NodeId`] of [`TSRXExpression`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn node_id(&self) -> NodeId {
+        match self {
+            Self::CodeBlock(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+            Self::For(it) => it.node_id(),
+            Self::Switch(it) => it.node_id(),
+            Self::Try(it) => it.node_id(),
+            Self::Style(it) => it.node_id(),
+            Self::Script(it) => it.node_id(),
+        }
+    }
+    /// Set [`NodeId`] of [`TSRXExpression`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        match self {
+            Self::CodeBlock(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+            Self::For(it) => it.set_node_id(node_id),
+            Self::Switch(it) => it.set_node_id(node_id),
+            Self::Try(it) => it.set_node_id(node_id),
+            Self::Style(it) => it.set_node_id(node_id),
+            Self::Script(it) => it.set_node_id(node_id),
+        }
+    }
+}
+
+impl TSRXIfAlternate<'_> {
+    /// Get [`NodeId`] of [`TSRXIfAlternate`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn node_id(&self) -> NodeId {
+        match self {
+            Self::Block(it) => it.node_id(),
+            Self::If(it) => it.node_id(),
+        }
+    }
+    /// Set [`NodeId`] of [`TSRXIfAlternate`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        match self {
+            Self::Block(it) => it.set_node_id(node_id),
+            Self::If(it) => it.set_node_id(node_id),
+        }
+    }
+}
+
+impl TSRXSwitchItem<'_> {
+    /// Get [`NodeId`] of [`TSRXSwitchItem`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn node_id(&self) -> NodeId {
+        match self {
+            Self::Setup(it) => it.node_id(),
+            Self::Render(it) => it.node_id(),
+        }
+    }
+    /// Set [`NodeId`] of [`TSRXSwitchItem`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        match self {
+            Self::Setup(it) => it.set_node_id(node_id),
+            Self::Render(it) => it.set_node_id(node_id),
+        }
+    }
+}
+
+impl TSRXModuleName<'_> {
+    /// Get [`NodeId`] of [`TSRXModuleName`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn node_id(&self) -> NodeId {
+        match self {
+            Self::BindingIdentifier(it) => it.node_id(),
+            Self::StringLiteral(it) => it.node_id(),
+        }
+    }
+    /// Set [`NodeId`] of [`TSRXModuleName`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        match self {
+            Self::BindingIdentifier(it) => it.set_node_id(node_id),
+            Self::StringLiteral(it) => it.set_node_id(node_id),
+        }
+    }
+}
+
+impl TSRXModuleBody<'_> {
+    /// Get [`NodeId`] of [`TSRXModuleBody`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn node_id(&self) -> NodeId {
+        match self {
+            Self::TSModuleBlock(it) => it.node_id(),
+            Self::TSRXModuleDeclaration(it) => it.node_id(),
+        }
+    }
+    /// Set [`NodeId`] of [`TSRXModuleBody`].
+    // `#[inline(always)]` because this should boil down to a single instruction.
+    #[inline(always)]
+    pub fn set_node_id(&self, node_id: NodeId) {
+        match self {
+            Self::TSModuleBlock(it) => it.set_node_id(node_id),
+            Self::TSRXModuleDeclaration(it) => it.set_node_id(node_id),
         }
     }
 }

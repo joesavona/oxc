@@ -54,3 +54,20 @@ fn snapshots() {
         });
     });
 }
+
+#[test]
+fn declaration_emit_requires_lowered_tsrx() {
+    let allocator = Allocator::default();
+    let parsed = Source::from_str(
+        "export module UI { export const view = @{ <span /> } }",
+        SourceType::tsrx(),
+        &allocator,
+    )
+    .parse();
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    let output = IsolatedDeclarations::new(&allocator, IsolatedDeclarationsOptions::default())
+        .build(&parsed.program);
+    assert!(output.program.body.is_empty());
+    assert_eq!(output.diagnostics.len(), 1);
+    assert!(output.diagnostics[0].to_string().contains("Lower TSRX"));
+}

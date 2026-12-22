@@ -89,6 +89,13 @@ impl FullEq for Expression<'_> {
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
@@ -212,6 +219,13 @@ impl FullEq for ArrayExpressionElement<'_> {
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
@@ -340,6 +354,13 @@ impl FullEq for PropertyKey<'_> {
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
@@ -537,6 +558,13 @@ impl FullEq for Argument<'_> {
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
@@ -909,6 +937,8 @@ impl FullEq for Statement<'_> {
             (Self::TryStatement(a), Self::TryStatement(b)) => FullEq::full_eq(a, b),
             (Self::WhileStatement(a), Self::WhileStatement(b)) => FullEq::full_eq(a, b),
             (Self::WithStatement(a), Self::WithStatement(b)) => FullEq::full_eq(a, b),
+            (Self::TSRXFunctionBody(a), Self::TSRXFunctionBody(b)) => FullEq::full_eq(a, b),
+            (Self::TSRXElementStatement(a), Self::TSRXElementStatement(b)) => FullEq::full_eq(a, b),
             (Self::VariableDeclaration(a), Self::VariableDeclaration(b)) => FullEq::full_eq(a, b),
             (Self::FunctionDeclaration(a), Self::FunctionDeclaration(b)) => FullEq::full_eq(a, b),
             (Self::ClassDeclaration(a), Self::ClassDeclaration(b)) => FullEq::full_eq(a, b),
@@ -929,6 +959,9 @@ impl FullEq for Statement<'_> {
             (Self::TSImportEqualsDeclaration(a), Self::TSImportEqualsDeclaration(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::TSRXModuleDeclaration(a), Self::TSRXModuleDeclaration(b)) => {
+                FullEq::full_eq(a, b)
+            }
             (Self::ImportDeclaration(a), Self::ImportDeclaration(b)) => FullEq::full_eq(a, b),
             (Self::ExportAllDeclaration(a), Self::ExportAllDeclaration(b)) => FullEq::full_eq(a, b),
             (Self::ExportDefaultDeclaration(a), Self::ExportDefaultDeclaration(b)) => {
@@ -943,6 +976,9 @@ impl FullEq for Statement<'_> {
             }
             (Self::TSExportAssignment(a), Self::TSExportAssignment(b)) => FullEq::full_eq(a, b),
             (Self::TSNamespaceExportDeclaration(a), Self::TSNamespaceExportDeclaration(b)) => {
+                FullEq::full_eq(a, b)
+            }
+            (Self::TSRXImportDeclaration(a), Self::TSRXImportDeclaration(b)) => {
                 FullEq::full_eq(a, b)
             }
             _ => false,
@@ -997,6 +1033,9 @@ impl FullEq for Declaration<'_> {
             }
             (Self::TSGlobalDeclaration(a), Self::TSGlobalDeclaration(b)) => FullEq::full_eq(a, b),
             (Self::TSImportEqualsDeclaration(a), Self::TSImportEqualsDeclaration(b)) => {
+                FullEq::full_eq(a, b)
+            }
+            (Self::TSRXModuleDeclaration(a), Self::TSRXModuleDeclaration(b)) => {
                 FullEq::full_eq(a, b)
             }
             _ => false,
@@ -1144,6 +1183,13 @@ impl FullEq for ForStatementInit<'_> {
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
@@ -1524,6 +1570,13 @@ impl FullEq for ArrowFunctionBody<'_> {
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
@@ -1700,6 +1753,9 @@ impl FullEq for ModuleDeclaration<'_> {
             }
             (Self::TSExportAssignment(a), Self::TSExportAssignment(b)) => FullEq::full_eq(a, b),
             (Self::TSNamespaceExportDeclaration(a), Self::TSNamespaceExportDeclaration(b)) => {
+                FullEq::full_eq(a, b)
+            }
+            (Self::TSRXImportDeclaration(a), Self::TSRXImportDeclaration(b)) => {
                 FullEq::full_eq(a, b)
             }
             _ => false,
@@ -1952,6 +2008,13 @@ impl FullEq for ExportDefaultDeclarationKind<'_> {
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
@@ -2112,6 +2175,7 @@ impl FullEq for JSXElementName<'_> {
             (Self::NamespacedName(a), Self::NamespacedName(b)) => FullEq::full_eq(a, b),
             (Self::MemberExpression(a), Self::MemberExpression(b)) => FullEq::full_eq(a, b),
             (Self::ThisExpression(a), Self::ThisExpression(b)) => FullEq::full_eq(a, b),
+            (Self::Dynamic(a), Self::Dynamic(b)) => FullEq::full_eq(a, b),
             _ => false,
         }
     }
@@ -2213,6 +2277,13 @@ impl FullEq for JSXExpression<'_> {
             (Self::V8IntrinsicExpression(a), Self::V8IntrinsicExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             (Self::ComputedMemberExpression(a), Self::ComputedMemberExpression(b)) => {
                 FullEq::full_eq(a, b)
             }
@@ -2238,6 +2309,7 @@ impl FullEq for JSXAttributeItem<'_> {
         match (self, other) {
             (Self::Attribute(a), Self::Attribute(b)) => FullEq::full_eq(a, b),
             (Self::SpreadAttribute(a), Self::SpreadAttribute(b)) => FullEq::full_eq(a, b),
+            (Self::ShorthandAttribute(a), Self::ShorthandAttribute(b)) => FullEq::full_eq(a, b),
             _ => false,
         }
     }
@@ -2277,6 +2349,8 @@ impl FullEq for JSXAttributeValue<'_> {
             (Self::ExpressionContainer(a), Self::ExpressionContainer(b)) => FullEq::full_eq(a, b),
             (Self::Element(a), Self::Element(b)) => FullEq::full_eq(a, b),
             (Self::Fragment(a), Self::Fragment(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             _ => false,
         }
     }
@@ -2298,6 +2372,14 @@ impl FullEq for JSXChild<'_> {
             (Self::Fragment(a), Self::Fragment(b)) => FullEq::full_eq(a, b),
             (Self::ExpressionContainer(a), Self::ExpressionContainer(b)) => FullEq::full_eq(a, b),
             (Self::Spread(a), Self::Spread(b)) => FullEq::full_eq(a, b),
+            (Self::TemplateComment(a), Self::TemplateComment(b)) => FullEq::full_eq(a, b),
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
             _ => false,
         }
     }
@@ -3263,6 +3345,305 @@ impl FullEq for Comment {
             && FullEq::full_eq(&self.position, &other.position)
             && FullEq::full_eq(&self.newlines, &other.newlines)
             && FullEq::full_eq(&self.content, &other.content)
+    }
+}
+
+impl FullEq for TSRXForExpression<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.iteration, &other.iteration)
+            && FullEq::full_eq(&self.empty, &other.empty)
+    }
+}
+
+impl FullEq for TSRXForIteration<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.r#await, &other.r#await)
+            && FullEq::full_eq(&self.iterable, &other.iterable)
+            && FullEq::full_eq(&self.binding, &other.binding)
+            && FullEq::full_eq(&self.index, &other.index)
+            && FullEq::full_eq(&self.key, &other.key)
+            && FullEq::full_eq(&self.body, &other.body)
+            && FullEq::full_eq(&self.scope_id, &other.scope_id)
+    }
+}
+
+impl FullEq for TSRXRenderBlock<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.setup, &other.setup)
+            && FullEq::full_eq(&self.render, &other.render)
+            && FullEq::full_eq(&self.scope_id, &other.scope_id)
+    }
+}
+
+impl FullEq for TSRXExpression<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::CodeBlock(a), Self::CodeBlock(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            (Self::For(a), Self::For(b)) => FullEq::full_eq(a, b),
+            (Self::Switch(a), Self::Switch(b)) => FullEq::full_eq(a, b),
+            (Self::Try(a), Self::Try(b)) => FullEq::full_eq(a, b),
+            (Self::Style(a), Self::Style(b)) => FullEq::full_eq(a, b),
+            (Self::Script(a), Self::Script(b)) => FullEq::full_eq(a, b),
+            _ => false,
+        }
+    }
+}
+
+impl FullEq for TSRXCodeBlock<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.body, &other.body)
+    }
+}
+
+impl FullEq for TSRXFunctionBody<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.directives, &other.directives)
+            && FullEq::full_eq(&self.setup, &other.setup)
+            && FullEq::full_eq(&self.render, &other.render)
+    }
+}
+
+impl FullEq for TSRXEmptyClause<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.body, &other.body)
+    }
+}
+
+impl FullEq for TSRXIfExpression<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.test, &other.test)
+            && FullEq::full_eq(&self.consequent, &other.consequent)
+            && FullEq::full_eq(&self.alternate, &other.alternate)
+    }
+}
+
+impl FullEq for TSRXElseClause<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.body, &other.body)
+    }
+}
+
+impl FullEq for TSRXIfAlternate<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Block(a), Self::Block(b)) => FullEq::full_eq(a, b),
+            (Self::If(a), Self::If(b)) => FullEq::full_eq(a, b),
+            _ => false,
+        }
+    }
+}
+
+impl FullEq for TSRXSwitchExpression<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.discriminant, &other.discriminant)
+            && FullEq::full_eq(&self.cases, &other.cases)
+            && FullEq::full_eq(&self.scope_id, &other.scope_id)
+    }
+}
+
+impl FullEq for TSRXSwitchCase<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.test, &other.test)
+            && FullEq::full_eq(&self.body, &other.body)
+    }
+}
+
+impl FullEq for TSRXCaseBlock<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.items, &other.items)
+            && FullEq::full_eq(&self.scope_id, &other.scope_id)
+    }
+}
+
+impl FullEq for TSRXSwitchItem<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Setup(a), Self::Setup(b)) => FullEq::full_eq(a, b),
+            (Self::Render(a), Self::Render(b)) => FullEq::full_eq(a, b),
+            _ => false,
+        }
+    }
+}
+
+impl FullEq for TSRXTryExpression<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.block, &other.block)
+            && FullEq::full_eq(&self.pending, &other.pending)
+            && FullEq::full_eq(&self.handler, &other.handler)
+    }
+}
+
+impl FullEq for TSRXPendingClause<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.body, &other.body)
+    }
+}
+
+impl FullEq for TSRXCatchClause<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.param, &other.param)
+            && FullEq::full_eq(&self.reset_param, &other.reset_param)
+            && FullEq::full_eq(&self.body, &other.body)
+            && FullEq::full_eq(&self.scope_id, &other.scope_id)
+    }
+}
+
+impl FullEq for TSRXCaseSetup<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.statement, &other.statement)
+    }
+}
+
+impl FullEq for TSRXCaseRender<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.child, &other.child)
+    }
+}
+
+impl FullEq for TSRXCatchBody<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.setup, &other.setup)
+            && FullEq::full_eq(&self.render, &other.render)
+    }
+}
+
+impl FullEq for TSRXElementStatement<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.element, &other.element)
+            && FullEq::full_eq(&self.terminated, &other.terminated)
+    }
+}
+
+impl FullEq for TSRXDynamicName<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.expression, &other.expression)
+    }
+}
+
+impl FullEq for TSRXShorthandAttribute<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.name, &other.name)
+            && FullEq::full_eq(&self.argument, &other.argument)
+    }
+}
+
+impl FullEq for TSRXRawText<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.value, &other.value)
+    }
+}
+
+impl FullEq for TSRXTemplateComment<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.value, &other.value)
+    }
+}
+
+impl FullEq for TSRXStyleElement<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.opening_element, &other.opening_element)
+            && FullEq::full_eq(&self.content, &other.content)
+            && FullEq::full_eq(&self.closing_element, &other.closing_element)
+    }
+}
+
+impl FullEq for TSRXScriptElement<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.opening_element, &other.opening_element)
+            && FullEq::full_eq(&self.content, &other.content)
+            && FullEq::full_eq(&self.closing_element, &other.closing_element)
+    }
+}
+
+impl FullEq for TSRXModuleDeclaration<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.id, &other.id)
+            && FullEq::full_eq(&self.body, &other.body)
+            && FullEq::full_eq(&self.scope_id, &other.scope_id)
+    }
+}
+
+impl FullEq for TSRXModuleName<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::BindingIdentifier(a), Self::BindingIdentifier(b)) => FullEq::full_eq(a, b),
+            (Self::StringLiteral(a), Self::StringLiteral(b)) => FullEq::full_eq(a, b),
+            _ => false,
+        }
+    }
+}
+
+impl FullEq for TSRXModuleBody<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::TSModuleBlock(a), Self::TSModuleBlock(b)) => FullEq::full_eq(a, b),
+            (Self::TSRXModuleDeclaration(a), Self::TSRXModuleDeclaration(b)) => {
+                FullEq::full_eq(a, b)
+            }
+            _ => false,
+        }
+    }
+}
+
+impl FullEq for TSRXImportDeclaration<'_> {
+    fn full_eq(&self, other: &Self) -> bool {
+        FullEq::full_eq(&self.node_id, &other.node_id)
+            && FullEq::full_eq(&self.span, &other.span)
+            && FullEq::full_eq(&self.specifiers, &other.specifiers)
+            && FullEq::full_eq(&self.source, &other.source)
+            && FullEq::full_eq(&self.with_clause, &other.with_clause)
+            && FullEq::full_eq(&self.import_kind, &other.import_kind)
     }
 }
 

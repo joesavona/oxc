@@ -75,7 +75,7 @@ fn is_aria_hidden_true(attr: &JSXAttributeItem) -> bool {
             None => true,
             _ => false,
         },
-        JSXAttributeItem::SpreadAttribute(_) => false,
+        JSXAttributeItem::ShorthandAttribute(_) | JSXAttributeItem::SpreadAttribute(_) => false,
     }
 }
 

@@ -2043,6 +2043,7 @@ name = "oxc_estree_tokens"
 version = "0.162.0"
 dependencies = [
  "itoa",
+ "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
  "oxc_data_structures",

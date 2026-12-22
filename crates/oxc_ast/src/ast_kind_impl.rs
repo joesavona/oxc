@@ -45,7 +45,7 @@ impl<'a> AstKind<'a> {
         matches!(self, Self::Function(func) if func.is_declaration())
         || matches!(self, Self::Class(class) if class.is_declaration())
         || matches!(self, Self::TSEnumDeclaration(_) | Self::TSExternalModuleDeclaration(_)
-            | Self::TSNamespaceDeclaration(_) | Self::TSGlobalDeclaration(_)
+            | Self::TSNamespaceDeclaration(_) | Self::TSGlobalDeclaration(_) | Self::TSRXModuleDeclaration(_)
             | Self::VariableDeclaration(_) | Self::TSInterfaceDeclaration(_)
             | Self::TSTypeAliasDeclaration(_) | Self::TSImportEqualsDeclaration(_) | Self::PropertyDefinition(_)
         ) || self.is_module_declaration()
@@ -65,6 +65,7 @@ impl<'a> AstKind<'a> {
     pub fn as_module_declaration_kind(&self) -> Option<ModuleDeclarationKind<'a>> {
         match self {
             Self::ImportDeclaration(decl) => Some(ModuleDeclarationKind::Import(decl)),
+            Self::TSRXImportDeclaration(decl) => Some(ModuleDeclarationKind::TSRXImport(decl)),
             Self::ExportAllDeclaration(decl) => Some(ModuleDeclarationKind::ExportAll(decl)),
             Self::ExportDeclaration(decl) => Some(ModuleDeclarationKind::Export(decl)),
             Self::ExportNamedDeclaration(decl) => Some(ModuleDeclarationKind::ExportNamed(decl)),
@@ -293,6 +294,13 @@ impl<'a> AstKind<'a> {
             Expression::YieldExpression(e) => Self::YieldExpression(e),
             Expression::PrivateInExpression(e) => Self::PrivateInExpression(e),
             Expression::JSXElement(e) => Self::JSXElement(e),
+            Expression::CodeBlock(e) => Self::TSRXCodeBlock(e),
+            Expression::If(e) => Self::TSRXIfExpression(e),
+            Expression::For(e) => Self::TSRXForExpression(e),
+            Expression::Switch(e) => Self::TSRXSwitchExpression(e),
+            Expression::Try(e) => Self::TSRXTryExpression(e),
+            Expression::Style(e) => Self::TSRXStyleElement(e),
+            Expression::Script(e) => Self::TSRXScriptElement(e),
             Expression::JSXFragment(e) => Self::JSXFragment(e),
             Expression::TSAsExpression(e) => Self::TSAsExpression(e),
             Expression::TSSatisfiesExpression(e) => Self::TSSatisfiesExpression(e),
@@ -531,6 +539,8 @@ impl<'a> AstKind<'a> {
             Self::Decorator(_) => "Decorator".into(),
 
             Self::ImportDeclaration(_) => "ImportDeclaration".into(),
+            Self::TSRXImportDeclaration(_) => "TSRXImportDeclaration".into(),
+            Self::TSRXModuleDeclaration(_) => "TSRXModuleDeclaration".into(),
             Self::ImportSpecifier(i) => format!("ImportSpecifier({})", i.local.name).into(),
             Self::ExportSpecifier(e) => format!("ExportSpecifier({})", e.local.name()).into(),
             Self::ImportDefaultSpecifier(_) => "ImportDefaultSpecifier".into(),
@@ -550,6 +560,30 @@ impl<'a> AstKind<'a> {
             Self::JSXClosingFragment(_) => "JSXClosingFragment".into(),
             Self::JSXEmptyExpression(_) => "JSXEmptyExpression".into(),
             Self::JSXSpreadChild(_) => "JSXSpreadChild".into(),
+            Self::TSRXDynamicName(_) => "TSRXDynamicName".into(),
+            Self::TSRXShorthandAttribute(_) => "TSRXShorthandAttribute".into(),
+            Self::TSRXStyleElement(_) => "TSRXStyleElement".into(),
+            Self::TSRXScriptElement(_) => "TSRXScriptElement".into(),
+            Self::TSRXRawText(_) => "TSRXRawText".into(),
+            Self::TSRXTemplateComment(_) => "TSRXTemplateComment".into(),
+            Self::TSRXCodeBlock(_) => "TSRXCodeBlock".into(),
+            Self::TSRXElementStatement(_) => "TSRXElementStatement".into(),
+            Self::TSRXFunctionBody(_) => "TSRXFunctionBody".into(),
+            Self::TSRXEmptyClause(_) => "TSRXEmptyClause".into(),
+            Self::TSRXIfExpression(_) => "TSRXIfExpression".into(),
+            Self::TSRXElseClause(_) => "TSRXElseClause".into(),
+            Self::TSRXSwitchExpression(_) => "TSRXSwitchExpression".into(),
+            Self::TSRXSwitchCase(_) => "TSRXSwitchCase".into(),
+            Self::TSRXCaseBlock(_) => "TSRXCaseBlock".into(),
+            Self::TSRXTryExpression(_) => "TSRXTryExpression".into(),
+            Self::TSRXPendingClause(_) => "TSRXPendingClause".into(),
+            Self::TSRXCatchBody(_) => "TSRXCatchBody".into(),
+            Self::TSRXCatchClause(_) => "TSRXCatchClause".into(),
+            Self::TSRXCaseSetup(_) => "TSRXCaseSetup".into(),
+            Self::TSRXCaseRender(_) => "TSRXCaseRender".into(),
+            Self::TSRXForExpression(_) => "TSRXForExpression".into(),
+            Self::TSRXForIteration(_) => "TSRXForIteration".into(),
+            Self::TSRXRenderBlock(_) => "TSRXRenderBlock".into(),
             Self::JSXAttribute(_) => "JSXAttribute".into(),
             Self::JSXSpreadAttribute(_) => "JSXSpreadAttribute".into(),
             Self::JSXText(t) => format!("JSXText({})", t.value).into(),
@@ -786,6 +820,8 @@ impl GetAddress for MemberExpressionKind<'_> {
 pub enum ModuleDeclarationKind<'a> {
     /// An import declaration like `import foo from 'bar'`
     Import(&'a ImportDeclaration<'a>),
+    /// An import whose source resolves to a lexical submodule.
+    TSRXImport(&'a TSRXImportDeclaration<'a>),
     /// An export all declaration like `export * from 'foo'`
     ExportAll(&'a ExportAllDeclaration<'a>),
     /// An exported declaration like `export const foo = 1`
@@ -822,6 +858,7 @@ impl GetSpan for ModuleDeclarationKind<'_> {
     fn span(&self) -> Span {
         match self {
             Self::Import(decl) => decl.span,
+            Self::TSRXImport(decl) => decl.span,
             Self::ExportAll(decl) => decl.span,
             Self::Export(decl) => decl.span,
             Self::ExportNamed(decl) => decl.span,
@@ -838,6 +875,7 @@ impl GetAddress for ModuleDeclarationKind<'_> {
     fn address(&self) -> Address {
         match *self {
             Self::Import(decl) => decl.unstable_address(),
+            Self::TSRXImport(decl) => decl.unstable_address(),
             Self::ExportAll(decl) => decl.unstable_address(),
             Self::Export(decl) => decl.unstable_address(),
             Self::ExportNamed(decl) => decl.unstable_address(),

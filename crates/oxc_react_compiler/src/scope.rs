@@ -273,7 +273,9 @@ impl<'s, 'a> ScopeResolver<'s, 'a> {
             AstKind::CatchParameter(_) => return BindingKind::Let,
             AstKind::TSTypeAliasDeclaration(_) => return BindingKind::Local,
             AstKind::TSEnumDeclaration(_) => return BindingKind::Local,
-            AstKind::TSNamespaceDeclaration(_) => return BindingKind::Local,
+            AstKind::TSNamespaceDeclaration(_) | AstKind::TSRXModuleDeclaration(_) => {
+                return BindingKind::Local;
+            }
             AstKind::Function(_) => {
                 if flags.contains(SymbolFlags::Function) {
                     return BindingKind::Hoisted;
@@ -354,7 +356,9 @@ impl<'s, 'a> ScopeResolver<'s, 'a> {
             AstKind::CatchClause(_) | AstKind::CatchParameter(_) => DeclKind::CatchClause,
             AstKind::TSTypeAliasDeclaration(_) => DeclKind::TSTypeAliasDeclaration,
             AstKind::TSEnumDeclaration(_) => DeclKind::TSEnumDeclaration,
-            AstKind::TSNamespaceDeclaration(_) => DeclKind::TSModuleDeclaration,
+            AstKind::TSNamespaceDeclaration(_) | AstKind::TSRXModuleDeclaration(_) => {
+                DeclKind::TSModuleDeclaration
+            }
             _ => DeclKind::Unknown,
         }
     }
@@ -695,6 +699,9 @@ fn find_binding_identifier<'a>(kind: AstKind<'a>, name: &str) -> Option<&'a Bind
             (decl.id.name.as_str() == name).then_some(&decl.id)
         }
         AstKind::TSEnumDeclaration(decl) => (decl.id.name.as_str() == name).then_some(&decl.id),
+        AstKind::TSRXModuleDeclaration(decl) => {
+            decl.id.binding().filter(|id| id.name.as_str() == name)
+        }
         AstKind::TSNamespaceDeclaration(decl) => {
             (decl.id.name.as_str() == name).then_some(&decl.id)
         }

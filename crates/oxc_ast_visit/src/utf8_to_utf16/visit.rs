@@ -14,6 +14,21 @@ use crate::{VisitMut, walk_mut};
 use super::Utf8ToUtf16Converter;
 
 impl Utf8ToUtf16Converter<'_> {
+    pub(crate) fn convert_tsrx_for_iteration(&mut self, it: &mut TSRXForIteration<'_>) {
+        self.convert_offset(&mut it.span.start);
+        // The binding precedes the iterable in source order.
+        self.visit_variable_declaration(&mut it.binding);
+        self.visit_expression(&mut it.iterable);
+        if let Some(index) = &mut it.index {
+            self.visit_binding_identifier(index);
+        }
+        if let Some(key) = &mut it.key {
+            self.visit_expression(key);
+        }
+        self.visit_tsrx_render_block(&mut it.body);
+        self.convert_offset(&mut it.span.end);
+    }
+
     pub(crate) fn convert_formal_parameters(&mut self, params: &mut FormalParameters<'_>) {
         // Span of `FormalParameters` itself does not appear in ESTree AST,
         // and its span includes `TSThisParameter` in types like `Function`,

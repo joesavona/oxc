@@ -1432,6 +1432,32 @@ mod test {
     }
 
     #[test]
+    fn tsrx_module_dependencies_belong_to_their_own_file() {
+        let source = r"
+            import {url} from paths;
+            module paths {
+                import lib from './inner';
+                export const url = import.meta.url;
+                import('./later');
+            }
+            import './outer';
+        ";
+        let allocator = Allocator::default();
+        let parsed = Source::from_str(source, SourceType::tsrx(), &allocator).parse();
+        assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+        let record = parsed.module_record;
+        assert!(record.has_module_syntax);
+        assert_eq!(record.requested_modules.len(), 1);
+        assert!(record.requested_modules.contains_key("./outer"));
+        assert!(record.import_metas.is_empty());
+        assert!(record.dynamic_imports.is_empty());
+        assert!(record.local_export_entries.is_empty());
+
+        let tsx = Source::from_str(source, SourceType::tsx(), &allocator).parse();
+        assert!(!tsx.diagnostics.is_empty());
+    }
+
+    #[test]
     fn ts_module_declaration() {
         let allocator = Allocator::default();
         let source_type = SourceType::from_path(Path::new("module.ts")).unwrap();

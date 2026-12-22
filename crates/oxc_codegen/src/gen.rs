@@ -45,6 +45,7 @@ pub trait GenExpr: GetSpan {
 
 impl Gen for Program<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
+        p.is_tsrx = self.source_type.is_tsrx();
         p.is_jsx = self.source_type.is_jsx();
 
         // Allow for inserting comments to the top of the file.
@@ -105,12 +106,17 @@ impl Gen for Directive<'_> {
 
 impl Gen for Statement<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
+        if p.after_bare_element && !matches!(self, Self::ExpressionStatement(_)) {
+            p.after_bare_element = false;
+        }
         match self {
             // Most common statements first (based on parser order and frequency)
             Self::BlockStatement(stmt) => {
                 p.print_comments_at(stmt.span.start);
                 stmt.print(p, ctx);
             }
+            Self::TSRXElementStatement(stmt) => stmt.print(p, ctx),
+            Self::TSRXFunctionBody(body) => body.print(p, ctx),
             Self::ExpressionStatement(stmt) => stmt.print(p, ctx),
             Self::VariableDeclaration(decl) => {
                 p.print_comments_at(decl.span.start);
@@ -152,6 +158,7 @@ impl Gen for Statement<'_> {
             }
             Self::LabeledStatement(stmt) => stmt.print(p, ctx),
             Self::EmptyStatement(stmt) => stmt.print(p, ctx),
+            Self::TSRXImportDeclaration(decl) => decl.print(p, ctx),
             Self::ImportDeclaration(decl) => decl.print(p, ctx),
             Self::ExportDeclaration(decl) => decl.print(p, ctx),
             Self::ExportNamedDeclaration(decl) => decl.print(p, ctx),
@@ -162,6 +169,12 @@ impl Gen for Statement<'_> {
             Self::DebuggerStatement(stmt) => stmt.print(p, ctx),
             // TypeScript-specific (less common)
             Self::TSExternalModuleDeclaration(decl) => {
+                p.print_comments_at(decl.span.start);
+                p.print_indent();
+                decl.print(p, ctx);
+                p.print_soft_newline();
+            }
+            Self::TSRXModuleDeclaration(decl) => {
                 p.print_comments_at(decl.span.start);
                 p.print_indent();
                 decl.print(p, ctx);
@@ -216,8 +229,14 @@ impl Gen for ExpressionStatement<'_> {
             p.print_indent();
             p.add_source_mapping(self.span);
         }
+        let wrap = p.is_tsrx && {
+            let expr = self.expression.without_parentheses();
+            // A function already begins with a safe token. Adding parens
+            // could change Oxc's parenthesized-function hint (pife).
+            (std::mem::take(&mut p.after_bare_element) && !expr.is_function()) || expr.is_tsrx_tag()
+        };
         p.start_of_stmt = p.code_len();
-        p.print_expression(&self.expression);
+        p.wrap(wrap, |p| p.print_expression(&self.expression));
         p.print_semicolon_after_statement();
     }
 }
@@ -678,12 +697,7 @@ impl Gen for CatchClause<'_> {
         if let Some(param) = &self.param {
             p.print_soft_space();
             p.print_ascii_byte(b'(');
-            param.pattern.print(p, ctx);
-            if let Some(type_annotation) = &param.type_annotation {
-                p.print_colon();
-                p.print_soft_space();
-                type_annotation.print(p, ctx);
-            }
+            param.print(p, ctx);
             p.print_ascii_byte(b')');
         }
         p.print_soft_space();
@@ -836,6 +850,10 @@ impl Gen for Function<'_> {
 
 impl Gen for FunctionBody<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
+        if let Some(body) = self.as_tsrx_function_body() {
+            body.print(p, ctx);
+            return;
+        }
         let span_end = self.span.end;
         let comments_at_end = if span_end > 0 { p.get_comments(span_end - 1) } else { None };
         let single_line = if self.is_empty() {
@@ -930,122 +948,144 @@ impl Gen for FormalParameters<'_> {
 
 impl Gen for ImportDeclaration<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
-        p.print_comments_at(self.span.start);
-        p.print_indent();
-        p.add_source_mapping(self.span);
-        p.print_space_before_identifier();
-        p.print_str("import");
-        if self.import_kind.is_type() {
-            p.print_str(" type");
-        }
+        print_import_header(self.span, self.import_kind, p);
         if let Some(phase) = self.phase {
             p.print_hard_space();
             p.print_str(phase.as_str());
         }
         if let Some(specifiers) = &self.specifiers {
-            if specifiers.is_empty() {
-                p.print_soft_space();
-                p.print_str("{}");
-                p.print_soft_space();
-                p.print_str("from");
-                p.print_soft_space();
-                p.print_string_literal(&self.source, false);
-                if let Some(with_clause) = &self.with_clause {
-                    p.print_hard_space();
-                    with_clause.print(p, ctx);
-                }
-                p.print_semicolon_after_statement();
-                return;
-            }
-
-            let mut in_block = false;
-            for (index, specifier) in specifiers.iter().enumerate() {
-                match specifier {
-                    ImportDeclarationSpecifier::ImportDefaultSpecifier(spec) => {
-                        if in_block {
-                            p.print_soft_space();
-                            p.print_str("},");
-                            in_block = false;
-                        } else if index == 0 {
-                            p.print_hard_space();
-                        } else {
-                            p.print_comma();
-                            p.print_soft_space();
-                        }
-                        spec.local.print(p, ctx);
-                        if index == specifiers.len() - 1 {
-                            p.print_hard_space();
-                        }
-                    }
-                    ImportDeclarationSpecifier::ImportNamespaceSpecifier(spec) => {
-                        if in_block {
-                            p.print_soft_space();
-                            p.print_str("},");
-                            in_block = false;
-                        } else if index == 0 {
-                            p.print_soft_space();
-                        } else {
-                            p.print_comma();
-                            p.print_soft_space();
-                        }
-                        p.print_ascii_byte(b'*');
-                        p.print_soft_space();
-                        p.print_str("as ");
-                        spec.local.print(p, ctx);
-                        p.print_hard_space();
-                    }
-                    ImportDeclarationSpecifier::ImportSpecifier(spec) => {
-                        if in_block {
-                            p.print_comma();
-                            p.print_soft_space();
-                        } else {
-                            if index != 0 {
-                                p.print_comma();
-                            }
-                            in_block = true;
-                            p.print_soft_space();
-                            p.print_ascii_byte(b'{');
-                            p.print_soft_space();
-                        }
-
-                        if spec.import_kind.is_type() {
-                            p.print_str("type ");
-                        }
-
-                        let local_name = p.get_binding_identifier_name(&spec.local);
-                        let imported_name = get_module_export_name(&spec.imported, p);
-                        if matches!(spec.imported, ModuleExportName::StringLiteral(_))
-                            && imported_name == local_name
-                        {
-                            spec.local.print(p, ctx);
-                            continue;
-                        }
-                        spec.imported.print(p, ctx);
-                        if imported_name != local_name {
-                            p.print_soft_space();
-                            p.print_space_before_identifier();
-                            p.print_str("as");
-                            p.print_soft_space();
-                            spec.local.print(p, ctx);
-                        }
-                    }
-                }
-            }
-            if in_block {
-                p.print_soft_space();
-                p.print_ascii_byte(b'}');
-                p.print_soft_space();
-            }
-            p.print_str("from");
+            print_import_specifiers(specifiers, p, ctx);
         }
         p.print_soft_space();
         p.print_string_literal(&self.source, false);
         if let Some(with_clause) = &self.with_clause {
-            p.print_soft_space();
+            if self.specifiers.as_ref().is_some_and(|list| list.is_empty()) {
+                p.print_hard_space();
+            } else {
+                p.print_soft_space();
+            }
             with_clause.print(p, ctx);
         }
         p.print_semicolon_after_statement();
     }
+}
+
+impl Gen for TSRXImportDeclaration<'_> {
+    fn r#gen(&self, p: &mut Codegen, ctx: Context) {
+        print_import_header(self.span, self.import_kind, p);
+        print_import_specifiers(&self.specifiers, p, ctx);
+        self.source.print(p, ctx);
+        if let Some(clause) = &self.with_clause {
+            p.print_hard_space();
+            clause.print(p, ctx);
+        }
+        p.print_semicolon_after_statement();
+    }
+}
+
+fn print_import_header(span: Span, kind: ImportOrExportKind, p: &mut Codegen) {
+    p.print_comments_at(span.start);
+    p.print_indent();
+    p.add_source_mapping(span);
+    p.print_space_before_identifier();
+    p.print_str("import");
+    if kind.is_type() {
+        p.print_str(" type");
+    }
+}
+
+fn print_import_specifiers(
+    specifiers: &[ImportDeclarationSpecifier<'_>],
+    p: &mut Codegen,
+    ctx: Context,
+) {
+    if specifiers.is_empty() {
+        p.print_soft_space();
+        p.print_str("{}");
+        p.print_soft_space();
+        p.print_str("from");
+        return;
+    }
+
+    let mut in_block = false;
+    for (index, specifier) in specifiers.iter().enumerate() {
+        match specifier {
+            ImportDeclarationSpecifier::ImportDefaultSpecifier(spec) => {
+                if in_block {
+                    p.print_soft_space();
+                    p.print_str("},");
+                    in_block = false;
+                } else if index == 0 {
+                    p.print_hard_space();
+                } else {
+                    p.print_comma();
+                    p.print_soft_space();
+                }
+                spec.local.print(p, ctx);
+                if index == specifiers.len() - 1 {
+                    p.print_hard_space();
+                }
+            }
+            ImportDeclarationSpecifier::ImportNamespaceSpecifier(spec) => {
+                if in_block {
+                    p.print_soft_space();
+                    p.print_str("},");
+                    in_block = false;
+                } else if index == 0 {
+                    p.print_soft_space();
+                } else {
+                    p.print_comma();
+                    p.print_soft_space();
+                }
+                p.print_ascii_byte(b'*');
+                p.print_soft_space();
+                p.print_str("as ");
+                spec.local.print(p, ctx);
+                p.print_hard_space();
+            }
+            ImportDeclarationSpecifier::ImportSpecifier(spec) => {
+                if in_block {
+                    p.print_comma();
+                    p.print_soft_space();
+                } else {
+                    if index != 0 {
+                        p.print_comma();
+                    }
+                    in_block = true;
+                    p.print_soft_space();
+                    p.print_ascii_byte(b'{');
+                    p.print_soft_space();
+                }
+
+                if spec.import_kind.is_type() {
+                    p.print_str("type ");
+                }
+
+                let local_name = p.get_binding_identifier_name(&spec.local);
+                let imported_name = get_module_export_name(&spec.imported, p);
+                if matches!(spec.imported, ModuleExportName::StringLiteral(_))
+                    && imported_name == local_name
+                {
+                    spec.local.print(p, ctx);
+                    continue;
+                }
+                spec.imported.print(p, ctx);
+                if imported_name != local_name {
+                    p.print_soft_space();
+                    p.print_space_before_identifier();
+                    p.print_str("as");
+                    p.print_soft_space();
+                    spec.local.print(p, ctx);
+                }
+            }
+        }
+    }
+    if in_block {
+        p.print_soft_space();
+        p.print_ascii_byte(b'}');
+        p.print_soft_space();
+    }
+    p.print_str("from");
 }
 
 impl Gen for WithClause<'_> {
@@ -1107,6 +1147,7 @@ impl Gen for ExportDeclaration<'_> {
             Declaration::FunctionDeclaration(decl) => decl.print(p, ctx),
             Declaration::ClassDeclaration(decl) => decl.print(p, ctx),
             Declaration::TSExternalModuleDeclaration(decl) => decl.print(p, ctx),
+            Declaration::TSRXModuleDeclaration(decl) => decl.print(p, ctx),
             Declaration::TSNamespaceDeclaration(decl) => decl.print(p, ctx),
             Declaration::TSGlobalDeclaration(decl) => decl.print(p, ctx),
             Declaration::TSTypeAliasDeclaration(decl) => decl.print(p, ctx),
@@ -1399,8 +1440,19 @@ impl GenExpr for Expression<'_> {
             // Parenthesized
             Self::ParenthesizedExpression(e) => e.print_expr(p, precedence, ctx),
             // JSX (less common in typical JS code)
-            Self::JSXElement(el) => el.print(p, ctx),
-            Self::JSXFragment(fragment) => fragment.print(p, ctx),
+            Self::JSXElement(el) => {
+                p.wrap(p.is_tsrx && precedence >= Precedence::Equals, |p| el.print(p, ctx));
+            }
+            Self::JSXFragment(el) => {
+                p.wrap(p.is_tsrx && precedence >= Precedence::Equals, |p| el.print(p, ctx));
+            }
+            n @ match_tsrx_expression!(Self) => {
+                // Postfix syntax requires parens. Also protect / and < (even
+                // beyond a chain of higher-precedence binary expressions).
+                let wrap = precedence >= Precedence::Equals
+                    || (matches!(n, Self::CodeBlock(_)) && p.start_of_arrow_expr == p.code_len());
+                p.wrap(wrap, |p| n.to_tsrx_expression().print(p, ctx));
+            }
             // TypeScript (less common in runtime)
             Self::TSAsExpression(e) => e.print_expr(p, precedence, ctx),
             Self::TSSatisfiesExpression(e) => e.print_expr(p, precedence, ctx),
@@ -1481,7 +1533,7 @@ impl GenExpr for NumericLiteral<'_> {
             p.print_space_before_identifier();
             p.print_str("NaN");
         } else if value.is_infinite() {
-            let minify_as_expression = p.options.minify && !typescript;
+            let minify_as_expression = p.options.minify && !typescript && !p.is_tsrx;
             let wrap = (minify_as_expression && precedence >= Precedence::Multiply)
                 || (value.is_sign_negative() && precedence >= Precedence::Prefix);
             p.wrap(wrap, |p| {
@@ -2754,6 +2806,12 @@ impl Gen for JSXMemberExpression<'_> {
 impl Gen for JSXElementName<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
         match self {
+            Self::Dynamic(name) => {
+                p.add_source_mapping(name.span);
+                p.print_ascii_byte(b'{');
+                name.expression.print_expr(p, Precedence::Comma, Context::empty());
+                p.print_ascii_byte(b'}');
+            }
             Self::Identifier(identifier) => identifier.print(p, ctx),
             Self::IdentifierReference(identifier) => p.print_jsx_identifier_reference(identifier),
             Self::NamespacedName(namespaced_name) => namespaced_name.print(p, ctx),
@@ -2825,6 +2883,8 @@ impl Gen for JSXExpressionContainer<'_> {
 impl Gen for JSXAttributeValue<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
         match self {
+            Self::Style(el) => el.print(p, ctx),
+            Self::Script(el) => el.print(p, ctx),
             Self::Fragment(fragment) => fragment.print(p, ctx),
             Self::Element(el) => el.print(p, ctx),
             Self::StringLiteral(lit) => {
@@ -2870,40 +2930,105 @@ impl Gen for JSXSpreadAttribute<'_> {
 impl Gen for JSXAttributeItem<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
         match self {
+            Self::ShorthandAttribute(attr) => {
+                if p.get_identifier_reference_name(&attr.argument) != attr.name.as_str() {
+                    p.print_str(&attr.name);
+                    p.print_equal();
+                }
+                p.print_ascii_byte(b'{');
+                attr.argument.print(p, ctx);
+                p.add_source_mapping_end(attr.span);
+                p.print_ascii_byte(b'}');
+            }
             Self::Attribute(attr) => attr.print(p, ctx),
             Self::SpreadAttribute(spread_attr) => spread_attr.print(p, ctx),
         }
     }
 }
 
+fn print_jsx_opening(
+    open: &JSXOpeningElement<'_>,
+    self_closing: bool,
+    p: &mut Codegen,
+    ctx: Context,
+) {
+    p.add_source_mapping(open.span);
+    p.print_ascii_byte(b'<');
+    open.name.print(p, ctx);
+    if let Some(type_arguments) = &open.type_arguments {
+        type_arguments.print(p, ctx);
+    }
+    for attr in &open.attributes {
+        match attr {
+            JSXAttributeItem::Attribute(_) | JSXAttributeItem::ShorthandAttribute(_) => {
+                p.print_hard_space();
+            }
+            JSXAttributeItem::SpreadAttribute(_) => {
+                p.print_soft_space();
+            }
+        }
+        attr.print(p, ctx);
+    }
+    if self_closing {
+        p.print_soft_space();
+        p.print_ascii_byte(b'/');
+    }
+    p.print_ascii_byte(b'>');
+}
+
+impl Gen for JSXClosingElement<'_> {
+    fn r#gen(&self, p: &mut Codegen, ctx: Context) {
+        p.add_source_mapping(self.span);
+        p.print_str("</");
+        self.name.print(p, ctx);
+        p.print_ascii_byte(b'>');
+    }
+}
+
+fn print_raw_element(
+    open: &JSXOpeningElement<'_>,
+    content: Option<&TSRXRawText<'_>>,
+    closing: Option<&JSXClosingElement<'_>>,
+    p: &mut Codegen,
+    ctx: Context,
+) {
+    print_jsx_opening(open, closing.is_none(), p, ctx);
+    if let Some(text) = content {
+        p.add_source_mapping(text.span);
+        p.print_str(&text.value);
+    }
+    if let Some(tag) = closing {
+        tag.print(p, ctx);
+    }
+}
+
+impl Gen for TSRXStyleElement<'_> {
+    fn r#gen(&self, p: &mut Codegen, ctx: Context) {
+        print_raw_element(
+            &self.opening_element,
+            self.content.as_deref(),
+            self.closing_element.as_deref(),
+            p,
+            ctx,
+        );
+    }
+}
+
+impl Gen for TSRXScriptElement<'_> {
+    fn r#gen(&self, p: &mut Codegen, ctx: Context) {
+        print_raw_element(
+            &self.opening_element,
+            self.content.as_deref(),
+            self.closing_element.as_deref(),
+            p,
+            ctx,
+        );
+    }
+}
+
 impl Gen for JSXElement<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
-        // Opening element.
-        // Cannot `impl Gen for JSXOpeningElement` because it needs to know value of `self.closing_element`
-        // to determine whether to print a trailing `/`.
-        p.add_source_mapping(self.opening_element.span);
-        p.print_ascii_byte(b'<');
-        self.opening_element.name.print(p, ctx);
-        if let Some(type_arguments) = &self.opening_element.type_arguments {
-            type_arguments.print(p, ctx);
-        }
-        for attr in &self.opening_element.attributes {
-            match attr {
-                JSXAttributeItem::Attribute(_) => {
-                    p.print_hard_space();
-                }
-                JSXAttributeItem::SpreadAttribute(_) => {
-                    p.print_soft_space();
-                }
-            }
-            attr.print(p, ctx);
-        }
-        if self.closing_element.is_none() {
-            p.print_soft_space();
-            p.print_ascii_byte(b'/');
-        }
-        p.print_ascii_byte(b'>');
-
+        print_jsx_opening(&self.opening_element, self.closing_element.is_none(), p, ctx);
         // Children
         for child in &self.children {
             child.print(p, ctx);
@@ -2911,10 +3036,7 @@ impl Gen for JSXElement<'_> {
 
         // Closing element
         if let Some(closing_element) = &self.closing_element {
-            p.add_source_mapping(closing_element.span);
-            p.print_str("</");
-            closing_element.name.print(p, ctx);
-            p.print_ascii_byte(b'>');
+            closing_element.print(p, ctx);
         }
     }
 }
@@ -2951,8 +3073,13 @@ impl Gen for JSXSpreadChild<'_> {
 impl Gen for JSXChild<'_> {
     fn r#gen(&self, p: &mut Codegen, ctx: Context) {
         match self {
+            Self::TemplateComment(comment) => {
+                p.add_source_mapping(comment.span);
+                p.print_str(&comment.value);
+            }
             Self::Fragment(fragment) => fragment.print(p, ctx),
             Self::Element(el) => el.print(p, ctx),
+            n @ match_tsrx_expression!(Self) => n.to_tsrx_expression().print(p, ctx),
             Self::Spread(spread) => spread.print(p, ctx),
             Self::ExpressionContainer(expr_container) => expr_container.print(p, ctx),
             Self::Text(text) => text.print(p, ctx),
@@ -4166,6 +4293,35 @@ fn print_ts_module_attributes(attributes: &WithClause<'_>, p: &mut Codegen, ctx:
             p.print_soft_newline();
         }
     });
+}
+
+impl Gen for TSRXModuleDeclaration<'_> {
+    fn r#gen(&self, p: &mut Codegen, ctx: Context) {
+        p.print_str("module ");
+        let mut part = self;
+        loop {
+            match &part.id {
+                TSRXModuleName::BindingIdentifier(id) => id.print(p, ctx),
+                TSRXModuleName::StringLiteral(id) => p.print_string_literal(id, false),
+            }
+            match &part.body {
+                Some(TSRXModuleBody::TSRXModuleDeclaration(next)) => {
+                    p.print_ascii_byte(b'.');
+                    part = next;
+                }
+                Some(TSRXModuleBody::TSModuleBlock(block)) => {
+                    p.print_soft_space();
+                    block.print(p, ctx);
+                    break;
+                }
+                None => {
+                    p.print_semicolon();
+                    break;
+                }
+            }
+        }
+        p.needs_semicolon = false;
+    }
 }
 
 impl Gen for TSNamespaceDeclaration<'_> {

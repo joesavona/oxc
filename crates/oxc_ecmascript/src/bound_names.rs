@@ -81,6 +81,11 @@ impl<'a> BoundNames<'a> for Declaration<'a> {
             Declaration::VariableDeclaration(decl) => decl.bound_names(f),
             Declaration::FunctionDeclaration(func) => func.bound_names(f),
             Declaration::ClassDeclaration(decl) => decl.bound_names(f),
+            Declaration::TSRXModuleDeclaration(decl) => {
+                if let Some(id) = decl.id.binding() {
+                    f(id);
+                }
+            }
             _ => {}
         }
     }
@@ -132,6 +137,11 @@ impl<'a> BoundNames<'a> for ModuleDeclaration<'a> {
     fn bound_names<F: FnMut(&BindingIdentifier<'a>)>(&self, f: &mut F) {
         match self {
             ModuleDeclaration::ImportDeclaration(decl) => decl.bound_names(f),
+            ModuleDeclaration::TSRXImportDeclaration(decl) => {
+                for specifier in &decl.specifiers {
+                    f(specifier.local());
+                }
+            }
             ModuleDeclaration::ExportDeclaration(decl) => decl.bound_names(f),
             _ => {}
         }

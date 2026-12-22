@@ -273,3 +273,207 @@ fn test_eval() {
         assert!(!semantic.scoping().root_scope_flags().contains_direct_eval());
     }
 }
+
+#[test]
+fn template_key_and_fallback_resolve_against_different_scopes() {
+    use oxc_span::{GetSpan, SourceType};
+
+    let source = r#"
+        const item = rows;
+        const i = 0;
+        const label = prefix;
+        const view = <ul title="🦀">
+            @for (const { item } of item; index i; key item.id + label + i) {
+                const label = item.name;
+                <Row label={label} index={i} />
+            } @empty { <Fallback value={item} index={i} /> }
+            <After value={item} />
+        </ul>;
+    "#;
+    let tester = SemanticTester::new(source, SourceType::tsrx());
+    let semantic = tester.build();
+    let nodes = semantic.nodes();
+    let scoping = semantic.scoping();
+    let node = nodes
+        .iter()
+        .find_map(|node| match node.kind() {
+            AstKind::TSRXForExpression(node) => Some(node),
+            _ => None,
+        })
+        .unwrap();
+    let iteration = &node.iteration;
+    let key = iteration.key.as_ref().unwrap().span();
+
+    // A downstream compiler can label exactly the authored key, even with
+    // non-ASCII source preceding it and a fallback after it.
+    assert_eq!(key.source_text(source), "item.id + label + i");
+    let fallback = node.empty.as_ref().unwrap();
+    assert_eq!(node.span.end, fallback.span.end);
+    assert_eq!(iteration.body.setup.len(), 1);
+    assert!(iteration.body.render.is_some());
+
+    let id = iteration.scope_id.get().unwrap();
+    let item = scoping.get_binding(id, "item".into()).unwrap();
+    let index = iteration.index.as_ref().unwrap().symbol_id.get().unwrap();
+    let outer_item = scoping.get_root_binding("item".into()).unwrap();
+    let outer_index = scoping.get_root_binding("i".into()).unwrap();
+    let starts = |symbol| {
+        let mut offsets = scoping
+            .get_resolved_references(symbol)
+            .map(|r| nodes.get_node(r.node_id()).span().start as usize)
+            .collect::<Vec<_>>();
+        offsets.sort_unstable();
+        offsets
+    };
+    let pos = |text: &str| source.find(text).unwrap();
+    assert_eq!(starts(item), [key.start as usize, pos("item.name")]);
+    assert_eq!(starts(index), [pos("i) {"), pos("i} />")]);
+    assert_eq!(starts(outer_item), [pos("item; index"), pos("item} index"), pos("item} />")]);
+    // Setup declarations do not capture names in the header.
+    let outer_label = scoping.get_root_binding("label".into()).unwrap();
+    let body_label = scoping.get_binding(iteration.body.scope_id(), "label".into()).unwrap();
+    assert_eq!(starts(outer_label), [pos("label + i")]);
+    assert_eq!(starts(body_label), [pos("label} index")]);
+    assert_eq!(starts(outer_index), [pos("i} /> }")]);
+    assert_eq!(
+        scoping.scope_parent_id(fallback.body.scope_id.get().unwrap()),
+        scoping.scope_parent_id(id)
+    );
+}
+
+#[test]
+fn template_tag_and_shorthand_resolve_inside_the_render_block() {
+    use oxc_span::SourceType;
+
+    let source = "
+        const Tag = fallback;
+        const view = <main>
+            @for (const Tag of tags; index row) {
+                <{Tag} {row}>
+                    <script>Tag[row];</script>
+                    <style>Tag { color: red }</style>
+                    /* Tag[row] */
+                </{Tag}>
+            }
+        </main>;
+    ";
+    let tester = SemanticTester::new(source, SourceType::tsrx());
+    let semantic = tester.build();
+    let nodes = semantic.nodes();
+    let scoping = semantic.scoping();
+    let iteration = nodes.iter().find_map(|n| n.kind().as_tsrx_for_iteration()).unwrap();
+    let outer_tag = scoping.get_root_binding("Tag".into()).unwrap();
+    assert_eq!(scoping.get_resolved_references(outer_tag).count(), 0);
+    let tag = scoping.get_binding(iteration.scope_id(), "Tag".into()).unwrap();
+    let row = iteration.index.as_ref().unwrap().symbol_id();
+    let references = |symbol| {
+        scoping
+            .get_resolved_references(symbol)
+            .map(|r| {
+                nodes.get_node(r.node_id()).kind().as_identifier_reference().unwrap().span.start
+                    as usize
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(references(tag), [source.find("Tag}").unwrap(), source.rfind("Tag}").unwrap()]);
+    assert_eq!(references(row), [source.find("row}").unwrap()]);
+    let raw = nodes
+        .iter()
+        .filter_map(|n| n.kind().as_tsrx_raw_text())
+        .map(|text| {
+            assert_eq!(text.value, text.span.source_text(source));
+            text.value.as_str()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(raw, ["Tag[row];", "Tag { color: red }"]);
+}
+
+#[test]
+fn template_branches_preserve_source_and_binding_identity() {
+    use oxc_ast::ast::TSRXIfAlternate;
+    use oxc_span::SourceType;
+    let source = r#"
+        function Status(value) @{
+            const label = "🦀";
+            @try {
+                @if (value.visible) { const value = label; <i>{value}</i> }
+                @else if (value.ready) { @{ <b>{value}</b> } }
+                @else {}
+            } @pending {
+                @switch (value.kind) {
+                    @case "a": { const value = "a"; <u>{value}</u> }
+                    @default: { <p>{value}</p> }
+                }
+            } @catch ({value = retry, log = label}: Error, retry) {
+                const label = value;
+                <button onClick={retry}>{value}</button>
+            }
+        }"#;
+    let tester = SemanticTester::new(source, SourceType::tsrx());
+    let semantic = tester.build();
+    let scopes = semantic.scoping();
+    let nodes = semantic.nodes();
+    // Check where each use resolves, including after a sibling shadows it.
+    for (reference, declaration) in [
+        ("value.visible", "value)"),
+        ("label; <", "label ="),
+        ("value}</i>", "value = label"),
+        ("value}</b>", "value)"),
+        ("value.kind", "value)"),
+        ("value}</u>", "value = \"a\""),
+        ("value}</p>", "value)"),
+        ("value}</button>", "value = retry"),
+        ("retry}", "retry)"),
+        ("retry, log", "retry)"),
+        ("label}: Error", "label ="),
+    ] {
+        let start = source.find(reference).unwrap();
+        let id = nodes
+            .iter()
+            .find_map(|node| match node.kind() {
+                AstKind::IdentifierReference(n) if n.span.start as usize == start => {
+                    n.reference_id.get()
+                }
+                _ => None,
+            })
+            .unwrap();
+        let symbol = scopes.get_reference(id).symbol_id().unwrap();
+        assert_eq!(
+            scopes.symbol_span(symbol).start as usize,
+            source.find(declaration).unwrap(),
+            "{reference}"
+        );
+    }
+    let function = nodes
+        .iter()
+        .find_map(|n| if let AstKind::Function(f) = n.kind() { Some(f) } else { None })
+        .unwrap();
+    assert!(function.body.as_ref().unwrap().as_tsrx_function_body().is_some());
+    assert!(scopes.get_binding(function.scope_id.get().unwrap(), "label".into()).is_some());
+    let branch = nodes
+        .iter()
+        .find_map(|n| if let AstKind::TSRXIfExpression(b) = n.kind() { Some(b) } else { None })
+        .unwrap();
+    let clause = branch.alternate.as_ref().unwrap();
+    assert!(clause.span.source_text(source).starts_with("@else if"));
+    let TSRXIfAlternate::If(next) = &clause.body else { panic!() };
+    assert!(next.span.source_text(source).starts_with("if (value.ready)"));
+}
+
+#[test]
+fn template_boundaries_confine_declarations_and_jumps() {
+    for (source, errors) in [
+        ("function f(x) @{ const x = 0; }", true),
+        ("function f(x) @{ @{ const x = 0; } }", false),
+        ("@try {} @catch(e, e) {}", true),
+        ("@try {} @catch(e, reset) {const reset = 1;}", true),
+        ("@try {} @catch(e, reset) {@{const reset = 1;}}", false),
+        ("out: while (ok) { use(@if(ok) { break out; }); }", true),
+        ("@if(ok) { out: while (ok) { break out; } }", false),
+        ("@{ var x; }", true),
+        ("function f() @{ var x; @{ function g(){ var x; } } }", false),
+    ] {
+        let tester = SemanticTester::new(source, oxc_span::SourceType::tsrx());
+        assert_eq!(!tester.build_with_errors().diagnostics.is_empty(), errors, "{source}");
+    }
+}

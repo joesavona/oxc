@@ -5,7 +5,10 @@ use serde::{Deserialize, Serialize};
 
 use oxc_ast::{
     AstKind,
-    ast::{Expression, JSXAttributeItem, JSXAttributeValue, JSXChild, JSXElement},
+    ast::{
+        Expression, JSXAttributeItem, JSXAttributeValue, JSXChild, JSXElement,
+        match_tsrx_expression,
+    },
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_ecmascript::{StringToNumber, ToInt32};
@@ -287,6 +290,9 @@ impl LabelHasAssociatedControl {
                 self.label_attributes.binary_search(&attr_name.into()).is_ok()
                     && has_attribute_value(attr.value.as_ref(), true)
             }
+            JSXAttributeItem::ShorthandAttribute(a) => {
+                self.label_attributes.iter().any(|name| name.as_str() == a.name.as_str())
+            }
             JSXAttributeItem::SpreadAttribute(_) => true,
         })
     }
@@ -336,7 +342,10 @@ impl LabelHasAssociatedControl {
 
                 false
             }
-            JSXChild::Text(_) | JSXChild::Spread(_) => false,
+            match_tsrx_expression!(JSXChild) => node
+                .to_tsrx_expression()
+                .any_render_output(|child| self.search_for_nested_control(child, depth + 1, ctx)),
+            JSXChild::Text(_) | JSXChild::TemplateComment(_) | JSXChild::Spread(_) => false,
         }
     }
 
@@ -384,7 +393,10 @@ impl LabelHasAssociatedControl {
 
                 false
             }
-            JSXChild::Spread(_) => false,
+            match_tsrx_expression!(JSXChild) => node
+                .to_tsrx_expression()
+                .any_render_output(|child| self.search_for_accessible_label(child, depth + 1, ctx)),
+            JSXChild::TemplateComment(_) | JSXChild::Spread(_) => false,
         }
     }
 }

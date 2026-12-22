@@ -85,6 +85,11 @@ pub fn get_source_type(
         Some("dts") => SourceType::d_ts(),
         _ => SourceType::from_path(filename).unwrap_or_default(),
     };
+    apply_source_type_override(ty, source_type)
+}
+
+/// Apply a Node API `sourceType` option while retaining the selected language.
+pub fn apply_source_type_override(ty: SourceType, source_type: Option<&str>) -> SourceType {
     match source_type {
         Some("script") => ty.with_script(true),
         Some("module") => ty.with_module(true),

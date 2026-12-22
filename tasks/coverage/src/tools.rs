@@ -278,7 +278,8 @@ fn run_semantic(
 ) -> TestResult {
     let mut driver = Driver {
         path: path.to_path_buf(),
-        transform: Some(options.unwrap_or_else(get_default_transformer_options)),
+        transform: (!source_type.is_tsrx())
+            .then(|| options.unwrap_or_else(get_default_transformer_options)),
         check_semantic: true,
         ..Driver::default()
     };
@@ -642,7 +643,7 @@ pub fn run_transformer_typescript(files: &[TypeScriptFile]) -> Vec<CoverageResul
 pub fn run_transformer_misc(files: &[MiscFile]) -> Vec<CoverageResult> {
     files
         .par_iter()
-        .filter(|f| !f.should_fail)
+        .filter(|f| !f.should_fail && !f.source_type.is_tsrx())
         .map(|f| {
             let result = run_transformer(&f.code, f.source_type, &f.path, None);
             CoverageResult { path: f.path.clone(), should_fail: false, result }
@@ -1034,4 +1035,27 @@ fn parse_estree_json_blocks<'a>(content: &'a str, section_key: &str) -> Vec<&'a 
             if key == section_key { Some(json) } else { None }
         })
         .collect()
+}
+
+#[test]
+fn template_scope_order_does_not_change_utf16_locations() {
+    use oxc::{
+        ast::ast::{Expression, JSXChild, Statement},
+        span::GetSpan,
+    };
+
+    let source = "<>@for (const [é = '🦀'] of rows; key é) {} @empty {}</>";
+    let allocator = Allocator::default();
+    let parsed = Source::from_str(source, SourceType::tsrx(), &allocator).parse();
+    assert!(parsed.diagnostics.is_empty());
+    let mut program = parsed.program;
+    Utf8ToUtf16::new(source).convert_program_with_ascending_order_checks(&mut program);
+
+    let Statement::TSRXElementStatement(stmt) = &program.body[0] else { panic!() };
+    let Expression::JSXFragment(fragment) = &stmt.element else { panic!() };
+    let JSXChild::For(node) = &fragment.children[0] else { panic!() };
+    let key = node.iteration.key.as_ref().unwrap();
+    let expected = source[..source.find("é)").unwrap()].encode_utf16().count();
+    assert_eq!(key.span().start as usize, expected);
+    assert_eq!(key.span().size(), 1);
 }

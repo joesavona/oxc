@@ -488,6 +488,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             TSNamespaceDeclarationKind::Namespace
         } else {
             self.expect(Kind::Module);
+            if self.source_type.is_tsrx() && !self.ctx.has_ambient() {
+                return Declaration::TSRXModuleDeclaration(
+                    self.parse_tsrx_module_declaration(start, modifiers),
+                );
+            }
             if self.at(Kind::Str) {
                 return Declaration::TSExternalModuleDeclaration(
                     self.parse_ambient_external_module_declaration(start, modifiers),
@@ -499,6 +504,68 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         Declaration::TSNamespaceDeclaration(
             self.parse_module_or_namespace_declaration(start, kind, modifiers, id),
         )
+    }
+
+    fn parse_tsrx_module_declaration(
+        &mut self,
+        start: u32,
+        modifiers: &Modifiers,
+    ) -> ArenaBox<'a, TSRXModuleDeclaration<'a>> {
+        self.verify_modifiers(
+            modifiers,
+            ModifierKinds::none(),
+            true,
+            diagnostics::modifier_cannot_be_used_here,
+        );
+        let id = if self.at(Kind::Str) {
+            TSRXModuleName::StringLiteral(self.parse_known_literal_string())
+        } else {
+            TSRXModuleName::BindingIdentifier(self.parse_binding_identifier())
+        };
+        // parse_ts_module_block excludes static imports and exports from the
+        // entry's module record. Discard nested import() and import.meta too.
+        let record = &self.module_record_builder;
+        let has_module_syntax = record.has_module_syntax();
+        let (imports, metas) = (record.dynamic_imports_len(), record.import_metas_len());
+        let module = self.context_remove(Context::Await, |p| p.parse_tsrx_module(start, id));
+        self.module_record_builder.truncate_expression_records(imports, metas);
+        if !has_module_syntax {
+            self.module_record_builder.unset_module_syntax();
+        }
+        module
+    }
+
+    fn parse_tsrx_module(
+        &mut self,
+        start: u32,
+        id: TSRXModuleName<'a>,
+    ) -> ArenaBox<'a, TSRXModuleDeclaration<'a>> {
+        let body = match &id {
+            TSRXModuleName::BindingIdentifier(_) if self.eat(Kind::Dot) => {
+                let part = self.parse_namespace_segment();
+                let inner = self
+                    .parse_tsrx_module(part.span.start, TSRXModuleName::BindingIdentifier(part));
+                Some(TSRXModuleBody::TSRXModuleDeclaration(inner))
+            }
+            TSRXModuleName::StringLiteral(_) if !self.at(Kind::LCurly) => {
+                self.asi();
+                None
+            }
+            _ => {
+                let block = self.parse_ts_module_block(false);
+                Some(TSRXModuleBody::TSModuleBlock(self.alloc(block)))
+            }
+        };
+        TSRXModuleDeclaration::boxed(self.end_span(start), id, body, self)
+    }
+
+    fn parse_namespace_segment(&mut self) -> BindingIdentifier<'a> {
+        if self.cur_kind().is_identifier_name() {
+            let (span, name) = self.parse_identifier_kind(Kind::Ident);
+            BindingIdentifier::new(span, name, self)
+        } else {
+            self.unexpected()
+        }
     }
 
     fn parse_ambient_external_module_declaration(
@@ -657,12 +724,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     ) -> ArenaBox<'a, TSNamespaceDeclaration<'a>> {
         let body = if self.eat(Kind::Dot) {
             let start = self.cur_start();
-            let id = if self.cur_kind().is_identifier_name() {
-                let (span, name) = self.parse_identifier_kind(Kind::Ident);
-                BindingIdentifier::new(span, name, self)
-            } else {
-                self.unexpected()
-            };
+            let id = self.parse_namespace_segment();
             let decl =
                 self.parse_module_or_namespace_declaration(start, kind, &Modifiers::empty(), id);
             TSNamespaceDeclarationBody::TSNamespaceDeclaration(decl)

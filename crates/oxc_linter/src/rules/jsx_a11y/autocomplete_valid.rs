@@ -176,7 +176,9 @@ impl Rule for AutocompleteValid {
             };
             let attr = match autocomplete_prop {
                 JSXAttributeItem::Attribute(attr) => attr,
-                JSXAttributeItem::SpreadAttribute(_) => return,
+                JSXAttributeItem::ShorthandAttribute(_) | JSXAttributeItem::SpreadAttribute(_) => {
+                    return;
+                }
             };
             let Some(JSXAttributeValue::StringLiteral(autocomplete_values)) = &attr.value else {
                 return;

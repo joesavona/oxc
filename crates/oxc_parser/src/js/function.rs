@@ -29,6 +29,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     pub(crate) fn parse_function_body(&mut self) -> ArenaBox<'a, FunctionBody<'a>> {
+        if self.at_tsrx_function_body() {
+            return self.parse_tsrx_function_body();
+        }
         let start = self.cur_start();
         let opening_span = self.cur_token().span();
         self.expect(Kind::LCurly);
@@ -44,10 +47,13 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         // may become.
         let cover_depth = std::mem::replace(&mut self.state.cover_depth, 0);
 
-        let (directives, statements) =
-            self.context(Context::Return, Context::TopLevel | Context::Decorator, |p| {
+        let (directives, statements) = self.context(
+            Context::Return,
+            Context::TopLevel | Context::Decorator | Context::TSRXBracketed,
+            |p| {
                 p.parse_directives_and_statements(/* in_ts_namespace_body */ false)
-            });
+            },
+        );
 
         self.state.cover_depth = cover_depth;
 
@@ -235,8 +241,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let optional = self.is_ts && self.eat(Kind::Question);
         let type_annotation = self.parse_ts_type_annotation();
         let init = if self.eat(Kind::Eq) {
-            let init =
-                self.context_add(Context::In, ParserImpl::parse_assignment_expression_or_higher);
+            let init = self.context_add(
+                Context::In | Context::TSRXBracketed,
+                ParserImpl::parse_assignment_expression_or_higher,
+            );
             if optional {
                 self.error(diagnostics::a_parameter_cannot_have_question_mark_and_initializer(
                     pattern.span(),
@@ -300,8 +308,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
         // Now parse the initializer if present
         let init = if self.eat(Kind::Eq) {
-            let init =
-                self.context_add(Context::In, ParserImpl::parse_assignment_expression_or_higher);
+            let init = self.context_add(
+                Context::In | Context::TSRXBracketed,
+                ParserImpl::parse_assignment_expression_or_higher,
+            );
             if optional {
                 self.error(diagnostics::a_parameter_cannot_have_question_mark_and_initializer(
                     pattern.span(),
@@ -376,7 +386,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let type_parameters = self.parse_ts_type_parameters();
         let (this_param, params) = self.parse_formal_parameters(func_kind, param_kind);
         let return_type = if self.is_ts { self.parse_ts_return_type_annotation() } else { None };
-        let body = if self.at(Kind::LCurly) || func_kind == FunctionKind::Expression {
+        let body = if self.at(Kind::LCurly)
+            || self.at_tsrx_function_body()
+            || func_kind == FunctionKind::Expression
+        {
             Some(self.parse_function_body())
         } else {
             None

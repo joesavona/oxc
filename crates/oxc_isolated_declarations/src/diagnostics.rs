@@ -159,3 +159,9 @@ pub fn type_containing_private_name(name: &str, span: Span) -> OxcDiagnostic {
     ))
     .with_label(span)
 }
+
+#[cold]
+pub fn tsrx_requires_lowering(span: Span) -> OxcDiagnostic {
+    OxcDiagnostic::error("Lower TSRX to TSX and emit declarations for each output module.")
+        .with_label(span)
+}

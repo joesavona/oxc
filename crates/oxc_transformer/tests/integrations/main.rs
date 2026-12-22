@@ -53,3 +53,20 @@ pub(crate) fn test_with_source_type(
         .code;
     Ok(code)
 }
+
+#[test]
+fn rejecting_unlowered_tsrx_preserves_the_program() {
+    let allocator = Allocator::default();
+    let source = "const view: View = <p>@for (const x of xs; key x.id) { <Row /> }</p>;";
+    let mut program = Source::from_str(source, SourceType::tsrx(), &allocator).parse().program;
+    let scoping = SemanticBuilder::new().build(&program).semantic.into_scoping();
+    let scope_count = scoping.scopes_len();
+    let original = Codegen::new().build(&program).code;
+
+    let result =
+        Transformer::new(&allocator, Path::new("view.tsrx"), &TransformOptions::enable_all())
+            .build_with_scoping(scoping, &mut program);
+    assert_eq!(result.diagnostics.len(), 1);
+    assert_eq!(result.scoping.scopes_len(), scope_count);
+    assert_eq!(Codegen::new().build(&program).code, original);
+}

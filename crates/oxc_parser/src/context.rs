@@ -58,6 +58,10 @@ bitflags! {
         /// or a class field initializer. Arrow functions inherit this from their
         /// surrounding context, and class bodies are transparent to it.
         const NewTarget = 1 << 8;
+
+        /// Inside a bracket opened since this statement began. After a
+        /// template control directive, / and < can only be operators here.
+        const TSRXBracketed = 1 << 9;
     }
 }
 

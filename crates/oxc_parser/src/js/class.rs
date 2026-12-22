@@ -109,7 +109,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             });
             self.error(diagnostics::classes_can_only_extend_single_class(span));
         }
-        let body = self.parse_class_body();
+        let body = self.with_tsrx_brackets(true, Self::parse_class_body);
 
         let allowed = if self.is_ts {
             ModifierKinds::new([ModifierKind::Declare, ModifierKind::Abstract])
@@ -206,6 +206,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let mut extends = BufferedVec::new(ArenaVec::new_in(self));
         loop {
             let start = self.cur_start();
+            if self.at_tsrx_expression() {
+                self.set_unexpected();
+                break;
+            }
             let extend = self.parse_lhs_expression_or_higher();
             if self.fatal_error.is_some() {
                 break;
@@ -431,7 +435,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     fn parse_class_static_block(&mut self, start: u32) -> ClassElement<'a> {
         let block = self.context(
             Context::In | Context::Await | Context::NewTarget,
-            Context::Yield | Context::Return,
+            Context::Yield | Context::Return | Context::TSRXBracketed,
             Self::parse_block,
         );
         ClassElement::new_static_block(self.end_span(start), block.body, self)

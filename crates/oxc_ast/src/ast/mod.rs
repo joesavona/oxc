@@ -182,12 +182,18 @@ pub(crate) mod js;
 pub(crate) mod jsx;
 pub(crate) mod literal;
 pub(crate) mod ts;
+pub(crate) mod tsrx;
+pub(crate) mod tsrx_elements;
+pub(crate) mod tsrx_modules;
 
 pub use comment::*;
 pub use js::*;
 pub use jsx::*;
 pub use literal::*;
 pub use ts::*;
+pub use tsrx::*;
+pub use tsrx_elements::*;
+pub use tsrx_modules::*;
 
 // `match_*!` macros are `#[macro_export]`ed at the crate root.
 // Re-export them here so they're also available via `crate::ast` (e.g. `use crate::ast::*`).

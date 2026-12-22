@@ -8,7 +8,7 @@ use oxc::{
     semantic::SemanticBuilder,
     span::SourceType,
 };
-use oxc_napi::{Comment, NapiSource, OxcError, convert_utf8_to_utf16, get_source_type};
+use oxc_napi::{Comment, NapiSource, OxcError, convert_utf8_to_utf16};
 
 #[cfg(not(feature = "tokens"))]
 use oxc::parser::config::NoTokensParserConfig;
@@ -173,8 +173,7 @@ fn parse_with_return(
     options: &mut Option<ParserOptions>,
 ) -> ParseResult {
     let options = &*options.get_or_insert_default();
-    let source_type =
-        get_source_type(filename, options.lang.as_deref(), options.source_type.as_deref());
+    let source_type = options.source_type_for(filename);
     let ast_type = get_ast_type(source_type, options);
     let ranges = options.range.unwrap_or(false);
 

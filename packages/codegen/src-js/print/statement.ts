@@ -1,5 +1,6 @@
 // Statements.
 
+import { printTemplateBody } from "./tsrx.ts";
 import { debugAssert, typeAssertIs } from "../asserts.ts";
 import { printAssignmentTarget } from "./assignment_target.ts";
 import { printBindingPattern } from "./binding_pattern.ts";
@@ -39,6 +40,7 @@ import {
   printTSEnumDeclaration,
   printTSImportEqualsDeclaration,
   printTSInterfaceDeclaration,
+  printTSRXModuleDeclaration,
   printTSModuleDeclaration,
   printTSTypeAliasDeclaration,
   printTypeAnnotation,
@@ -170,6 +172,9 @@ function printDirective(stmt: ESTree.Directive, state: State): void {
  * @param state - Printer state
  */
 export function printStatement(node: ESTree.Statement, state: State): void {
+  if (TS && state.afterBareElement && node.type !== "ExpressionStatement") {
+    state.afterBareElement = false;
+  }
   // Arms are ordered roughly in order of most common nodes.
   // V8 turns this into (essentially) as chain of `if ... else if ... else if...`,
   // so making common nodes short-circuit early is a large perf boost.
@@ -182,6 +187,17 @@ export function printStatement(node: ESTree.Statement, state: State): void {
       printVariableDeclaration(node, state, CTX_NONE);
       write(state, ";\n", CAT_OTHER);
       break;
+    /* IF TS */
+    case "TSRXElementStatement":
+      printIndent(state);
+      printExpression(node.element, state, PREC_LOWEST, CTX_NONE);
+      write(state, node.terminated ? ";\n" : "\n", CAT_OTHER);
+      state.afterBareElement = !node.terminated;
+      break;
+    case "TSRXFunctionBody":
+      printTemplateBody(node, state);
+      break;
+    /* END_IF */
     case "BlockStatement":
       printIndent(state);
       printBlockStatement(node, state);
@@ -264,6 +280,9 @@ export function printStatement(node: ESTree.Statement, state: State): void {
       printIndent(state);
       writeWithMap(state, ";\n", CAT_OTHER, node.start, node.end, node);
       break;
+    /* IF TS */
+    case "TSRXImportDeclaration":
+    /* END_IF */
     case "ImportDeclaration":
       printImportDeclaration(node, state);
       break;
@@ -290,6 +309,11 @@ export function printStatement(node: ESTree.Statement, state: State): void {
       writeWithMap(state, "debugger;\n", CAT_OTHER, node.start, node.end, node);
       break;
     /* IF TS */
+    case "TSRXModuleDeclaration":
+      printIndent(state);
+      printTSRXModuleDeclaration(node, state);
+      write(state, "\n", CAT_OTHER);
+      break;
     case "TSModuleDeclaration":
       printIndent(state);
       printTSModuleDeclaration(node, state);
@@ -361,8 +385,24 @@ function printExpressionStatement(node: ESTree.ExpressionStatement, state: State
   const mapsIndent = state.indentLevel > 0 || state.pendingIndentAsSpace;
   printIndent(state);
   if (mapsIndent) markMapStart(state, node.start, node.end, node);
-  state.last = CAT_START_OF_STMT;
+  let wrap = false;
+  if (TS && state.isTsrx) {
+    let e = node.expression;
+    while (e.type === "ParenthesizedExpression") e = e.expression;
+    wrap =
+      (state.afterBareElement
+        && e.type !== "FunctionExpression"
+        && e.type !== "ArrowFunctionExpression")
+      || e.type === "JSXElement"
+      || e.type === "JSXFragment"
+      || e.type === "TSRXStyleElement"
+      || e.type === "TSRXScriptElement";
+    state.afterBareElement = false;
+  }
+  if (wrap) write(state, "(", CAT_OTHER);
+  else state.last = CAT_START_OF_STMT;
   printExpression(node.expression, state, PREC_LOWEST, CTX_NONE);
+  if (wrap) write(state, ")", CAT_CLOSE_BRACKET);
   write(state, ";\n", CAT_OTHER);
 }
 

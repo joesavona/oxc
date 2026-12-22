@@ -1199,6 +1199,176 @@ impl<'a> Expression<'a> {
         ))
     }
 
+    /// Build an [`Expression::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build an [`Expression::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build an [`Expression::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build an [`Expression::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build an [`Expression::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`Expression::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build an [`Expression::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`Expression::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
     /// Build an [`Expression::ComputedMemberExpression`].
     ///
     /// This node contains a [`ComputedMemberExpression`] that will be stored in the memory arena.
@@ -2724,6 +2894,176 @@ impl<'a> ArrayExpressionElement<'a> {
         ))
     }
 
+    /// Build an [`ArrayExpressionElement::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build an [`ArrayExpressionElement::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build an [`ArrayExpressionElement::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build an [`ArrayExpressionElement::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build an [`ArrayExpressionElement::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`ArrayExpressionElement::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build an [`ArrayExpressionElement::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`ArrayExpressionElement::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
     /// Build an [`ArrayExpressionElement::ComputedMemberExpression`].
     ///
     /// This node contains a [`ComputedMemberExpression`] that will be stored in the memory arena.
@@ -4206,6 +4546,176 @@ impl<'a> PropertyKey<'a> {
             span,
             name,
             arguments,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`PropertyKey::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build a [`PropertyKey::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build a [`PropertyKey::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build a [`PropertyKey::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build a [`PropertyKey::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`PropertyKey::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build a [`PropertyKey::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`PropertyKey::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
             builder.builder(),
         ))
     }
@@ -6087,6 +6597,176 @@ impl<'a> Argument<'a> {
             span,
             name,
             arguments,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`Argument::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build an [`Argument::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build an [`Argument::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build an [`Argument::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build an [`Argument::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`Argument::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build an [`Argument::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`Argument::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
             builder.builder(),
         ))
     }
@@ -8681,6 +9361,55 @@ impl<'a> Statement<'a> {
         ))
     }
 
+    /// Build a [`Statement::TSRXFunctionBody`].
+    ///
+    /// This node contains a [`TSRXFunctionBody`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `directives`
+    /// * `setup`
+    /// * `render`
+    #[inline]
+    pub fn new_tsrx_function_body(
+        span: Span,
+        directives: impl IntoIn<'a, ArenaVec<'a, Directive<'a>>>,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXFunctionBody(TSRXFunctionBody::boxed(
+            span,
+            directives,
+            setup,
+            render,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`Statement::TSRXElementStatement`].
+    ///
+    /// This node contains a [`TSRXElementStatement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `element`: An element, fragment, raw style or raw script.
+    /// * `terminated`: In single-statement position the element may consume a semicolon.
+    #[inline]
+    pub fn new_tsrx_element_statement(
+        span: Span,
+        element: Expression<'a>,
+        terminated: bool,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXElementStatement(TSRXElementStatement::boxed(
+            span,
+            element,
+            terminated,
+            builder.builder(),
+        ))
+    }
+
     /// Build a [`Statement::VariableDeclaration`].
     ///
     /// This node contains a [`VariableDeclaration`] that will be stored in the memory arena.
@@ -9261,6 +9990,50 @@ impl<'a> Statement<'a> {
         ))
     }
 
+    /// Build a [`Statement::TSRXModuleDeclaration`].
+    ///
+    /// This node contains a [`TSRXModuleDeclaration`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    #[inline]
+    pub fn new_tsrx_module_declaration(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXModuleDeclaration(TSRXModuleDeclaration::boxed(span, id, body, builder.builder()))
+    }
+
+    /// Build a [`Statement::TSRXModuleDeclaration`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXModuleDeclaration`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    /// * `scope_id`
+    #[inline]
+    pub fn new_tsrx_module_declaration_with_scope_id(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXModuleDeclaration(TSRXModuleDeclaration::boxed_with_scope_id(
+            span,
+            id,
+            body,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
     /// Build a [`Statement::ImportDeclaration`].
     ///
     /// This node contains an [`ImportDeclaration`] that will be stored in the memory arena.
@@ -9442,6 +10215,35 @@ impl<'a> Statement<'a> {
         Self::TSNamespaceExportDeclaration(TSNamespaceExportDeclaration::boxed(
             span,
             id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`Statement::TSRXImportDeclaration`].
+    ///
+    /// This node contains a [`TSRXImportDeclaration`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `specifiers`: An empty vector represents an explicitly empty named import.
+    /// * `source`: Resolves to the submodule in the enclosing lexical environment.
+    /// * `with_clause`: The optional import attributes as authored.
+    /// * `import_kind`: Distinguishes type-only imports.
+    #[inline]
+    pub fn new_tsrx_import_declaration(
+        span: Span,
+        specifiers: impl IntoIn<'a, ArenaVec<'a, ImportDeclarationSpecifier<'a>>>,
+        source: IdentifierReference<'a>,
+        with_clause: Option<ArenaBox<'a, WithClause<'a>>>,
+        import_kind: ImportOrExportKind,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXImportDeclaration(TSRXImportDeclaration::boxed(
+            span,
+            specifiers,
+            source,
+            with_clause,
+            import_kind,
             builder.builder(),
         ))
     }
@@ -10152,6 +10954,50 @@ impl<'a> Declaration<'a> {
             id,
             module_reference,
             import_kind,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`Declaration::TSRXModuleDeclaration`].
+    ///
+    /// This node contains a [`TSRXModuleDeclaration`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    #[inline]
+    pub fn new_tsrx_module_declaration(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXModuleDeclaration(TSRXModuleDeclaration::boxed(span, id, body, builder.builder()))
+    }
+
+    /// Build a [`Declaration::TSRXModuleDeclaration`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXModuleDeclaration`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    /// * `scope_id`
+    #[inline]
+    pub fn new_tsrx_module_declaration_with_scope_id(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXModuleDeclaration(TSRXModuleDeclaration::boxed_with_scope_id(
+            span,
+            id,
+            body,
+            scope_id,
             builder.builder(),
         ))
     }
@@ -11681,6 +12527,176 @@ impl<'a> ForStatementInit<'a> {
             span,
             name,
             arguments,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`ForStatementInit::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build a [`ForStatementInit::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build a [`ForStatementInit::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build a [`ForStatementInit::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build a [`ForStatementInit::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`ForStatementInit::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build a [`ForStatementInit::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`ForStatementInit::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
             builder.builder(),
         ))
     }
@@ -14814,6 +15830,176 @@ impl<'a> ArrowFunctionBody<'a> {
         ))
     }
 
+    /// Build an [`ArrowFunctionBody::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build an [`ArrowFunctionBody::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build an [`ArrowFunctionBody::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build an [`ArrowFunctionBody::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build an [`ArrowFunctionBody::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`ArrowFunctionBody::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build an [`ArrowFunctionBody::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`ArrowFunctionBody::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
     /// Build an [`ArrowFunctionBody::ComputedMemberExpression`].
     ///
     /// This node contains a [`ComputedMemberExpression`] that will be stored in the memory arena.
@@ -16076,6 +17262,35 @@ impl<'a> ModuleDeclaration<'a> {
         Self::TSNamespaceExportDeclaration(TSNamespaceExportDeclaration::boxed(
             span,
             id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`ModuleDeclaration::TSRXImportDeclaration`].
+    ///
+    /// This node contains a [`TSRXImportDeclaration`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `specifiers`: An empty vector represents an explicitly empty named import.
+    /// * `source`: Resolves to the submodule in the enclosing lexical environment.
+    /// * `with_clause`: The optional import attributes as authored.
+    /// * `import_kind`: Distinguishes type-only imports.
+    #[inline]
+    pub fn new_tsrx_import_declaration(
+        span: Span,
+        specifiers: impl IntoIn<'a, ArenaVec<'a, ImportDeclarationSpecifier<'a>>>,
+        source: IdentifierReference<'a>,
+        with_clause: Option<ArenaBox<'a, WithClause<'a>>>,
+        import_kind: ImportOrExportKind,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXImportDeclaration(TSRXImportDeclaration::boxed(
+            span,
+            specifiers,
+            source,
+            with_clause,
+            import_kind,
             builder.builder(),
         ))
     }
@@ -18202,6 +19417,176 @@ impl<'a> ExportDefaultDeclarationKind<'a> {
         ))
     }
 
+    /// Build an [`ExportDefaultDeclarationKind::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build an [`ExportDefaultDeclarationKind::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build an [`ExportDefaultDeclarationKind::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build an [`ExportDefaultDeclarationKind::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build an [`ExportDefaultDeclarationKind::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`ExportDefaultDeclarationKind::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build an [`ExportDefaultDeclarationKind::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build an [`ExportDefaultDeclarationKind::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
     /// Build an [`ExportDefaultDeclarationKind::ComputedMemberExpression`].
     ///
     /// This node contains a [`ComputedMemberExpression`] that will be stored in the memory arena.
@@ -18954,6 +20339,22 @@ impl<'a> JSXElementName<'a> {
     #[inline]
     pub fn new_this_expression(span: Span, builder: &impl GetAstBuilder<'a>) -> Self {
         Self::ThisExpression(ThisExpression::boxed(span, builder.builder()))
+    }
+
+    /// Build a [`JSXElementName::Dynamic`].
+    ///
+    /// This node contains a [`TSRXDynamicName`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `expression`
+    #[inline]
+    pub fn new_dynamic(
+        span: Span,
+        expression: Expression<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Dynamic(TSRXDynamicName::boxed(span, expression, builder.builder()))
     }
 }
 
@@ -20266,6 +21667,176 @@ impl<'a> JSXExpression<'a> {
         ))
     }
 
+    /// Build a [`JSXExpression::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build a [`JSXExpression::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build a [`JSXExpression::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build a [`JSXExpression::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build a [`JSXExpression::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`JSXExpression::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build a [`JSXExpression::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`JSXExpression::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
     /// Build a [`JSXExpression::ComputedMemberExpression`].
     ///
     /// This node contains a [`ComputedMemberExpression`] that will be stored in the memory arena.
@@ -20406,6 +21977,29 @@ impl<'a> JSXAttributeItem<'a> {
         builder: &impl GetAstBuilder<'a>,
     ) -> Self {
         Self::SpreadAttribute(JSXSpreadAttribute::boxed(span, argument, builder.builder()))
+    }
+
+    /// Build a [`JSXAttributeItem::ShorthandAttribute`].
+    ///
+    /// This node contains a [`TSRXShorthandAttribute`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `name`: The property name stays unchanged when its reference is renamed.
+    /// * `argument`
+    #[inline]
+    pub fn new_shorthand_attribute(
+        span: Span,
+        name: impl Into<Str<'a>>,
+        argument: IdentifierReference<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::ShorthandAttribute(TSRXShorthandAttribute::boxed(
+            span,
+            name,
+            argument,
+            builder.builder(),
+        ))
     }
 }
 
@@ -20611,6 +22205,58 @@ impl<'a> JSXAttributeValue<'a> {
             builder.builder(),
         ))
     }
+
+    /// Build a [`JSXAttributeValue::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`JSXAttributeValue::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
 }
 
 impl<'a> JSXIdentifier<'a> {
@@ -20752,6 +22398,192 @@ impl<'a> JSXChild<'a> {
         builder: &impl GetAstBuilder<'a>,
     ) -> Self {
         Self::Spread(JSXSpreadChild::boxed(span, expression, builder.builder()))
+    }
+
+    /// Build a [`JSXChild::TemplateComment`].
+    ///
+    /// This node contains a [`TSRXTemplateComment`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `value`
+    #[inline]
+    pub fn new_template_comment(
+        span: Span,
+        value: impl Into<Str<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TemplateComment(TSRXTemplateComment::boxed(span, value, builder.builder()))
+    }
+
+    /// Build a [`JSXChild::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build a [`JSXChild::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build a [`JSXChild::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build a [`JSXChild::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build a [`JSXChild::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`JSXChild::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build a [`JSXChild::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`JSXChild::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
     }
 }
 
@@ -27265,5 +29097,1879 @@ impl JSDocUnknownType {
     pub fn boxed<'a>(span: Span, builder: &impl GetAstBuilder<'a>) -> ArenaBox<'a, Self> {
         let builder = builder.builder();
         ArenaBox::new_in(Self::new(span, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXForExpression<'a> {
+    /// Build a [`TSRXForExpression`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXForExpression::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXForExpression { node_id: Cell::new(builder.node_id()), span, iteration, empty }
+    }
+
+    /// Build a [`TSRXForExpression`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXForExpression::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, iteration, empty, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXForIteration<'a> {
+    /// Build a [`TSRXForIteration`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXForIteration::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `await`
+    /// * `iterable`
+    /// * `binding`
+    /// * `index`
+    /// * `key`
+    /// * `body`
+    #[inline]
+    pub fn new(
+        span: Span,
+        r#await: bool,
+        iterable: Expression<'a>,
+        binding: ArenaBox<'a, VariableDeclaration<'a>>,
+        index: Option<BindingIdentifier<'a>>,
+        key: Option<Expression<'a>>,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXForIteration {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            r#await,
+            iterable,
+            binding,
+            index,
+            key,
+            body,
+            scope_id: Default::default(),
+        }
+    }
+
+    /// Build a [`TSRXForIteration`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXForIteration::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `await`
+    /// * `iterable`
+    /// * `binding`
+    /// * `index`
+    /// * `key`
+    /// * `body`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        r#await: bool,
+        iterable: Expression<'a>,
+        binding: ArenaBox<'a, VariableDeclaration<'a>>,
+        index: Option<BindingIdentifier<'a>>,
+        key: Option<Expression<'a>>,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new(span, r#await, iterable, binding, index, key, body, builder),
+            &builder.allocator(),
+        )
+    }
+
+    /// Build a [`TSRXForIteration`] with `scope_id`.
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXForIteration::boxed_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `await`
+    /// * `iterable`
+    /// * `binding`
+    /// * `index`
+    /// * `key`
+    /// * `body`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_with_scope_id(
+        span: Span,
+        r#await: bool,
+        iterable: Expression<'a>,
+        binding: ArenaBox<'a, VariableDeclaration<'a>>,
+        index: Option<BindingIdentifier<'a>>,
+        key: Option<Expression<'a>>,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXForIteration {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            r#await,
+            iterable,
+            binding,
+            index,
+            key,
+            body,
+            scope_id: Cell::new(Some(scope_id)),
+        }
+    }
+
+    /// Build a [`TSRXForIteration`] with `scope_id`, and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXForIteration::new_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `await`
+    /// * `iterable`
+    /// * `binding`
+    /// * `index`
+    /// * `key`
+    /// * `body`
+    /// * `scope_id`
+    #[inline]
+    pub fn boxed_with_scope_id(
+        span: Span,
+        r#await: bool,
+        iterable: Expression<'a>,
+        binding: ArenaBox<'a, VariableDeclaration<'a>>,
+        index: Option<BindingIdentifier<'a>>,
+        key: Option<Expression<'a>>,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new_with_scope_id(
+                span, r#await, iterable, binding, index, key, body, scope_id, builder,
+            ),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXRenderBlock<'a> {
+    /// Build a [`TSRXRenderBlock`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXRenderBlock::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `setup`
+    /// * `render`
+    #[inline]
+    pub fn new(
+        span: Span,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXRenderBlock {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            setup: setup.into_in(builder.allocator()),
+            render,
+            scope_id: Default::default(),
+        }
+    }
+
+    /// Build a [`TSRXRenderBlock`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXRenderBlock::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `setup`
+    /// * `render`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, setup, render, builder), &builder.allocator())
+    }
+
+    /// Build a [`TSRXRenderBlock`] with `scope_id`.
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXRenderBlock::boxed_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `setup`
+    /// * `render`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_with_scope_id(
+        span: Span,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXRenderBlock {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            setup: setup.into_in(builder.allocator()),
+            render,
+            scope_id: Cell::new(Some(scope_id)),
+        }
+    }
+
+    /// Build a [`TSRXRenderBlock`] with `scope_id`, and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXRenderBlock::new_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `setup`
+    /// * `render`
+    /// * `scope_id`
+    #[inline]
+    pub fn boxed_with_scope_id(
+        span: Span,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new_with_scope_id(span, setup, render, scope_id, builder),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Build a [`TSRXExpression::CodeBlock`].
+    ///
+    /// This node contains a [`TSRXCodeBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new_code_block(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::CodeBlock(TSRXCodeBlock::boxed(span, body, builder.builder()))
+    }
+
+    /// Build a [`TSRXExpression::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+
+    /// Build a [`TSRXExpression::For`].
+    ///
+    /// This node contains a [`TSRXForExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `iteration`
+    /// * `empty`
+    #[inline]
+    pub fn new_for(
+        span: Span,
+        iteration: ArenaBox<'a, TSRXForIteration<'a>>,
+        empty: Option<ArenaBox<'a, TSRXEmptyClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::For(TSRXForExpression::boxed(span, iteration, empty, builder.builder()))
+    }
+
+    /// Build a [`TSRXExpression::Switch`].
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new_switch(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed(span, discriminant, cases, builder.builder()))
+    }
+
+    /// Build a [`TSRXExpression::Switch`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXSwitchExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_switch_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Switch(TSRXSwitchExpression::boxed_with_scope_id(
+            span,
+            discriminant,
+            cases,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`TSRXExpression::Try`].
+    ///
+    /// This node contains a [`TSRXTryExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new_try(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Try(TSRXTryExpression::boxed(span, block, pending, handler, builder.builder()))
+    }
+
+    /// Build a [`TSRXExpression::Style`].
+    ///
+    /// This node contains a [`TSRXStyleElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_style(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Style(TSRXStyleElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`TSRXExpression::Script`].
+    ///
+    /// This node contains a [`TSRXScriptElement`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new_script(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Script(TSRXScriptElement::boxed(
+            span,
+            opening_element,
+            content,
+            closing_element,
+            builder.builder(),
+        ))
+    }
+}
+
+impl<'a> TSRXCodeBlock<'a> {
+    /// Build a [`TSRXCodeBlock`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXCodeBlock::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXCodeBlock { node_id: Cell::new(builder.node_id()), span, body }
+    }
+
+    /// Build a [`TSRXCodeBlock`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXCodeBlock::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, body, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXFunctionBody<'a> {
+    /// Build a [`TSRXFunctionBody`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXFunctionBody::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `directives`
+    /// * `setup`
+    /// * `render`
+    #[inline]
+    pub fn new(
+        span: Span,
+        directives: impl IntoIn<'a, ArenaVec<'a, Directive<'a>>>,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXFunctionBody {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            directives: directives.into_in(builder.allocator()),
+            setup: setup.into_in(builder.allocator()),
+            render,
+        }
+    }
+
+    /// Build a [`TSRXFunctionBody`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXFunctionBody::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `directives`
+    /// * `setup`
+    /// * `render`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        directives: impl IntoIn<'a, ArenaVec<'a, Directive<'a>>>,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, directives, setup, render, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXEmptyClause<'a> {
+    /// Build a [`TSRXEmptyClause`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXEmptyClause::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXEmptyClause { node_id: Cell::new(builder.node_id()), span, body }
+    }
+
+    /// Build a [`TSRXEmptyClause`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXEmptyClause::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, body, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXIfExpression<'a> {
+    /// Build a [`TSRXIfExpression`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXIfExpression::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXIfExpression {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            test,
+            consequent,
+            alternate,
+        }
+    }
+
+    /// Build a [`TSRXIfExpression`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXIfExpression::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new(span, test, consequent, alternate, builder),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXElseClause<'a> {
+    /// Build a [`TSRXElseClause`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXElseClause::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new(span: Span, body: TSRXIfAlternate<'a>, builder: &impl GetAstBuilder<'a>) -> Self {
+        let builder = builder.builder();
+        TSRXElseClause { node_id: Cell::new(builder.node_id()), span, body }
+    }
+
+    /// Build a [`TSRXElseClause`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXElseClause::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        body: TSRXIfAlternate<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, body, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXIfAlternate<'a> {
+    /// Build a [`TSRXIfAlternate::Block`].
+    ///
+    /// This node contains a [`TSRXRenderBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `setup`
+    /// * `render`
+    #[inline]
+    pub fn new_block(
+        span: Span,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Block(TSRXRenderBlock::boxed(span, setup, render, builder.builder()))
+    }
+
+    /// Build a [`TSRXIfAlternate::Block`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXRenderBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `setup`
+    /// * `render`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_block_with_scope_id(
+        span: Span,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Block(TSRXRenderBlock::boxed_with_scope_id(
+            span,
+            setup,
+            render,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`TSRXIfAlternate::If`].
+    ///
+    /// This node contains a [`TSRXIfExpression`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `consequent`
+    /// * `alternate`
+    #[inline]
+    pub fn new_if(
+        span: Span,
+        test: Expression<'a>,
+        consequent: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        alternate: Option<ArenaBox<'a, TSRXElseClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::If(TSRXIfExpression::boxed(span, test, consequent, alternate, builder.builder()))
+    }
+}
+
+impl<'a> TSRXSwitchExpression<'a> {
+    /// Build a [`TSRXSwitchExpression`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXSwitchExpression::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn new(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXSwitchExpression {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            discriminant,
+            cases: cases.into_in(builder.allocator()),
+            scope_id: Default::default(),
+        }
+    }
+
+    /// Build a [`TSRXSwitchExpression`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXSwitchExpression::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, discriminant, cases, builder), &builder.allocator())
+    }
+
+    /// Build a [`TSRXSwitchExpression`] with `scope_id`.
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXSwitchExpression::boxed_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXSwitchExpression {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            discriminant,
+            cases: cases.into_in(builder.allocator()),
+            scope_id: Cell::new(Some(scope_id)),
+        }
+    }
+
+    /// Build a [`TSRXSwitchExpression`] with `scope_id`, and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXSwitchExpression::new_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `discriminant`
+    /// * `cases`
+    /// * `scope_id`
+    #[inline]
+    pub fn boxed_with_scope_id(
+        span: Span,
+        discriminant: Expression<'a>,
+        cases: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchCase<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new_with_scope_id(span, discriminant, cases, scope_id, builder),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXSwitchCase<'a> {
+    /// Build a [`TSRXSwitchCase`].
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `test`
+    /// * `body`
+    #[inline]
+    pub fn new(
+        span: Span,
+        test: Option<Expression<'a>>,
+        body: ArenaBox<'a, TSRXCaseBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXSwitchCase { node_id: Cell::new(builder.node_id()), span, test, body }
+    }
+}
+
+impl<'a> TSRXCaseBlock<'a> {
+    /// Build a [`TSRXCaseBlock`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXCaseBlock::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `items`
+    #[inline]
+    pub fn new(
+        span: Span,
+        items: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchItem<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXCaseBlock {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            items: items.into_in(builder.allocator()),
+            scope_id: Default::default(),
+        }
+    }
+
+    /// Build a [`TSRXCaseBlock`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXCaseBlock::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `items`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        items: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchItem<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, items, builder), &builder.allocator())
+    }
+
+    /// Build a [`TSRXCaseBlock`] with `scope_id`.
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXCaseBlock::boxed_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `items`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_with_scope_id(
+        span: Span,
+        items: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchItem<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXCaseBlock {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            items: items.into_in(builder.allocator()),
+            scope_id: Cell::new(Some(scope_id)),
+        }
+    }
+
+    /// Build a [`TSRXCaseBlock`] with `scope_id`, and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXCaseBlock::new_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `items`
+    /// * `scope_id`
+    #[inline]
+    pub fn boxed_with_scope_id(
+        span: Span,
+        items: impl IntoIn<'a, ArenaVec<'a, TSRXSwitchItem<'a>>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new_with_scope_id(span, items, scope_id, builder),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXSwitchItem<'a> {
+    /// Build a [`TSRXSwitchItem::Setup`].
+    ///
+    /// This node contains a [`TSRXCaseSetup`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `statement`
+    #[inline]
+    pub fn new_setup(
+        span: Span,
+        statement: Statement<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::Setup(TSRXCaseSetup::boxed(span, statement, builder.builder()))
+    }
+
+    /// Build a [`TSRXSwitchItem::Render`].
+    ///
+    /// This node contains a [`TSRXCaseRender`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `child`
+    #[inline]
+    pub fn new_render(span: Span, child: JSXChild<'a>, builder: &impl GetAstBuilder<'a>) -> Self {
+        Self::Render(TSRXCaseRender::boxed(span, child, builder.builder()))
+    }
+}
+
+impl<'a> TSRXTryExpression<'a> {
+    /// Build a [`TSRXTryExpression`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXTryExpression::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn new(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXTryExpression { node_id: Cell::new(builder.node_id()), span, block, pending, handler }
+    }
+
+    /// Build a [`TSRXTryExpression`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXTryExpression::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `block`
+    /// * `pending`
+    /// * `handler`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        block: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        pending: Option<ArenaBox<'a, TSRXPendingClause<'a>>>,
+        handler: Option<ArenaBox<'a, TSRXCatchClause<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, block, pending, handler, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXPendingClause<'a> {
+    /// Build a [`TSRXPendingClause`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXPendingClause::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn new(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXPendingClause { node_id: Cell::new(builder.node_id()), span, body }
+    }
+
+    /// Build a [`TSRXPendingClause`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXPendingClause::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `body`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        body: ArenaBox<'a, TSRXRenderBlock<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, body, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXCatchClause<'a> {
+    /// Build a [`TSRXCatchClause`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXCatchClause::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `param`
+    /// * `reset_param`
+    /// * `body`
+    #[inline]
+    pub fn new(
+        span: Span,
+        param: Option<CatchParameter<'a>>,
+        reset_param: Option<CatchParameter<'a>>,
+        body: ArenaBox<'a, TSRXCatchBody<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXCatchClause {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            param,
+            reset_param,
+            body,
+            scope_id: Default::default(),
+        }
+    }
+
+    /// Build a [`TSRXCatchClause`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXCatchClause::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `param`
+    /// * `reset_param`
+    /// * `body`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        param: Option<CatchParameter<'a>>,
+        reset_param: Option<CatchParameter<'a>>,
+        body: ArenaBox<'a, TSRXCatchBody<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, param, reset_param, body, builder), &builder.allocator())
+    }
+
+    /// Build a [`TSRXCatchClause`] with `scope_id`.
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXCatchClause::boxed_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `param`
+    /// * `reset_param`
+    /// * `body`
+    /// * `scope_id`
+    #[inline]
+    pub fn new_with_scope_id(
+        span: Span,
+        param: Option<CatchParameter<'a>>,
+        reset_param: Option<CatchParameter<'a>>,
+        body: ArenaBox<'a, TSRXCatchBody<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXCatchClause {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            param,
+            reset_param,
+            body,
+            scope_id: Cell::new(Some(scope_id)),
+        }
+    }
+
+    /// Build a [`TSRXCatchClause`] with `scope_id`, and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXCatchClause::new_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `param`
+    /// * `reset_param`
+    /// * `body`
+    /// * `scope_id`
+    #[inline]
+    pub fn boxed_with_scope_id(
+        span: Span,
+        param: Option<CatchParameter<'a>>,
+        reset_param: Option<CatchParameter<'a>>,
+        body: ArenaBox<'a, TSRXCatchBody<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new_with_scope_id(span, param, reset_param, body, scope_id, builder),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXCaseSetup<'a> {
+    /// Build a [`TSRXCaseSetup`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXCaseSetup::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `statement`
+    #[inline]
+    pub fn new(span: Span, statement: Statement<'a>, builder: &impl GetAstBuilder<'a>) -> Self {
+        let builder = builder.builder();
+        TSRXCaseSetup { node_id: Cell::new(builder.node_id()), span, statement }
+    }
+
+    /// Build a [`TSRXCaseSetup`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXCaseSetup::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `statement`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        statement: Statement<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, statement, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXCaseRender<'a> {
+    /// Build a [`TSRXCaseRender`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXCaseRender::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `child`
+    #[inline]
+    pub fn new(span: Span, child: JSXChild<'a>, builder: &impl GetAstBuilder<'a>) -> Self {
+        let builder = builder.builder();
+        TSRXCaseRender { node_id: Cell::new(builder.node_id()), span, child }
+    }
+
+    /// Build a [`TSRXCaseRender`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXCaseRender::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `child`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        child: JSXChild<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, child, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXCatchBody<'a> {
+    /// Build a [`TSRXCatchBody`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXCatchBody::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `setup`
+    /// * `render`
+    #[inline]
+    pub fn new(
+        span: Span,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXCatchBody {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            setup: setup.into_in(builder.allocator()),
+            render,
+        }
+    }
+
+    /// Build a [`TSRXCatchBody`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXCatchBody::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `setup`
+    /// * `render`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        setup: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        render: Option<JSXChild<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, setup, render, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXElementStatement<'a> {
+    /// Build a [`TSRXElementStatement`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXElementStatement::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `element`: An element, fragment, raw style or raw script.
+    /// * `terminated`: In single-statement position the element may consume a semicolon.
+    #[inline]
+    pub fn new(
+        span: Span,
+        element: Expression<'a>,
+        terminated: bool,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXElementStatement { node_id: Cell::new(builder.node_id()), span, element, terminated }
+    }
+
+    /// Build a [`TSRXElementStatement`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXElementStatement::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `element`: An element, fragment, raw style or raw script.
+    /// * `terminated`: In single-statement position the element may consume a semicolon.
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        element: Expression<'a>,
+        terminated: bool,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, element, terminated, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXDynamicName<'a> {
+    /// Build a [`TSRXDynamicName`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXDynamicName::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `expression`
+    #[inline]
+    pub fn new(span: Span, expression: Expression<'a>, builder: &impl GetAstBuilder<'a>) -> Self {
+        let builder = builder.builder();
+        TSRXDynamicName { node_id: Cell::new(builder.node_id()), span, expression }
+    }
+
+    /// Build a [`TSRXDynamicName`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXDynamicName::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `expression`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        expression: Expression<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, expression, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXShorthandAttribute<'a> {
+    /// Build a [`TSRXShorthandAttribute`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXShorthandAttribute::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `name`: The property name stays unchanged when its reference is renamed.
+    /// * `argument`
+    #[inline]
+    pub fn new(
+        span: Span,
+        name: impl Into<Str<'a>>,
+        argument: IdentifierReference<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXShorthandAttribute {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            name: name.into(),
+            argument,
+        }
+    }
+
+    /// Build a [`TSRXShorthandAttribute`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXShorthandAttribute::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `name`: The property name stays unchanged when its reference is renamed.
+    /// * `argument`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        name: impl Into<Str<'a>>,
+        argument: IdentifierReference<'a>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, name, argument, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXRawText<'a> {
+    /// Build a [`TSRXRawText`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXRawText::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `value`
+    #[inline]
+    pub fn new(span: Span, value: impl Into<Str<'a>>, builder: &impl GetAstBuilder<'a>) -> Self {
+        let builder = builder.builder();
+        TSRXRawText { node_id: Cell::new(builder.node_id()), span, value: value.into() }
+    }
+
+    /// Build a [`TSRXRawText`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXRawText::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `value`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        value: impl Into<Str<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, value, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXTemplateComment<'a> {
+    /// Build a [`TSRXTemplateComment`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXTemplateComment::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `value`
+    #[inline]
+    pub fn new(span: Span, value: impl Into<Str<'a>>, builder: &impl GetAstBuilder<'a>) -> Self {
+        let builder = builder.builder();
+        TSRXTemplateComment { node_id: Cell::new(builder.node_id()), span, value: value.into() }
+    }
+
+    /// Build a [`TSRXTemplateComment`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXTemplateComment::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `value`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        value: impl Into<Str<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, value, builder), &builder.allocator())
+    }
+}
+
+impl<'a> TSRXStyleElement<'a> {
+    /// Build a [`TSRXStyleElement`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXStyleElement::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXStyleElement {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            opening_element,
+            content,
+            closing_element,
+        }
+    }
+
+    /// Build a [`TSRXStyleElement`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXStyleElement::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new(span, opening_element, content, closing_element, builder),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXScriptElement<'a> {
+    /// Build a [`TSRXScriptElement`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXScriptElement::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn new(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXScriptElement {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            opening_element,
+            content,
+            closing_element,
+        }
+    }
+
+    /// Build a [`TSRXScriptElement`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXScriptElement::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `opening_element`
+    /// * `content`
+    /// * `closing_element`
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        opening_element: ArenaBox<'a, JSXOpeningElement<'a>>,
+        content: Option<ArenaBox<'a, TSRXRawText<'a>>>,
+        closing_element: Option<ArenaBox<'a, JSXClosingElement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new(span, opening_element, content, closing_element, builder),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXModuleDeclaration<'a> {
+    /// Build a [`TSRXModuleDeclaration`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXModuleDeclaration::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    #[inline]
+    pub fn new(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXModuleDeclaration {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            id,
+            body,
+            scope_id: Default::default(),
+        }
+    }
+
+    /// Build a [`TSRXModuleDeclaration`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXModuleDeclaration::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(Self::new(span, id, body, builder), &builder.allocator())
+    }
+
+    /// Build a [`TSRXModuleDeclaration`] with `scope_id`.
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXModuleDeclaration::boxed_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    /// * `scope_id`
+    #[inline]
+    pub fn new_with_scope_id(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXModuleDeclaration {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            id,
+            body,
+            scope_id: Cell::new(Some(scope_id)),
+        }
+    }
+
+    /// Build a [`TSRXModuleDeclaration`] with `scope_id`, and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXModuleDeclaration::new_with_scope_id`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    /// * `scope_id`
+    #[inline]
+    pub fn boxed_with_scope_id(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new_with_scope_id(span, id, body, scope_id, builder),
+            &builder.allocator(),
+        )
+    }
+}
+
+impl<'a> TSRXModuleName<'a> {
+    /// Build a [`TSRXModuleName::BindingIdentifier`].
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `name`: The identifier name being bound.
+    #[inline]
+    pub fn new_binding_identifier(
+        span: Span,
+        name: impl Into<Ident<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::BindingIdentifier(BindingIdentifier::new(span, name, builder.builder()))
+    }
+
+    /// Build a [`TSRXModuleName::BindingIdentifier`] with `symbol_id`.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `name`: The identifier name being bound.
+    /// * `symbol_id`: Unique identifier for this binding.
+    #[inline]
+    pub fn new_binding_identifier_with_symbol_id(
+        span: Span,
+        name: impl Into<Ident<'a>>,
+        symbol_id: SymbolId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::BindingIdentifier(BindingIdentifier::new_with_symbol_id(
+            span,
+            name,
+            symbol_id,
+            builder.builder(),
+        ))
+    }
+
+    /// Build a [`TSRXModuleName::StringLiteral`].
+    ///
+    /// ## Parameters
+    /// * `span`: Node location in source code.
+    /// * `value`: The value of the string.
+    /// * `raw`: The raw string as it appears in source code.
+    #[inline]
+    pub fn new_string_literal(
+        span: Span,
+        value: impl Into<JSStr<'a>>,
+        raw: Option<Str<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::StringLiteral(StringLiteral::new(span, value, raw, builder.builder()))
+    }
+}
+
+impl<'a> TSRXModuleBody<'a> {
+    /// Build a [`TSRXModuleBody::TSModuleBlock`].
+    ///
+    /// This node contains a [`TSModuleBlock`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `directives`
+    /// * `body`
+    #[inline]
+    pub fn new_ts_module_block(
+        span: Span,
+        directives: impl IntoIn<'a, ArenaVec<'a, Directive<'a>>>,
+        body: impl IntoIn<'a, ArenaVec<'a, Statement<'a>>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSModuleBlock(TSModuleBlock::boxed(span, directives, body, builder.builder()))
+    }
+
+    /// Build a [`TSRXModuleBody::TSRXModuleDeclaration`].
+    ///
+    /// This node contains a [`TSRXModuleDeclaration`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    #[inline]
+    pub fn new_tsrx_module_declaration(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXModuleDeclaration(TSRXModuleDeclaration::boxed(span, id, body, builder.builder()))
+    }
+
+    /// Build a [`TSRXModuleBody::TSRXModuleDeclaration`] with `scope_id`.
+    ///
+    /// This node contains a [`TSRXModuleDeclaration`] that will be stored in the memory arena.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `id`: A binding or a quoted module name.
+    /// * `body`: Only a quoted module may omit the body.
+    /// * `scope_id`
+    #[inline]
+    pub fn new_tsrx_module_declaration_with_scope_id(
+        span: Span,
+        id: TSRXModuleName<'a>,
+        body: Option<TSRXModuleBody<'a>>,
+        scope_id: ScopeId,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        Self::TSRXModuleDeclaration(TSRXModuleDeclaration::boxed_with_scope_id(
+            span,
+            id,
+            body,
+            scope_id,
+            builder.builder(),
+        ))
+    }
+}
+
+impl<'a> TSRXImportDeclaration<'a> {
+    /// Build a [`TSRXImportDeclaration`].
+    ///
+    /// If you want the built node to be allocated in the memory arena,
+    /// use [`TSRXImportDeclaration::boxed`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `specifiers`: An empty vector represents an explicitly empty named import.
+    /// * `source`: Resolves to the submodule in the enclosing lexical environment.
+    /// * `with_clause`: The optional import attributes as authored.
+    /// * `import_kind`: Distinguishes type-only imports.
+    #[inline]
+    pub fn new(
+        span: Span,
+        specifiers: impl IntoIn<'a, ArenaVec<'a, ImportDeclarationSpecifier<'a>>>,
+        source: IdentifierReference<'a>,
+        with_clause: Option<ArenaBox<'a, WithClause<'a>>>,
+        import_kind: ImportOrExportKind,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> Self {
+        let builder = builder.builder();
+        TSRXImportDeclaration {
+            node_id: Cell::new(builder.node_id()),
+            span,
+            specifiers: specifiers.into_in(builder.allocator()),
+            source,
+            with_clause,
+            import_kind,
+        }
+    }
+
+    /// Build a [`TSRXImportDeclaration`], and store it in the memory arena.
+    ///
+    /// Returns a [`Box`](ArenaBox) containing the newly-allocated node.
+    /// If you want a stack-allocated node, use [`TSRXImportDeclaration::new`] instead.
+    ///
+    /// ## Parameters
+    /// * `span`: The [`Span`] covering this node
+    /// * `specifiers`: An empty vector represents an explicitly empty named import.
+    /// * `source`: Resolves to the submodule in the enclosing lexical environment.
+    /// * `with_clause`: The optional import attributes as authored.
+    /// * `import_kind`: Distinguishes type-only imports.
+    #[inline]
+    pub fn boxed(
+        span: Span,
+        specifiers: impl IntoIn<'a, ArenaVec<'a, ImportDeclarationSpecifier<'a>>>,
+        source: IdentifierReference<'a>,
+        with_clause: Option<ArenaBox<'a, WithClause<'a>>>,
+        import_kind: ImportOrExportKind,
+        builder: &impl GetAstBuilder<'a>,
+    ) -> ArenaBox<'a, Self> {
+        let builder = builder.builder();
+        ArenaBox::new_in(
+            Self::new(span, specifiers, source, with_clause, import_kind, builder),
+            &builder.allocator(),
+        )
     }
 }

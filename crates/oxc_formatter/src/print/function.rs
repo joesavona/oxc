@@ -118,6 +118,10 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, FunctionBody<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
         write_head_body_separator(self.span.start, f);
 
+        if self.as_tsrx_function_body().is_some() {
+            crate::utils::suppressed::FormatSuppressedNode(self.span).fmt(f);
+            return;
+        }
         let statements = self.statements();
         let directives = self.directives();
         if is_empty_block(&statements) && directives.is_empty() {

@@ -73,6 +73,12 @@ function walkNode(node, visitors) {
       case "TSObjectKeyword":
         walkTSObjectKeyword(node, visitors);
         break;
+      case "TSRXRawText":
+        walkTSRXRawText(node, visitors);
+        break;
+      case "TSRXTemplateComment":
+        walkTSRXTemplateComment(node, visitors);
+        break;
       case "TSStringKeyword":
         walkTSStringKeyword(node, visitors);
         break;
@@ -457,6 +463,78 @@ function walkNode(node, visitors) {
       case "TSQualifiedName":
         walkTSQualifiedName(node, visitors);
         break;
+      case "TSRXCaseBlock":
+        walkTSRXCaseBlock(node, visitors);
+        break;
+      case "TSRXCaseRender":
+        walkTSRXCaseRender(node, visitors);
+        break;
+      case "TSRXCaseSetup":
+        walkTSRXCaseSetup(node, visitors);
+        break;
+      case "TSRXCatchBody":
+        walkTSRXCatchBody(node, visitors);
+        break;
+      case "TSRXCatchClause":
+        walkTSRXCatchClause(node, visitors);
+        break;
+      case "TSRXCodeBlock":
+        walkTSRXCodeBlock(node, visitors);
+        break;
+      case "TSRXDynamicName":
+        walkTSRXDynamicName(node, visitors);
+        break;
+      case "TSRXElementStatement":
+        walkTSRXElementStatement(node, visitors);
+        break;
+      case "TSRXElseClause":
+        walkTSRXElseClause(node, visitors);
+        break;
+      case "TSRXEmptyClause":
+        walkTSRXEmptyClause(node, visitors);
+        break;
+      case "TSRXForExpression":
+        walkTSRXForExpression(node, visitors);
+        break;
+      case "TSRXForIteration":
+        walkTSRXForIteration(node, visitors);
+        break;
+      case "TSRXFunctionBody":
+        walkTSRXFunctionBody(node, visitors);
+        break;
+      case "TSRXIfExpression":
+        walkTSRXIfExpression(node, visitors);
+        break;
+      case "TSRXImportDeclaration":
+        walkTSRXImportDeclaration(node, visitors);
+        break;
+      case "TSRXModuleDeclaration":
+        walkTSRXModuleDeclaration(node, visitors);
+        break;
+      case "TSRXPendingClause":
+        walkTSRXPendingClause(node, visitors);
+        break;
+      case "TSRXRenderBlock":
+        walkTSRXRenderBlock(node, visitors);
+        break;
+      case "TSRXScriptElement":
+        walkTSRXScriptElement(node, visitors);
+        break;
+      case "TSRXShorthandAttribute":
+        walkTSRXShorthandAttribute(node, visitors);
+        break;
+      case "TSRXStyleElement":
+        walkTSRXStyleElement(node, visitors);
+        break;
+      case "TSRXSwitchCase":
+        walkTSRXSwitchCase(node, visitors);
+        break;
+      case "TSRXSwitchExpression":
+        walkTSRXSwitchExpression(node, visitors);
+        break;
+      case "TSRXTryExpression":
+        walkTSRXTryExpression(node, visitors);
+        break;
       case "TSRestType":
         walkTSRestType(node, visitors);
         break;
@@ -612,38 +690,48 @@ function walkTSObjectKeyword(node, visitors) {
   visit !== null && visit(node);
 }
 
-function walkTSStringKeyword(node, visitors) {
+function walkTSRXRawText(node, visitors) {
   let visit = visitors[21];
   visit !== null && visit(node);
 }
 
-function walkTSSymbolKeyword(node, visitors) {
+function walkTSRXTemplateComment(node, visitors) {
   let visit = visitors[22];
   visit !== null && visit(node);
 }
 
-function walkTSThisType(node, visitors) {
+function walkTSStringKeyword(node, visitors) {
   let visit = visitors[23];
   visit !== null && visit(node);
 }
 
-function walkTSUndefinedKeyword(node, visitors) {
+function walkTSSymbolKeyword(node, visitors) {
   let visit = visitors[24];
   visit !== null && visit(node);
 }
 
-function walkTSUnknownKeyword(node, visitors) {
+function walkTSThisType(node, visitors) {
   let visit = visitors[25];
   visit !== null && visit(node);
 }
 
-function walkTSVoidKeyword(node, visitors) {
+function walkTSUndefinedKeyword(node, visitors) {
   let visit = visitors[26];
   visit !== null && visit(node);
 }
 
+function walkTSUnknownKeyword(node, visitors) {
+  let visit = visitors[27];
+  visit !== null && visit(node);
+}
+
+function walkTSVoidKeyword(node, visitors) {
+  let visit = visitors[28];
+  visit !== null && visit(node);
+}
+
 function walkAccessorProperty(node, visitors) {
-  let enterExit = visitors[27],
+  let enterExit = visitors[29],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -658,7 +746,7 @@ function walkAccessorProperty(node, visitors) {
 }
 
 function walkArrayExpression(node, visitors) {
-  let enterExit = visitors[28],
+  let enterExit = visitors[30],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -670,7 +758,7 @@ function walkArrayExpression(node, visitors) {
 }
 
 function walkArrayPattern(node, visitors) {
-  let enterExit = visitors[29],
+  let enterExit = visitors[31],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -684,7 +772,7 @@ function walkArrayPattern(node, visitors) {
 }
 
 function walkArrowFunctionExpression(node, visitors) {
-  let enterExit = visitors[30],
+  let enterExit = visitors[32],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -699,7 +787,7 @@ function walkArrowFunctionExpression(node, visitors) {
 }
 
 function walkAssignmentExpression(node, visitors) {
-  let enterExit = visitors[31],
+  let enterExit = visitors[33],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -712,7 +800,7 @@ function walkAssignmentExpression(node, visitors) {
 }
 
 function walkAssignmentPattern(node, visitors) {
-  let enterExit = visitors[32],
+  let enterExit = visitors[34],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -727,7 +815,7 @@ function walkAssignmentPattern(node, visitors) {
 }
 
 function walkAwaitExpression(node, visitors) {
-  let enterExit = visitors[33],
+  let enterExit = visitors[35],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -739,7 +827,7 @@ function walkAwaitExpression(node, visitors) {
 }
 
 function walkBinaryExpression(node, visitors) {
-  let enterExit = visitors[34],
+  let enterExit = visitors[36],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -752,7 +840,7 @@ function walkBinaryExpression(node, visitors) {
 }
 
 function walkBlockStatement(node, visitors) {
-  let enterExit = visitors[35],
+  let enterExit = visitors[37],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -764,7 +852,7 @@ function walkBlockStatement(node, visitors) {
 }
 
 function walkBreakStatement(node, visitors) {
-  let enterExit = visitors[36],
+  let enterExit = visitors[38],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -776,7 +864,7 @@ function walkBreakStatement(node, visitors) {
 }
 
 function walkCallExpression(node, visitors) {
-  let enterExit = visitors[37],
+  let enterExit = visitors[39],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -790,7 +878,7 @@ function walkCallExpression(node, visitors) {
 }
 
 function walkCatchClause(node, visitors) {
-  let enterExit = visitors[38],
+  let enterExit = visitors[40],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -803,7 +891,7 @@ function walkCatchClause(node, visitors) {
 }
 
 function walkChainExpression(node, visitors) {
-  let enterExit = visitors[39],
+  let enterExit = visitors[41],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -815,7 +903,7 @@ function walkChainExpression(node, visitors) {
 }
 
 function walkClassBody(node, visitors) {
-  let enterExit = visitors[40],
+  let enterExit = visitors[42],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -827,7 +915,7 @@ function walkClassBody(node, visitors) {
 }
 
 function walkClassDeclaration(node, visitors) {
-  let enterExit = visitors[41],
+  let enterExit = visitors[43],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -845,7 +933,7 @@ function walkClassDeclaration(node, visitors) {
 }
 
 function walkClassExpression(node, visitors) {
-  let enterExit = visitors[42],
+  let enterExit = visitors[44],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -863,7 +951,7 @@ function walkClassExpression(node, visitors) {
 }
 
 function walkConditionalExpression(node, visitors) {
-  let enterExit = visitors[43],
+  let enterExit = visitors[45],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -877,7 +965,7 @@ function walkConditionalExpression(node, visitors) {
 }
 
 function walkContinueStatement(node, visitors) {
-  let enterExit = visitors[44],
+  let enterExit = visitors[46],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -889,7 +977,7 @@ function walkContinueStatement(node, visitors) {
 }
 
 function walkDecorator(node, visitors) {
-  let enterExit = visitors[45],
+  let enterExit = visitors[47],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -901,7 +989,7 @@ function walkDecorator(node, visitors) {
 }
 
 function walkDoWhileStatement(node, visitors) {
-  let enterExit = visitors[46],
+  let enterExit = visitors[48],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -914,7 +1002,7 @@ function walkDoWhileStatement(node, visitors) {
 }
 
 function walkExportAllDeclaration(node, visitors) {
-  let enterExit = visitors[47],
+  let enterExit = visitors[49],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -928,7 +1016,7 @@ function walkExportAllDeclaration(node, visitors) {
 }
 
 function walkExportDefaultDeclaration(node, visitors) {
-  let enterExit = visitors[48],
+  let enterExit = visitors[50],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -940,7 +1028,7 @@ function walkExportDefaultDeclaration(node, visitors) {
 }
 
 function walkExportNamedDeclaration(node, visitors) {
-  let enterExit = visitors[49],
+  let enterExit = visitors[51],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -955,7 +1043,7 @@ function walkExportNamedDeclaration(node, visitors) {
 }
 
 function walkExportSpecifier(node, visitors) {
-  let enterExit = visitors[50],
+  let enterExit = visitors[52],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -968,7 +1056,7 @@ function walkExportSpecifier(node, visitors) {
 }
 
 function walkExpressionStatement(node, visitors) {
-  let enterExit = visitors[51],
+  let enterExit = visitors[53],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -980,7 +1068,7 @@ function walkExpressionStatement(node, visitors) {
 }
 
 function walkForInStatement(node, visitors) {
-  let enterExit = visitors[52],
+  let enterExit = visitors[54],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -994,7 +1082,7 @@ function walkForInStatement(node, visitors) {
 }
 
 function walkForOfStatement(node, visitors) {
-  let enterExit = visitors[53],
+  let enterExit = visitors[55],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1008,7 +1096,7 @@ function walkForOfStatement(node, visitors) {
 }
 
 function walkForStatement(node, visitors) {
-  let enterExit = visitors[54],
+  let enterExit = visitors[56],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1023,7 +1111,7 @@ function walkForStatement(node, visitors) {
 }
 
 function walkFunctionDeclaration(node, visitors) {
-  let enterExit = visitors[55],
+  let enterExit = visitors[57],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1039,7 +1127,7 @@ function walkFunctionDeclaration(node, visitors) {
 }
 
 function walkFunctionExpression(node, visitors) {
-  let enterExit = visitors[56],
+  let enterExit = visitors[58],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1055,7 +1143,7 @@ function walkFunctionExpression(node, visitors) {
 }
 
 function walkIdentifier(node, visitors) {
-  let enterExit = visitors[57],
+  let enterExit = visitors[59],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1068,7 +1156,7 @@ function walkIdentifier(node, visitors) {
 }
 
 function walkIfStatement(node, visitors) {
-  let enterExit = visitors[58],
+  let enterExit = visitors[60],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1082,7 +1170,7 @@ function walkIfStatement(node, visitors) {
 }
 
 function walkImportAttribute(node, visitors) {
-  let enterExit = visitors[59],
+  let enterExit = visitors[61],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1095,7 +1183,7 @@ function walkImportAttribute(node, visitors) {
 }
 
 function walkImportDeclaration(node, visitors) {
-  let enterExit = visitors[60],
+  let enterExit = visitors[62],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1109,7 +1197,7 @@ function walkImportDeclaration(node, visitors) {
 }
 
 function walkImportDefaultSpecifier(node, visitors) {
-  let enterExit = visitors[61],
+  let enterExit = visitors[63],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1121,7 +1209,7 @@ function walkImportDefaultSpecifier(node, visitors) {
 }
 
 function walkImportExpression(node, visitors) {
-  let enterExit = visitors[62],
+  let enterExit = visitors[64],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1134,7 +1222,7 @@ function walkImportExpression(node, visitors) {
 }
 
 function walkImportNamespaceSpecifier(node, visitors) {
-  let enterExit = visitors[63],
+  let enterExit = visitors[65],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1146,7 +1234,7 @@ function walkImportNamespaceSpecifier(node, visitors) {
 }
 
 function walkImportSpecifier(node, visitors) {
-  let enterExit = visitors[64],
+  let enterExit = visitors[66],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1159,7 +1247,7 @@ function walkImportSpecifier(node, visitors) {
 }
 
 function walkLabeledStatement(node, visitors) {
-  let enterExit = visitors[65],
+  let enterExit = visitors[67],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1172,7 +1260,7 @@ function walkLabeledStatement(node, visitors) {
 }
 
 function walkLogicalExpression(node, visitors) {
-  let enterExit = visitors[66],
+  let enterExit = visitors[68],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1185,7 +1273,7 @@ function walkLogicalExpression(node, visitors) {
 }
 
 function walkMemberExpression(node, visitors) {
-  let enterExit = visitors[67],
+  let enterExit = visitors[69],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1198,7 +1286,7 @@ function walkMemberExpression(node, visitors) {
 }
 
 function walkMetaProperty(node, visitors) {
-  let enterExit = visitors[68],
+  let enterExit = visitors[70],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1211,7 +1299,7 @@ function walkMetaProperty(node, visitors) {
 }
 
 function walkMethodDefinition(node, visitors) {
-  let enterExit = visitors[69],
+  let enterExit = visitors[71],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1225,7 +1313,7 @@ function walkMethodDefinition(node, visitors) {
 }
 
 function walkNewExpression(node, visitors) {
-  let enterExit = visitors[70],
+  let enterExit = visitors[72],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1239,7 +1327,7 @@ function walkNewExpression(node, visitors) {
 }
 
 function walkObjectExpression(node, visitors) {
-  let enterExit = visitors[71],
+  let enterExit = visitors[73],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1251,7 +1339,7 @@ function walkObjectExpression(node, visitors) {
 }
 
 function walkObjectPattern(node, visitors) {
-  let enterExit = visitors[72],
+  let enterExit = visitors[74],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1265,7 +1353,7 @@ function walkObjectPattern(node, visitors) {
 }
 
 function walkParenthesizedExpression(node, visitors) {
-  let enterExit = visitors[73],
+  let enterExit = visitors[75],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1277,7 +1365,7 @@ function walkParenthesizedExpression(node, visitors) {
 }
 
 function walkProgram(node, visitors) {
-  let enterExit = visitors[74],
+  let enterExit = visitors[76],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1289,7 +1377,7 @@ function walkProgram(node, visitors) {
 }
 
 function walkProperty(node, visitors) {
-  let enterExit = visitors[75],
+  let enterExit = visitors[77],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1302,7 +1390,7 @@ function walkProperty(node, visitors) {
 }
 
 function walkPropertyDefinition(node, visitors) {
-  let enterExit = visitors[76],
+  let enterExit = visitors[78],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1317,7 +1405,7 @@ function walkPropertyDefinition(node, visitors) {
 }
 
 function walkRestElement(node, visitors) {
-  let enterExit = visitors[77],
+  let enterExit = visitors[79],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1331,30 +1419,6 @@ function walkRestElement(node, visitors) {
 }
 
 function walkReturnStatement(node, visitors) {
-  let enterExit = visitors[78],
-    exit = null,
-    enter;
-  if (enterExit !== null) {
-    ({ enter, exit } = enterExit);
-    enter !== null && enter(node);
-  }
-  walkNode(node.argument, visitors);
-  exit !== null && exit(node);
-}
-
-function walkSequenceExpression(node, visitors) {
-  let enterExit = visitors[79],
-    exit = null,
-    enter;
-  if (enterExit !== null) {
-    ({ enter, exit } = enterExit);
-    enter !== null && enter(node);
-  }
-  walkNode(node.expressions, visitors);
-  exit !== null && exit(node);
-}
-
-function walkSpreadElement(node, visitors) {
   let enterExit = visitors[80],
     exit = null,
     enter;
@@ -1366,8 +1430,32 @@ function walkSpreadElement(node, visitors) {
   exit !== null && exit(node);
 }
 
-function walkStaticBlock(node, visitors) {
+function walkSequenceExpression(node, visitors) {
   let enterExit = visitors[81],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.expressions, visitors);
+  exit !== null && exit(node);
+}
+
+function walkSpreadElement(node, visitors) {
+  let enterExit = visitors[82],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.argument, visitors);
+  exit !== null && exit(node);
+}
+
+function walkStaticBlock(node, visitors) {
+  let enterExit = visitors[83],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1379,7 +1467,7 @@ function walkStaticBlock(node, visitors) {
 }
 
 function walkSwitchCase(node, visitors) {
-  let enterExit = visitors[82],
+  let enterExit = visitors[84],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1392,7 +1480,7 @@ function walkSwitchCase(node, visitors) {
 }
 
 function walkSwitchStatement(node, visitors) {
-  let enterExit = visitors[83],
+  let enterExit = visitors[85],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1405,7 +1493,7 @@ function walkSwitchStatement(node, visitors) {
 }
 
 function walkTaggedTemplateExpression(node, visitors) {
-  let enterExit = visitors[84],
+  let enterExit = visitors[86],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1419,7 +1507,7 @@ function walkTaggedTemplateExpression(node, visitors) {
 }
 
 function walkTemplateLiteral(node, visitors) {
-  let enterExit = visitors[85],
+  let enterExit = visitors[87],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1432,7 +1520,7 @@ function walkTemplateLiteral(node, visitors) {
 }
 
 function walkThrowStatement(node, visitors) {
-  let enterExit = visitors[86],
+  let enterExit = visitors[88],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1444,7 +1532,7 @@ function walkThrowStatement(node, visitors) {
 }
 
 function walkTryStatement(node, visitors) {
-  let enterExit = visitors[87],
+  let enterExit = visitors[89],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1458,7 +1546,7 @@ function walkTryStatement(node, visitors) {
 }
 
 function walkUnaryExpression(node, visitors) {
-  let enterExit = visitors[88],
+  let enterExit = visitors[90],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1470,7 +1558,7 @@ function walkUnaryExpression(node, visitors) {
 }
 
 function walkUpdateExpression(node, visitors) {
-  let enterExit = visitors[89],
+  let enterExit = visitors[91],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1482,7 +1570,7 @@ function walkUpdateExpression(node, visitors) {
 }
 
 function walkV8IntrinsicExpression(node, visitors) {
-  let enterExit = visitors[90],
+  let enterExit = visitors[92],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1495,7 +1583,7 @@ function walkV8IntrinsicExpression(node, visitors) {
 }
 
 function walkVariableDeclaration(node, visitors) {
-  let enterExit = visitors[91],
+  let enterExit = visitors[93],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1507,7 +1595,7 @@ function walkVariableDeclaration(node, visitors) {
 }
 
 function walkVariableDeclarator(node, visitors) {
-  let enterExit = visitors[92],
+  let enterExit = visitors[94],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1520,7 +1608,7 @@ function walkVariableDeclarator(node, visitors) {
 }
 
 function walkWhileStatement(node, visitors) {
-  let enterExit = visitors[93],
+  let enterExit = visitors[95],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1533,7 +1621,7 @@ function walkWhileStatement(node, visitors) {
 }
 
 function walkWithStatement(node, visitors) {
-  let enterExit = visitors[94],
+  let enterExit = visitors[96],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1546,7 +1634,7 @@ function walkWithStatement(node, visitors) {
 }
 
 function walkYieldExpression(node, visitors) {
-  let enterExit = visitors[95],
+  let enterExit = visitors[97],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1558,7 +1646,7 @@ function walkYieldExpression(node, visitors) {
 }
 
 function walkJSXAttribute(node, visitors) {
-  let enterExit = visitors[96],
+  let enterExit = visitors[98],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1571,7 +1659,7 @@ function walkJSXAttribute(node, visitors) {
 }
 
 function walkJSXClosingElement(node, visitors) {
-  let enterExit = visitors[97],
+  let enterExit = visitors[99],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1583,7 +1671,7 @@ function walkJSXClosingElement(node, visitors) {
 }
 
 function walkJSXElement(node, visitors) {
-  let enterExit = visitors[98],
+  let enterExit = visitors[100],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1597,7 +1685,7 @@ function walkJSXElement(node, visitors) {
 }
 
 function walkJSXExpressionContainer(node, visitors) {
-  let enterExit = visitors[99],
+  let enterExit = visitors[101],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1609,7 +1697,7 @@ function walkJSXExpressionContainer(node, visitors) {
 }
 
 function walkJSXFragment(node, visitors) {
-  let enterExit = visitors[100],
+  let enterExit = visitors[102],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1623,7 +1711,7 @@ function walkJSXFragment(node, visitors) {
 }
 
 function walkJSXMemberExpression(node, visitors) {
-  let enterExit = visitors[101],
+  let enterExit = visitors[103],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1636,7 +1724,7 @@ function walkJSXMemberExpression(node, visitors) {
 }
 
 function walkJSXNamespacedName(node, visitors) {
-  let enterExit = visitors[102],
+  let enterExit = visitors[104],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1649,7 +1737,7 @@ function walkJSXNamespacedName(node, visitors) {
 }
 
 function walkJSXOpeningElement(node, visitors) {
-  let enterExit = visitors[103],
+  let enterExit = visitors[105],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1663,7 +1751,7 @@ function walkJSXOpeningElement(node, visitors) {
 }
 
 function walkJSXSpreadAttribute(node, visitors) {
-  let enterExit = visitors[104],
+  let enterExit = visitors[106],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1675,7 +1763,7 @@ function walkJSXSpreadAttribute(node, visitors) {
 }
 
 function walkJSXSpreadChild(node, visitors) {
-  let enterExit = visitors[105],
+  let enterExit = visitors[107],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1687,33 +1775,6 @@ function walkJSXSpreadChild(node, visitors) {
 }
 
 function walkTSAbstractAccessorProperty(node, visitors) {
-  let enterExit = visitors[106],
-    exit = null,
-    enter;
-  if (enterExit !== null) {
-    ({ enter, exit } = enterExit);
-    enter !== null && enter(node);
-  }
-  walkNode(node.decorators, visitors);
-  walkNode(node.key, visitors);
-  walkNode(node.typeAnnotation, visitors);
-  exit !== null && exit(node);
-}
-
-function walkTSAbstractMethodDefinition(node, visitors) {
-  let enterExit = visitors[107],
-    exit = null,
-    enter;
-  if (enterExit !== null) {
-    ({ enter, exit } = enterExit);
-    enter !== null && enter(node);
-  }
-  walkNode(node.key, visitors);
-  walkNode(node.value, visitors);
-  exit !== null && exit(node);
-}
-
-function walkTSAbstractPropertyDefinition(node, visitors) {
   let enterExit = visitors[108],
     exit = null,
     enter;
@@ -1727,8 +1788,35 @@ function walkTSAbstractPropertyDefinition(node, visitors) {
   exit !== null && exit(node);
 }
 
-function walkTSArrayType(node, visitors) {
+function walkTSAbstractMethodDefinition(node, visitors) {
   let enterExit = visitors[109],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.key, visitors);
+  walkNode(node.value, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSAbstractPropertyDefinition(node, visitors) {
+  let enterExit = visitors[110],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.decorators, visitors);
+  walkNode(node.key, visitors);
+  walkNode(node.typeAnnotation, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSArrayType(node, visitors) {
+  let enterExit = visitors[111],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1740,7 +1828,7 @@ function walkTSArrayType(node, visitors) {
 }
 
 function walkTSAsExpression(node, visitors) {
-  let enterExit = visitors[110],
+  let enterExit = visitors[112],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1753,7 +1841,7 @@ function walkTSAsExpression(node, visitors) {
 }
 
 function walkTSCallSignatureDeclaration(node, visitors) {
-  let enterExit = visitors[111],
+  let enterExit = visitors[113],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1767,7 +1855,7 @@ function walkTSCallSignatureDeclaration(node, visitors) {
 }
 
 function walkTSClassImplements(node, visitors) {
-  let enterExit = visitors[112],
+  let enterExit = visitors[114],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1780,7 +1868,7 @@ function walkTSClassImplements(node, visitors) {
 }
 
 function walkTSConditionalType(node, visitors) {
-  let enterExit = visitors[113],
+  let enterExit = visitors[115],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1795,7 +1883,7 @@ function walkTSConditionalType(node, visitors) {
 }
 
 function walkTSConstructSignatureDeclaration(node, visitors) {
-  let enterExit = visitors[114],
+  let enterExit = visitors[116],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1809,7 +1897,7 @@ function walkTSConstructSignatureDeclaration(node, visitors) {
 }
 
 function walkTSConstructorType(node, visitors) {
-  let enterExit = visitors[115],
+  let enterExit = visitors[117],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1823,7 +1911,7 @@ function walkTSConstructorType(node, visitors) {
 }
 
 function walkTSDeclareFunction(node, visitors) {
-  let enterExit = visitors[116],
+  let enterExit = visitors[118],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1839,7 +1927,7 @@ function walkTSDeclareFunction(node, visitors) {
 }
 
 function walkTSEmptyBodyFunctionExpression(node, visitors) {
-  let enterExit = visitors[117],
+  let enterExit = visitors[119],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1854,7 +1942,7 @@ function walkTSEmptyBodyFunctionExpression(node, visitors) {
 }
 
 function walkTSEnumBody(node, visitors) {
-  let enterExit = visitors[118],
+  let enterExit = visitors[120],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1866,7 +1954,7 @@ function walkTSEnumBody(node, visitors) {
 }
 
 function walkTSEnumDeclaration(node, visitors) {
-  let enterExit = visitors[119],
+  let enterExit = visitors[121],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1879,7 +1967,7 @@ function walkTSEnumDeclaration(node, visitors) {
 }
 
 function walkTSEnumMember(node, visitors) {
-  let enterExit = visitors[120],
+  let enterExit = visitors[122],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1892,7 +1980,7 @@ function walkTSEnumMember(node, visitors) {
 }
 
 function walkTSExportAssignment(node, visitors) {
-  let enterExit = visitors[121],
+  let enterExit = visitors[123],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1904,7 +1992,7 @@ function walkTSExportAssignment(node, visitors) {
 }
 
 function walkTSExternalModuleReference(node, visitors) {
-  let enterExit = visitors[122],
+  let enterExit = visitors[124],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1916,7 +2004,7 @@ function walkTSExternalModuleReference(node, visitors) {
 }
 
 function walkTSFunctionType(node, visitors) {
-  let enterExit = visitors[123],
+  let enterExit = visitors[125],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1930,7 +2018,7 @@ function walkTSFunctionType(node, visitors) {
 }
 
 function walkTSImportEqualsDeclaration(node, visitors) {
-  let enterExit = visitors[124],
+  let enterExit = visitors[126],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1943,7 +2031,7 @@ function walkTSImportEqualsDeclaration(node, visitors) {
 }
 
 function walkTSImportType(node, visitors) {
-  let enterExit = visitors[125],
+  let enterExit = visitors[127],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1958,7 +2046,7 @@ function walkTSImportType(node, visitors) {
 }
 
 function walkTSIndexSignature(node, visitors) {
-  let enterExit = visitors[126],
+  let enterExit = visitors[128],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1971,7 +2059,7 @@ function walkTSIndexSignature(node, visitors) {
 }
 
 function walkTSIndexedAccessType(node, visitors) {
-  let enterExit = visitors[127],
+  let enterExit = visitors[129],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1984,7 +2072,7 @@ function walkTSIndexedAccessType(node, visitors) {
 }
 
 function walkTSInferType(node, visitors) {
-  let enterExit = visitors[128],
+  let enterExit = visitors[130],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -1996,7 +2084,7 @@ function walkTSInferType(node, visitors) {
 }
 
 function walkTSInstantiationExpression(node, visitors) {
-  let enterExit = visitors[129],
+  let enterExit = visitors[131],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2009,7 +2097,7 @@ function walkTSInstantiationExpression(node, visitors) {
 }
 
 function walkTSInterfaceBody(node, visitors) {
-  let enterExit = visitors[130],
+  let enterExit = visitors[132],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2021,7 +2109,7 @@ function walkTSInterfaceBody(node, visitors) {
 }
 
 function walkTSInterfaceDeclaration(node, visitors) {
-  let enterExit = visitors[131],
+  let enterExit = visitors[133],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2036,7 +2124,7 @@ function walkTSInterfaceDeclaration(node, visitors) {
 }
 
 function walkTSInterfaceHeritage(node, visitors) {
-  let enterExit = visitors[132],
+  let enterExit = visitors[134],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2049,7 +2137,7 @@ function walkTSInterfaceHeritage(node, visitors) {
 }
 
 function walkTSIntersectionType(node, visitors) {
-  let enterExit = visitors[133],
+  let enterExit = visitors[135],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2061,7 +2149,7 @@ function walkTSIntersectionType(node, visitors) {
 }
 
 function walkTSJSDocNonNullableType(node, visitors) {
-  let enterExit = visitors[134],
+  let enterExit = visitors[136],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2073,7 +2161,7 @@ function walkTSJSDocNonNullableType(node, visitors) {
 }
 
 function walkTSJSDocNullableType(node, visitors) {
-  let enterExit = visitors[135],
+  let enterExit = visitors[137],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2085,7 +2173,7 @@ function walkTSJSDocNullableType(node, visitors) {
 }
 
 function walkTSLiteralType(node, visitors) {
-  let enterExit = visitors[136],
+  let enterExit = visitors[138],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2097,7 +2185,7 @@ function walkTSLiteralType(node, visitors) {
 }
 
 function walkTSMappedType(node, visitors) {
-  let enterExit = visitors[137],
+  let enterExit = visitors[139],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2112,7 +2200,7 @@ function walkTSMappedType(node, visitors) {
 }
 
 function walkTSMethodSignature(node, visitors) {
-  let enterExit = visitors[138],
+  let enterExit = visitors[140],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2127,7 +2215,7 @@ function walkTSMethodSignature(node, visitors) {
 }
 
 function walkTSModuleBlock(node, visitors) {
-  let enterExit = visitors[139],
+  let enterExit = visitors[141],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2139,7 +2227,7 @@ function walkTSModuleBlock(node, visitors) {
 }
 
 function walkTSModuleDeclaration(node, visitors) {
-  let enterExit = visitors[140],
+  let enterExit = visitors[142],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2153,7 +2241,7 @@ function walkTSModuleDeclaration(node, visitors) {
 }
 
 function walkTSNamedTupleMember(node, visitors) {
-  let enterExit = visitors[141],
+  let enterExit = visitors[143],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2166,7 +2254,7 @@ function walkTSNamedTupleMember(node, visitors) {
 }
 
 function walkTSNamespaceExportDeclaration(node, visitors) {
-  let enterExit = visitors[142],
+  let enterExit = visitors[144],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2178,7 +2266,7 @@ function walkTSNamespaceExportDeclaration(node, visitors) {
 }
 
 function walkTSNonNullExpression(node, visitors) {
-  let enterExit = visitors[143],
+  let enterExit = visitors[145],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2190,7 +2278,7 @@ function walkTSNonNullExpression(node, visitors) {
 }
 
 function walkTSOptionalType(node, visitors) {
-  let enterExit = visitors[144],
+  let enterExit = visitors[146],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2202,7 +2290,7 @@ function walkTSOptionalType(node, visitors) {
 }
 
 function walkTSParameterProperty(node, visitors) {
-  let enterExit = visitors[145],
+  let enterExit = visitors[147],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2215,7 +2303,7 @@ function walkTSParameterProperty(node, visitors) {
 }
 
 function walkTSParenthesizedType(node, visitors) {
-  let enterExit = visitors[146],
+  let enterExit = visitors[148],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2227,7 +2315,7 @@ function walkTSParenthesizedType(node, visitors) {
 }
 
 function walkTSPropertySignature(node, visitors) {
-  let enterExit = visitors[147],
+  let enterExit = visitors[149],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2240,7 +2328,7 @@ function walkTSPropertySignature(node, visitors) {
 }
 
 function walkTSQualifiedName(node, visitors) {
-  let enterExit = visitors[148],
+  let enterExit = visitors[150],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2252,8 +2340,320 @@ function walkTSQualifiedName(node, visitors) {
   exit !== null && exit(node);
 }
 
+function walkTSRXCaseBlock(node, visitors) {
+  let enterExit = visitors[151],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.items, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXCaseRender(node, visitors) {
+  let enterExit = visitors[152],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.child, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXCaseSetup(node, visitors) {
+  let enterExit = visitors[153],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.statement, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXCatchBody(node, visitors) {
+  let enterExit = visitors[154],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.setup, visitors);
+  walkNode(node.render, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXCatchClause(node, visitors) {
+  let enterExit = visitors[155],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.param, visitors);
+  walkNode(node.resetParam, visitors);
+  walkNode(node.body, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXCodeBlock(node, visitors) {
+  let enterExit = visitors[156],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.body, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXDynamicName(node, visitors) {
+  let enterExit = visitors[157],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.expression, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXElementStatement(node, visitors) {
+  let enterExit = visitors[158],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.element, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXElseClause(node, visitors) {
+  let enterExit = visitors[159],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.body, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXEmptyClause(node, visitors) {
+  let enterExit = visitors[160],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.body, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXForExpression(node, visitors) {
+  let enterExit = visitors[161],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.iteration, visitors);
+  walkNode(node.empty, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXForIteration(node, visitors) {
+  let enterExit = visitors[162],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.iterable, visitors);
+  walkNode(node.binding, visitors);
+  walkNode(node.index, visitors);
+  walkNode(node.key, visitors);
+  walkNode(node.body, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXFunctionBody(node, visitors) {
+  let enterExit = visitors[163],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.directives, visitors);
+  walkNode(node.setup, visitors);
+  walkNode(node.render, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXIfExpression(node, visitors) {
+  let enterExit = visitors[164],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.test, visitors);
+  walkNode(node.consequent, visitors);
+  walkNode(node.alternate, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXImportDeclaration(node, visitors) {
+  let enterExit = visitors[165],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.specifiers, visitors);
+  walkNode(node.source, visitors);
+  walkNode(node.attributes, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXModuleDeclaration(node, visitors) {
+  let enterExit = visitors[166],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.id, visitors);
+  walkNode(node.body, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXPendingClause(node, visitors) {
+  let enterExit = visitors[167],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.body, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXRenderBlock(node, visitors) {
+  let enterExit = visitors[168],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.setup, visitors);
+  walkNode(node.render, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXScriptElement(node, visitors) {
+  let enterExit = visitors[169],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.openingElement, visitors);
+  walkNode(node.content, visitors);
+  walkNode(node.closingElement, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXShorthandAttribute(node, visitors) {
+  let enterExit = visitors[170],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.argument, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXStyleElement(node, visitors) {
+  let enterExit = visitors[171],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.openingElement, visitors);
+  walkNode(node.content, visitors);
+  walkNode(node.closingElement, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXSwitchCase(node, visitors) {
+  let enterExit = visitors[172],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.test, visitors);
+  walkNode(node.body, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXSwitchExpression(node, visitors) {
+  let enterExit = visitors[173],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.discriminant, visitors);
+  walkNode(node.cases, visitors);
+  exit !== null && exit(node);
+}
+
+function walkTSRXTryExpression(node, visitors) {
+  let enterExit = visitors[174],
+    exit = null,
+    enter;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    enter !== null && enter(node);
+  }
+  walkNode(node.block, visitors);
+  walkNode(node.pending, visitors);
+  walkNode(node.handler, visitors);
+  exit !== null && exit(node);
+}
+
 function walkTSRestType(node, visitors) {
-  let enterExit = visitors[149],
+  let enterExit = visitors[175],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2265,7 +2665,7 @@ function walkTSRestType(node, visitors) {
 }
 
 function walkTSSatisfiesExpression(node, visitors) {
-  let enterExit = visitors[150],
+  let enterExit = visitors[176],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2278,7 +2678,7 @@ function walkTSSatisfiesExpression(node, visitors) {
 }
 
 function walkTSTemplateLiteralType(node, visitors) {
-  let enterExit = visitors[151],
+  let enterExit = visitors[177],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2291,7 +2691,7 @@ function walkTSTemplateLiteralType(node, visitors) {
 }
 
 function walkTSTupleType(node, visitors) {
-  let enterExit = visitors[152],
+  let enterExit = visitors[178],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2303,7 +2703,7 @@ function walkTSTupleType(node, visitors) {
 }
 
 function walkTSTypeAliasDeclaration(node, visitors) {
-  let enterExit = visitors[153],
+  let enterExit = visitors[179],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2317,7 +2717,7 @@ function walkTSTypeAliasDeclaration(node, visitors) {
 }
 
 function walkTSTypeAnnotation(node, visitors) {
-  let enterExit = visitors[154],
+  let enterExit = visitors[180],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2329,7 +2729,7 @@ function walkTSTypeAnnotation(node, visitors) {
 }
 
 function walkTSTypeAssertion(node, visitors) {
-  let enterExit = visitors[155],
+  let enterExit = visitors[181],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2342,7 +2742,7 @@ function walkTSTypeAssertion(node, visitors) {
 }
 
 function walkTSTypeLiteral(node, visitors) {
-  let enterExit = visitors[156],
+  let enterExit = visitors[182],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2354,7 +2754,7 @@ function walkTSTypeLiteral(node, visitors) {
 }
 
 function walkTSTypeOperator(node, visitors) {
-  let enterExit = visitors[157],
+  let enterExit = visitors[183],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2366,7 +2766,7 @@ function walkTSTypeOperator(node, visitors) {
 }
 
 function walkTSTypeParameter(node, visitors) {
-  let enterExit = visitors[158],
+  let enterExit = visitors[184],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2380,7 +2780,7 @@ function walkTSTypeParameter(node, visitors) {
 }
 
 function walkTSTypeParameterDeclaration(node, visitors) {
-  let enterExit = visitors[159],
+  let enterExit = visitors[185],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2392,7 +2792,7 @@ function walkTSTypeParameterDeclaration(node, visitors) {
 }
 
 function walkTSTypeParameterInstantiation(node, visitors) {
-  let enterExit = visitors[160],
+  let enterExit = visitors[186],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2404,7 +2804,7 @@ function walkTSTypeParameterInstantiation(node, visitors) {
 }
 
 function walkTSTypePredicate(node, visitors) {
-  let enterExit = visitors[161],
+  let enterExit = visitors[187],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2417,7 +2817,7 @@ function walkTSTypePredicate(node, visitors) {
 }
 
 function walkTSTypeQuery(node, visitors) {
-  let enterExit = visitors[162],
+  let enterExit = visitors[188],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2430,7 +2830,7 @@ function walkTSTypeQuery(node, visitors) {
 }
 
 function walkTSTypeReference(node, visitors) {
-  let enterExit = visitors[163],
+  let enterExit = visitors[189],
     exit = null,
     enter;
   if (enterExit !== null) {
@@ -2443,7 +2843,7 @@ function walkTSTypeReference(node, visitors) {
 }
 
 function walkTSUnionType(node, visitors) {
-  let enterExit = visitors[164],
+  let enterExit = visitors[190],
     exit = null,
     enter;
   if (enterExit !== null) {

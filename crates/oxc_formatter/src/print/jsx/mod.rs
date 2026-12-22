@@ -29,6 +29,11 @@ use super::FormatWrite;
 
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, JSXElement<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
+        if f.context().source_type().is_tsrx() {
+            // JSX whitespace normalization can change where a TSRX line comment ends.
+            crate::utils::suppressed::FormatSuppressedNode(self.span()).fmt(f);
+            return;
+        }
         AnyJsxTagWithChildren::Element(self).fmt(f);
     }
 }
@@ -63,6 +68,11 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, JSXClosingElement<'a>> {
 
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, JSXFragment<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
+        if f.context().source_type().is_tsrx() {
+            // JSX whitespace normalization can change where a TSRX line comment ends.
+            crate::utils::suppressed::FormatSuppressedNode(self.span()).fmt(f);
+            return;
+        }
         AnyJsxTagWithChildren::Fragment(self).fmt(f);
     }
 }
@@ -343,6 +353,53 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, JSXIdentifier<'a>> {
         write!(f, text_without_whitespace(self.name().as_str()));
     }
 }
+
+// Preserve authored TSRX (including comments) until layout rules are defined.
+impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSRXElementStatement<'a>> {
+    fn write(&self, f: &mut JsFormatter<'_, 'a>) {
+        super::write_element_asi_guard(self.span, self.parent(), f);
+        // Includes the terminator when the element is a single-statement body.
+        crate::utils::suppressed::FormatSuppressedNode(self.span()).fmt(f);
+    }
+}
+
+macro_rules! preserve_template_source {
+    ($($ty:ident),+ $(,)?) => {$(
+        impl<'a> FormatWrite<'a> for AstNode<'_, 'a, $ty<'a>> {
+            fn write(&self, f: &mut JsFormatter<'_, 'a>) {
+                crate::utils::suppressed::FormatSuppressedNode(self.span()).fmt(f);
+            }
+        }
+    )+};
+}
+
+preserve_template_source!(
+    TSRXForExpression,
+    TSRXForIteration,
+    TSRXRenderBlock,
+    TSRXCodeBlock,
+    TSRXFunctionBody,
+    TSRXEmptyClause,
+    TSRXIfExpression,
+    TSRXElseClause,
+    TSRXSwitchExpression,
+    TSRXSwitchCase,
+    TSRXCaseBlock,
+    TSRXTryExpression,
+    TSRXPendingClause,
+    TSRXCatchClause,
+    TSRXCaseSetup,
+    TSRXCaseRender,
+    TSRXCatchBody,
+    TSRXDynamicName,
+    TSRXShorthandAttribute,
+    TSRXStyleElement,
+    TSRXScriptElement,
+    TSRXRawText,
+    TSRXTemplateComment
+);
+
+preserve_template_source!(TSRXModuleDeclaration, TSRXImportDeclaration);
 
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, JSXSpreadChild<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {

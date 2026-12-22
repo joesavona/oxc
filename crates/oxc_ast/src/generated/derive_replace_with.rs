@@ -7,6 +7,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl<'a> ReplaceWith<'a> for Program<'a> {}
 
@@ -489,3 +492,65 @@ impl<'a> ReplaceWith<'a> for JSDocNullableType<'a> {}
 impl<'a> ReplaceWith<'a> for JSDocNonNullableType<'a> {}
 
 impl ReplaceWith<'_> for JSDocUnknownType {}
+
+impl<'a> ReplaceWith<'a> for TSRXForExpression<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXForIteration<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXRenderBlock<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXExpression<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXCodeBlock<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXFunctionBody<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXEmptyClause<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXIfExpression<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXElseClause<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXIfAlternate<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXSwitchExpression<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXSwitchCase<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXCaseBlock<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXSwitchItem<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXTryExpression<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXPendingClause<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXCatchClause<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXCaseSetup<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXCaseRender<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXCatchBody<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXElementStatement<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXDynamicName<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXShorthandAttribute<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXRawText<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXTemplateComment<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXStyleElement<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXScriptElement<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXModuleDeclaration<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXModuleName<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXModuleBody<'a> {}
+
+impl<'a> ReplaceWith<'a> for TSRXImportDeclaration<'a> {}

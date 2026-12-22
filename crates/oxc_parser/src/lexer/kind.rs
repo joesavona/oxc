@@ -205,6 +205,7 @@ fieldless_enum! {
         JSXText,
         // Decorator
         At,
+        TSRXComment,
     }
 }
 
@@ -581,6 +582,7 @@ impl Kind {
             TemplateTail => "}",
             PrivateIdentifier => "#identifier",
             JSXText => "jsx",
+            TSRXComment => "template comment",
             At => "@",
             Assert => "assert",
             Any => "any",

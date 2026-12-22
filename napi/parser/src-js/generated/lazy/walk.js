@@ -191,12 +191,38 @@ import {
   JSDocNullableType,
   JSDocNonNullableType,
   JSDocUnknownType,
+  TSRXForExpression,
+  TSRXForIteration,
+  TSRXRenderBlock,
+  TSRXCodeBlock,
+  TSRXFunctionBody,
+  TSRXEmptyClause,
+  TSRXIfExpression,
+  TSRXElseClause,
+  TSRXSwitchExpression,
+  TSRXSwitchCase,
+  TSRXCaseBlock,
+  TSRXTryExpression,
+  TSRXPendingClause,
+  TSRXCatchClause,
+  TSRXCaseSetup,
+  TSRXCaseRender,
+  TSRXCatchBody,
+  TSRXElementStatement,
+  TSRXDynamicName,
+  TSRXShorthandAttribute,
+  TSRXRawText,
+  TSRXTemplateComment,
+  TSRXStyleElement,
+  TSRXScriptElement,
+  TSRXModuleDeclaration,
+  TSRXImportDeclaration,
 } from "./constructors.js";
 
 export { walkProgram };
 
 function walkProgram(pos, ast, visitors) {
-  const enterExit = visitors[40];
+  const enterExit = visitors[42];
   let node,
     enter,
     exit = null;
@@ -338,6 +364,27 @@ function walkExpression(pos, ast, visitors) {
     case 40:
       walkBoxV8IntrinsicExpression(pos + 8, ast, visitors);
       return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     case 48:
       walkBoxComputedMemberExpression(pos + 8, ast, visitors);
       return;
@@ -378,7 +425,7 @@ function walkThisExpression(pos, ast, visitors) {
 }
 
 function walkArrayExpression(pos, ast, visitors) {
-  const enterExit = visitors[41];
+  const enterExit = visitors[43];
   let node,
     enter,
     exit = null;
@@ -518,6 +565,27 @@ function walkArrayExpressionElement(pos, ast, visitors) {
     case 40:
       walkBoxV8IntrinsicExpression(pos + 8, ast, visitors);
       return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     case 48:
       walkBoxComputedMemberExpression(pos + 8, ast, visitors);
       return;
@@ -544,7 +612,7 @@ function walkElision(pos, ast, visitors) {
 }
 
 function walkObjectExpression(pos, ast, visitors) {
-  const enterExit = visitors[42];
+  const enterExit = visitors[44];
   let node,
     enter,
     exit = null;
@@ -576,7 +644,7 @@ function walkObjectPropertyKind(pos, ast, visitors) {
 }
 
 function walkObjectProperty(pos, ast, visitors) {
-  const enterExit = visitors[43];
+  const enterExit = visitors[45];
   let node,
     enter,
     exit = null;
@@ -593,7 +661,7 @@ function walkObjectProperty(pos, ast, visitors) {
 }
 
 function walkObjectMethodProperty(pos, ast, visitors) {
-  const enterExit = visitors[44];
+  const enterExit = visitors[46];
   let node,
     enter,
     exit = null;
@@ -734,6 +802,27 @@ function walkPropertyKey(pos, ast, visitors) {
     case 40:
       walkBoxV8IntrinsicExpression(pos + 8, ast, visitors);
       return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     case 48:
       walkBoxComputedMemberExpression(pos + 8, ast, visitors);
       return;
@@ -764,7 +853,7 @@ function walkPropertyKey(pos, ast, visitors) {
 }
 
 function walkTemplateLiteral(pos, ast, visitors) {
-  const enterExit = visitors[45];
+  const enterExit = visitors[47];
   let node,
     enter,
     exit = null;
@@ -781,7 +870,7 @@ function walkTemplateLiteral(pos, ast, visitors) {
 }
 
 function walkTaggedTemplateExpression(pos, ast, visitors) {
-  const enterExit = visitors[46];
+  const enterExit = visitors[48];
   let node,
     enter,
     exit = null;
@@ -804,7 +893,7 @@ function walkTemplateElement(pos, ast, visitors) {
 }
 
 function walkComputedMemberExpression(pos, ast, visitors) {
-  const enterExit = visitors[47];
+  const enterExit = visitors[49];
   let node,
     enter,
     exit = null;
@@ -821,7 +910,7 @@ function walkComputedMemberExpression(pos, ast, visitors) {
 }
 
 function walkStaticMemberExpression(pos, ast, visitors) {
-  const enterExit = visitors[48];
+  const enterExit = visitors[50];
   let node,
     enter,
     exit = null;
@@ -838,7 +927,7 @@ function walkStaticMemberExpression(pos, ast, visitors) {
 }
 
 function walkPrivateFieldExpression(pos, ast, visitors) {
-  const enterExit = visitors[49];
+  const enterExit = visitors[51];
   let node,
     enter,
     exit = null;
@@ -855,7 +944,7 @@ function walkPrivateFieldExpression(pos, ast, visitors) {
 }
 
 function walkCallExpression(pos, ast, visitors) {
-  const enterExit = visitors[50];
+  const enterExit = visitors[52];
   let node,
     enter,
     exit = null;
@@ -873,7 +962,7 @@ function walkCallExpression(pos, ast, visitors) {
 }
 
 function walkNewExpression(pos, ast, visitors) {
-  const enterExit = visitors[51];
+  const enterExit = visitors[53];
   let node,
     enter,
     exit = null;
@@ -901,7 +990,7 @@ function walkNewTarget(pos, ast, visitors) {
 }
 
 function walkSpreadElement(pos, ast, visitors) {
-  const enterExit = visitors[52];
+  const enterExit = visitors[54];
   let node,
     enter,
     exit = null;
@@ -1041,6 +1130,27 @@ function walkArgument(pos, ast, visitors) {
     case 40:
       walkBoxV8IntrinsicExpression(pos + 8, ast, visitors);
       return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     case 48:
       walkBoxComputedMemberExpression(pos + 8, ast, visitors);
       return;
@@ -1059,7 +1169,7 @@ function walkArgument(pos, ast, visitors) {
 }
 
 function walkUpdateExpression(pos, ast, visitors) {
-  const enterExit = visitors[53];
+  const enterExit = visitors[55];
   let node,
     enter,
     exit = null;
@@ -1075,7 +1185,7 @@ function walkUpdateExpression(pos, ast, visitors) {
 }
 
 function walkUnaryExpression(pos, ast, visitors) {
-  const enterExit = visitors[54];
+  const enterExit = visitors[56];
   let node,
     enter,
     exit = null;
@@ -1091,7 +1201,7 @@ function walkUnaryExpression(pos, ast, visitors) {
 }
 
 function walkBinaryExpression(pos, ast, visitors) {
-  const enterExit = visitors[55];
+  const enterExit = visitors[57];
   let node,
     enter,
     exit = null;
@@ -1108,7 +1218,7 @@ function walkBinaryExpression(pos, ast, visitors) {
 }
 
 function walkPrivateInExpression(pos, ast, visitors) {
-  const enterExit = visitors[56];
+  const enterExit = visitors[58];
   let node,
     enter,
     exit = null;
@@ -1125,7 +1235,7 @@ function walkPrivateInExpression(pos, ast, visitors) {
 }
 
 function walkLogicalExpression(pos, ast, visitors) {
-  const enterExit = visitors[57];
+  const enterExit = visitors[59];
   let node,
     enter,
     exit = null;
@@ -1142,7 +1252,7 @@ function walkLogicalExpression(pos, ast, visitors) {
 }
 
 function walkConditionalExpression(pos, ast, visitors) {
-  const enterExit = visitors[58];
+  const enterExit = visitors[60];
   let node,
     enter,
     exit = null;
@@ -1160,7 +1270,7 @@ function walkConditionalExpression(pos, ast, visitors) {
 }
 
 function walkAssignmentExpression(pos, ast, visitors) {
-  const enterExit = visitors[59];
+  const enterExit = visitors[61];
   let node,
     enter,
     exit = null;
@@ -1245,7 +1355,7 @@ function walkSimpleAssignmentTarget(pos, ast, visitors) {
 }
 
 function walkArrayAssignmentTarget(pos, ast, visitors) {
-  const enterExit = visitors[60];
+  const enterExit = visitors[62];
   let node,
     enter,
     exit = null;
@@ -1262,7 +1372,7 @@ function walkArrayAssignmentTarget(pos, ast, visitors) {
 }
 
 function walkObjectAssignmentTarget(pos, ast, visitors) {
-  const enterExit = visitors[61];
+  const enterExit = visitors[63];
   let node,
     enter,
     exit = null;
@@ -1279,7 +1389,7 @@ function walkObjectAssignmentTarget(pos, ast, visitors) {
 }
 
 function walkAssignmentTargetRest(pos, ast, visitors) {
-  const enterExit = visitors[62];
+  const enterExit = visitors[64];
   let node,
     enter,
     exit = null;
@@ -1382,7 +1492,7 @@ function walkAssignmentTargetMaybeDefault(pos, ast, visitors) {
 }
 
 function walkAssignmentTargetWithDefault(pos, ast, visitors) {
-  const enterExit = visitors[63];
+  const enterExit = visitors[65];
   let node,
     enter,
     exit = null;
@@ -1412,7 +1522,7 @@ function walkAssignmentTargetProperty(pos, ast, visitors) {
 }
 
 function walkAssignmentTargetPropertyIdentifier(pos, ast, visitors) {
-  const enterExit = visitors[64];
+  const enterExit = visitors[66];
   let node,
     enter,
     exit = null;
@@ -1429,7 +1539,7 @@ function walkAssignmentTargetPropertyIdentifier(pos, ast, visitors) {
 }
 
 function walkAssignmentTargetPropertyProperty(pos, ast, visitors) {
-  const enterExit = visitors[65];
+  const enterExit = visitors[67];
   let node,
     enter,
     exit = null;
@@ -1446,7 +1556,7 @@ function walkAssignmentTargetPropertyProperty(pos, ast, visitors) {
 }
 
 function walkSequenceExpression(pos, ast, visitors) {
-  const enterExit = visitors[66];
+  const enterExit = visitors[68];
   let node,
     enter,
     exit = null;
@@ -1467,7 +1577,7 @@ function walkSuper(pos, ast, visitors) {
 }
 
 function walkAwaitExpression(pos, ast, visitors) {
-  const enterExit = visitors[67];
+  const enterExit = visitors[69];
   let node,
     enter,
     exit = null;
@@ -1483,7 +1593,7 @@ function walkAwaitExpression(pos, ast, visitors) {
 }
 
 function walkChainExpression(pos, ast, visitors) {
-  const enterExit = visitors[68];
+  const enterExit = visitors[70];
   let node,
     enter,
     exit = null;
@@ -1521,7 +1631,7 @@ function walkChainElement(pos, ast, visitors) {
 }
 
 function walkParenthesizedExpression(pos, ast, visitors) {
-  const enterExit = visitors[69];
+  const enterExit = visitors[71];
   let node,
     enter,
     exit = null;
@@ -1592,6 +1702,12 @@ function walkStatement(pos, ast, visitors) {
     case 17:
       walkBoxWithStatement(pos + 8, ast, visitors);
       return;
+    case 18:
+      walkBoxTSRXFunctionBody(pos + 8, ast, visitors);
+      return;
+    case 19:
+      walkBoxTSRXElementStatement(pos + 8, ast, visitors);
+      return;
     case 32:
       walkBoxVariableDeclaration(pos + 8, ast, visitors);
       return;
@@ -1622,6 +1738,9 @@ function walkStatement(pos, ast, visitors) {
     case 41:
       walkBoxTSImportEqualsDeclaration(pos + 8, ast, visitors);
       return;
+    case 42:
+      walkBoxTSRXModuleDeclaration(pos + 8, ast, visitors);
+      return;
     case 64:
       walkBoxImportDeclaration(pos + 8, ast, visitors);
       return;
@@ -1646,13 +1765,16 @@ function walkStatement(pos, ast, visitors) {
     case 71:
       walkBoxTSNamespaceExportDeclaration(pos + 8, ast, visitors);
       return;
+    case 72:
+      walkBoxTSRXImportDeclaration(pos + 8, ast, visitors);
+      return;
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for Statement`);
   }
 }
 
 function walkDirective(pos, ast, visitors) {
-  const enterExit = visitors[70];
+  const enterExit = visitors[72];
   let node,
     enter,
     exit = null;
@@ -1673,7 +1795,7 @@ function walkHashbang(pos, ast, visitors) {
 }
 
 function walkBlockStatement(pos, ast, visitors) {
-  const enterExit = visitors[71];
+  const enterExit = visitors[73];
   let node,
     enter,
     exit = null;
@@ -1720,13 +1842,16 @@ function walkDeclaration(pos, ast, visitors) {
     case 41:
       walkBoxTSImportEqualsDeclaration(pos + 8, ast, visitors);
       return;
+    case 42:
+      walkBoxTSRXModuleDeclaration(pos + 8, ast, visitors);
+      return;
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for Declaration`);
   }
 }
 
 function walkVariableDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[72];
+  const enterExit = visitors[74];
   let node,
     enter,
     exit = null;
@@ -1742,7 +1867,7 @@ function walkVariableDeclaration(pos, ast, visitors) {
 }
 
 function walkVariableDeclarator(pos, ast, visitors) {
-  const enterExit = visitors[73];
+  const enterExit = visitors[75];
   let node,
     enter,
     exit = null;
@@ -1765,7 +1890,7 @@ function walkEmptyStatement(pos, ast, visitors) {
 }
 
 function walkExpressionStatement(pos, ast, visitors) {
-  const enterExit = visitors[74];
+  const enterExit = visitors[76];
   let node,
     enter,
     exit = null;
@@ -1781,7 +1906,7 @@ function walkExpressionStatement(pos, ast, visitors) {
 }
 
 function walkIfStatement(pos, ast, visitors) {
-  const enterExit = visitors[75];
+  const enterExit = visitors[77];
   let node,
     enter,
     exit = null;
@@ -1799,7 +1924,7 @@ function walkIfStatement(pos, ast, visitors) {
 }
 
 function walkDoWhileStatement(pos, ast, visitors) {
-  const enterExit = visitors[76];
+  const enterExit = visitors[78];
   let node,
     enter,
     exit = null;
@@ -1816,7 +1941,7 @@ function walkDoWhileStatement(pos, ast, visitors) {
 }
 
 function walkWhileStatement(pos, ast, visitors) {
-  const enterExit = visitors[77];
+  const enterExit = visitors[79];
   let node,
     enter,
     exit = null;
@@ -1833,7 +1958,7 @@ function walkWhileStatement(pos, ast, visitors) {
 }
 
 function walkForStatement(pos, ast, visitors) {
-  const enterExit = visitors[78];
+  const enterExit = visitors[80];
   let node,
     enter,
     exit = null;
@@ -1976,6 +2101,27 @@ function walkForStatementInit(pos, ast, visitors) {
     case 40:
       walkBoxV8IntrinsicExpression(pos + 8, ast, visitors);
       return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     case 48:
       walkBoxComputedMemberExpression(pos + 8, ast, visitors);
       return;
@@ -1994,7 +2140,7 @@ function walkForStatementInit(pos, ast, visitors) {
 }
 
 function walkForInStatement(pos, ast, visitors) {
-  const enterExit = visitors[79];
+  const enterExit = visitors[81];
   let node,
     enter,
     exit = null;
@@ -2052,7 +2198,7 @@ function walkForStatementLeft(pos, ast, visitors) {
 }
 
 function walkForOfStatement(pos, ast, visitors) {
-  const enterExit = visitors[80];
+  const enterExit = visitors[82];
   let node,
     enter,
     exit = null;
@@ -2070,7 +2216,7 @@ function walkForOfStatement(pos, ast, visitors) {
 }
 
 function walkContinueStatement(pos, ast, visitors) {
-  const enterExit = visitors[81];
+  const enterExit = visitors[83];
   let node,
     enter,
     exit = null;
@@ -2086,7 +2232,7 @@ function walkContinueStatement(pos, ast, visitors) {
 }
 
 function walkBreakStatement(pos, ast, visitors) {
-  const enterExit = visitors[82];
+  const enterExit = visitors[84];
   let node,
     enter,
     exit = null;
@@ -2102,7 +2248,7 @@ function walkBreakStatement(pos, ast, visitors) {
 }
 
 function walkReturnStatement(pos, ast, visitors) {
-  const enterExit = visitors[83];
+  const enterExit = visitors[85];
   let node,
     enter,
     exit = null;
@@ -2118,7 +2264,7 @@ function walkReturnStatement(pos, ast, visitors) {
 }
 
 function walkWithStatement(pos, ast, visitors) {
-  const enterExit = visitors[84];
+  const enterExit = visitors[86];
   let node,
     enter,
     exit = null;
@@ -2135,7 +2281,7 @@ function walkWithStatement(pos, ast, visitors) {
 }
 
 function walkSwitchStatement(pos, ast, visitors) {
-  const enterExit = visitors[85];
+  const enterExit = visitors[87];
   let node,
     enter,
     exit = null;
@@ -2152,7 +2298,7 @@ function walkSwitchStatement(pos, ast, visitors) {
 }
 
 function walkSwitchCase(pos, ast, visitors) {
-  const enterExit = visitors[86];
+  const enterExit = visitors[88];
   let node,
     enter,
     exit = null;
@@ -2169,7 +2315,7 @@ function walkSwitchCase(pos, ast, visitors) {
 }
 
 function walkLabeledStatement(pos, ast, visitors) {
-  const enterExit = visitors[87];
+  const enterExit = visitors[89];
   let node,
     enter,
     exit = null;
@@ -2186,7 +2332,7 @@ function walkLabeledStatement(pos, ast, visitors) {
 }
 
 function walkThrowStatement(pos, ast, visitors) {
-  const enterExit = visitors[88];
+  const enterExit = visitors[90];
   let node,
     enter,
     exit = null;
@@ -2202,7 +2348,7 @@ function walkThrowStatement(pos, ast, visitors) {
 }
 
 function walkTryStatement(pos, ast, visitors) {
-  const enterExit = visitors[89];
+  const enterExit = visitors[91];
   let node,
     enter,
     exit = null;
@@ -2220,7 +2366,7 @@ function walkTryStatement(pos, ast, visitors) {
 }
 
 function walkCatchClause(pos, ast, visitors) {
-  const enterExit = visitors[90];
+  const enterExit = visitors[92];
   let node,
     enter,
     exit = null;
@@ -2266,7 +2412,7 @@ function walkBindingPattern(pos, ast, visitors) {
 }
 
 function walkAssignmentPattern(pos, ast, visitors) {
-  const enterExit = visitors[91];
+  const enterExit = visitors[93];
   let node,
     enter,
     exit = null;
@@ -2283,7 +2429,7 @@ function walkAssignmentPattern(pos, ast, visitors) {
 }
 
 function walkObjectPattern(pos, ast, visitors) {
-  const enterExit = visitors[92];
+  const enterExit = visitors[94];
   let node,
     enter,
     exit = null;
@@ -2300,7 +2446,7 @@ function walkObjectPattern(pos, ast, visitors) {
 }
 
 function walkBindingProperty(pos, ast, visitors) {
-  const enterExit = visitors[93];
+  const enterExit = visitors[95];
   let node,
     enter,
     exit = null;
@@ -2317,7 +2463,7 @@ function walkBindingProperty(pos, ast, visitors) {
 }
 
 function walkArrayPattern(pos, ast, visitors) {
-  const enterExit = visitors[94];
+  const enterExit = visitors[96];
   let node,
     enter,
     exit = null;
@@ -2356,7 +2502,7 @@ function walkArrayPatternElement(pos, ast, visitors) {
 }
 
 function walkBindingRestElement(pos, ast, visitors) {
-  const enterExit = visitors[95];
+  const enterExit = visitors[97];
   let node,
     enter,
     exit = null;
@@ -2372,7 +2518,7 @@ function walkBindingRestElement(pos, ast, visitors) {
 }
 
 function walkFunction(pos, ast, visitors) {
-  const enterExit = visitors[96];
+  const enterExit = visitors[98];
   let node,
     enter,
     exit = null;
@@ -2393,7 +2539,7 @@ function walkFunction(pos, ast, visitors) {
 }
 
 function walkFormalParameters(pos, ast, visitors) {
-  const enterExit = visitors[97];
+  const enterExit = visitors[99];
   let node,
     enter,
     exit = null;
@@ -2423,7 +2569,7 @@ function walkFormalParameterRest(pos, ast, visitors) {
 }
 
 function walkFunctionBody(pos, ast, visitors) {
-  const enterExit = visitors[98];
+  const enterExit = visitors[100];
   let node,
     enter,
     exit = null;
@@ -2564,6 +2710,27 @@ function walkArrowFunctionBody(pos, ast, visitors) {
     case 40:
       walkBoxV8IntrinsicExpression(pos + 8, ast, visitors);
       return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     case 48:
       walkBoxComputedMemberExpression(pos + 8, ast, visitors);
       return;
@@ -2582,7 +2749,7 @@ function walkArrowFunctionBody(pos, ast, visitors) {
 }
 
 function walkArrowFunctionExpression(pos, ast, visitors) {
-  const enterExit = visitors[99];
+  const enterExit = visitors[101];
   let node,
     enter,
     exit = null;
@@ -2601,7 +2768,7 @@ function walkArrowFunctionExpression(pos, ast, visitors) {
 }
 
 function walkYieldExpression(pos, ast, visitors) {
-  const enterExit = visitors[100];
+  const enterExit = visitors[102];
   let node,
     enter,
     exit = null;
@@ -2617,7 +2784,7 @@ function walkYieldExpression(pos, ast, visitors) {
 }
 
 function walkClass(pos, ast, visitors) {
-  const enterExit = visitors[101];
+  const enterExit = visitors[103];
   let node,
     enter,
     exit = null;
@@ -2643,7 +2810,7 @@ function walkClassHeritage(pos, ast, visitors) {
 }
 
 function walkClassBody(pos, ast, visitors) {
-  const enterExit = visitors[102];
+  const enterExit = visitors[104];
   let node,
     enter,
     exit = null;
@@ -2681,7 +2848,7 @@ function walkClassElement(pos, ast, visitors) {
 }
 
 function walkMethodDefinition(pos, ast, visitors) {
-  const enterExit = visitors[103];
+  const enterExit = visitors[105];
   let node,
     enter,
     exit = null;
@@ -2699,7 +2866,7 @@ function walkMethodDefinition(pos, ast, visitors) {
 }
 
 function walkPropertyDefinition(pos, ast, visitors) {
-  const enterExit = visitors[104];
+  const enterExit = visitors[106];
   let node,
     enter,
     exit = null;
@@ -2723,7 +2890,7 @@ function walkPrivateIdentifier(pos, ast, visitors) {
 }
 
 function walkStaticBlock(pos, ast, visitors) {
-  const enterExit = visitors[105];
+  const enterExit = visitors[107];
   let node,
     enter,
     exit = null;
@@ -2739,7 +2906,7 @@ function walkStaticBlock(pos, ast, visitors) {
 }
 
 function walkAccessorProperty(pos, ast, visitors) {
-  const enterExit = visitors[106];
+  const enterExit = visitors[108];
   let node,
     enter,
     exit = null;
@@ -2758,7 +2925,7 @@ function walkAccessorProperty(pos, ast, visitors) {
 }
 
 function walkImportExpression(pos, ast, visitors) {
-  const enterExit = visitors[107];
+  const enterExit = visitors[109];
   let node,
     enter,
     exit = null;
@@ -2775,7 +2942,7 @@ function walkImportExpression(pos, ast, visitors) {
 }
 
 function walkImportDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[108];
+  const enterExit = visitors[110];
   let node,
     enter,
     exit = null;
@@ -2809,7 +2976,7 @@ function walkImportDeclarationSpecifier(pos, ast, visitors) {
 }
 
 function walkImportSpecifier(pos, ast, visitors) {
-  const enterExit = visitors[109];
+  const enterExit = visitors[111];
   let node,
     enter,
     exit = null;
@@ -2826,7 +2993,7 @@ function walkImportSpecifier(pos, ast, visitors) {
 }
 
 function walkImportDefaultSpecifier(pos, ast, visitors) {
-  const enterExit = visitors[110];
+  const enterExit = visitors[112];
   let node,
     enter,
     exit = null;
@@ -2842,7 +3009,7 @@ function walkImportDefaultSpecifier(pos, ast, visitors) {
 }
 
 function walkImportNamespaceSpecifier(pos, ast, visitors) {
-  const enterExit = visitors[111];
+  const enterExit = visitors[113];
   let node,
     enter,
     exit = null;
@@ -2862,7 +3029,7 @@ function walkWithClause(pos, ast, visitors) {
 }
 
 function walkImportAttribute(pos, ast, visitors) {
-  const enterExit = visitors[112];
+  const enterExit = visitors[114];
   let node,
     enter,
     exit = null;
@@ -2892,7 +3059,7 @@ function walkImportAttributeKey(pos, ast, visitors) {
 }
 
 function walkExportDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[113];
+  const enterExit = visitors[115];
   let node,
     enter,
     exit = null;
@@ -2908,7 +3075,7 @@ function walkExportDeclaration(pos, ast, visitors) {
 }
 
 function walkExportNamedDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[114];
+  const enterExit = visitors[116];
   let node,
     enter,
     exit = null;
@@ -2924,7 +3091,7 @@ function walkExportNamedDeclaration(pos, ast, visitors) {
 }
 
 function walkExportFromDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[115];
+  const enterExit = visitors[117];
   let node,
     enter,
     exit = null;
@@ -2942,7 +3109,7 @@ function walkExportFromDeclaration(pos, ast, visitors) {
 }
 
 function walkExportDefaultDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[116];
+  const enterExit = visitors[118];
   let node,
     enter,
     exit = null;
@@ -2958,7 +3125,7 @@ function walkExportDefaultDeclaration(pos, ast, visitors) {
 }
 
 function walkExportAllDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[117];
+  const enterExit = visitors[119];
   let node,
     enter,
     exit = null;
@@ -2976,7 +3143,7 @@ function walkExportAllDeclaration(pos, ast, visitors) {
 }
 
 function walkExportSpecifier(pos, ast, visitors) {
-  const enterExit = visitors[118];
+  const enterExit = visitors[120];
   let node,
     enter,
     exit = null;
@@ -3117,6 +3284,27 @@ function walkExportDefaultDeclarationKind(pos, ast, visitors) {
     case 40:
       walkBoxV8IntrinsicExpression(pos + 8, ast, visitors);
       return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     case 48:
       walkBoxComputedMemberExpression(pos + 8, ast, visitors);
       return;
@@ -3159,7 +3347,7 @@ function walkModuleExportName(pos, ast, visitors) {
 }
 
 function walkV8IntrinsicExpression(pos, ast, visitors) {
-  const enterExit = visitors[119];
+  const enterExit = visitors[121];
   let node,
     enter,
     exit = null;
@@ -3206,7 +3394,7 @@ function walkRegExpLiteral(pos, ast, visitors) {
 }
 
 function walkJSXElement(pos, ast, visitors) {
-  const enterExit = visitors[120];
+  const enterExit = visitors[122];
   let node,
     enter,
     exit = null;
@@ -3224,7 +3412,7 @@ function walkJSXElement(pos, ast, visitors) {
 }
 
 function walkJSXOpeningElement(pos, ast, visitors) {
-  const enterExit = visitors[121];
+  const enterExit = visitors[123];
   let node,
     enter,
     exit = null;
@@ -3242,7 +3430,7 @@ function walkJSXOpeningElement(pos, ast, visitors) {
 }
 
 function walkJSXClosingElement(pos, ast, visitors) {
-  const enterExit = visitors[122];
+  const enterExit = visitors[124];
   let node,
     enter,
     exit = null;
@@ -3258,7 +3446,7 @@ function walkJSXClosingElement(pos, ast, visitors) {
 }
 
 function walkJSXFragment(pos, ast, visitors) {
-  const enterExit = visitors[123];
+  const enterExit = visitors[125];
   let node,
     enter,
     exit = null;
@@ -3302,13 +3490,16 @@ function walkJSXElementName(pos, ast, visitors) {
     case 4:
       walkBoxThisExpression(pos + 8, ast, visitors);
       return;
+    case 5:
+      walkBoxTSRXDynamicName(pos + 8, ast, visitors);
+      return;
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for JSXElementName`);
   }
 }
 
 function walkJSXNamespacedName(pos, ast, visitors) {
-  const enterExit = visitors[124];
+  const enterExit = visitors[126];
   let node,
     enter,
     exit = null;
@@ -3325,7 +3516,7 @@ function walkJSXNamespacedName(pos, ast, visitors) {
 }
 
 function walkJSXMemberExpression(pos, ast, visitors) {
-  const enterExit = visitors[125];
+  const enterExit = visitors[127];
   let node,
     enter,
     exit = null;
@@ -3358,7 +3549,7 @@ function walkJSXMemberExpressionObject(pos, ast, visitors) {
 }
 
 function walkJSXExpressionContainer(pos, ast, visitors) {
-  const enterExit = visitors[126];
+  const enterExit = visitors[128];
   let node,
     enter,
     exit = null;
@@ -3498,6 +3689,27 @@ function walkJSXExpression(pos, ast, visitors) {
     case 40:
       walkBoxV8IntrinsicExpression(pos + 8, ast, visitors);
       return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     case 48:
       walkBoxComputedMemberExpression(pos + 8, ast, visitors);
       return;
@@ -3528,13 +3740,16 @@ function walkJSXAttributeItem(pos, ast, visitors) {
     case 1:
       walkBoxJSXSpreadAttribute(pos + 8, ast, visitors);
       return;
+    case 2:
+      walkBoxTSRXShorthandAttribute(pos + 8, ast, visitors);
+      return;
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for JSXAttributeItem`);
   }
 }
 
 function walkJSXAttribute(pos, ast, visitors) {
-  const enterExit = visitors[127];
+  const enterExit = visitors[129];
   let node,
     enter,
     exit = null;
@@ -3551,7 +3766,7 @@ function walkJSXAttribute(pos, ast, visitors) {
 }
 
 function walkJSXSpreadAttribute(pos, ast, visitors) {
-  const enterExit = visitors[128];
+  const enterExit = visitors[130];
   let node,
     enter,
     exit = null;
@@ -3593,6 +3808,12 @@ function walkJSXAttributeValue(pos, ast, visitors) {
     case 3:
       walkBoxJSXFragment(pos + 8, ast, visitors);
       return;
+    case 4:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 5:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for JSXAttributeValue`);
   }
@@ -3620,13 +3841,37 @@ function walkJSXChild(pos, ast, visitors) {
     case 4:
       walkBoxJSXSpreadChild(pos + 8, ast, visitors);
       return;
+    case 6:
+      walkBoxTSRXTemplateComment(pos + 8, ast, visitors);
+      return;
+    case 41:
+      walkBoxTSRXCodeBlock(pos + 8, ast, visitors);
+      return;
+    case 42:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    case 43:
+      walkBoxTSRXForExpression(pos + 8, ast, visitors);
+      return;
+    case 44:
+      walkBoxTSRXSwitchExpression(pos + 8, ast, visitors);
+      return;
+    case 45:
+      walkBoxTSRXTryExpression(pos + 8, ast, visitors);
+      return;
+    case 46:
+      walkBoxTSRXStyleElement(pos + 8, ast, visitors);
+      return;
+    case 47:
+      walkBoxTSRXScriptElement(pos + 8, ast, visitors);
+      return;
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for JSXChild`);
   }
 }
 
 function walkJSXSpreadChild(pos, ast, visitors) {
-  const enterExit = visitors[129];
+  const enterExit = visitors[131];
   let node,
     enter,
     exit = null;
@@ -3647,7 +3892,7 @@ function walkJSXText(pos, ast, visitors) {
 }
 
 function walkTSThisParameter(pos, ast, visitors) {
-  const enterExit = visitors[130];
+  const enterExit = visitors[132];
   let node,
     enter,
     exit = null;
@@ -3663,7 +3908,7 @@ function walkTSThisParameter(pos, ast, visitors) {
 }
 
 function walkTSEnumDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[131];
+  const enterExit = visitors[133];
   let node,
     enter,
     exit = null;
@@ -3680,7 +3925,7 @@ function walkTSEnumDeclaration(pos, ast, visitors) {
 }
 
 function walkTSEnumBody(pos, ast, visitors) {
-  const enterExit = visitors[132];
+  const enterExit = visitors[134];
   let node,
     enter,
     exit = null;
@@ -3696,7 +3941,7 @@ function walkTSEnumBody(pos, ast, visitors) {
 }
 
 function walkTSEnumMember(pos, ast, visitors) {
-  const enterExit = visitors[133];
+  const enterExit = visitors[135];
   let node,
     enter,
     exit = null;
@@ -3732,7 +3977,7 @@ function walkTSEnumMemberName(pos, ast, visitors) {
 }
 
 function walkTSTypeAnnotation(pos, ast, visitors) {
-  const enterExit = visitors[134];
+  const enterExit = visitors[136];
   let node,
     enter,
     exit = null;
@@ -3748,7 +3993,7 @@ function walkTSTypeAnnotation(pos, ast, visitors) {
 }
 
 function walkTSLiteralType(pos, ast, visitors) {
-  const enterExit = visitors[135];
+  const enterExit = visitors[137];
   let node,
     enter,
     exit = null;
@@ -3907,7 +4152,7 @@ function walkTSType(pos, ast, visitors) {
 }
 
 function walkTSConditionalType(pos, ast, visitors) {
-  const enterExit = visitors[136];
+  const enterExit = visitors[138];
   let node,
     enter,
     exit = null;
@@ -3926,7 +4171,7 @@ function walkTSConditionalType(pos, ast, visitors) {
 }
 
 function walkTSUnionType(pos, ast, visitors) {
-  const enterExit = visitors[137];
+  const enterExit = visitors[139];
   let node,
     enter,
     exit = null;
@@ -3942,7 +4187,7 @@ function walkTSUnionType(pos, ast, visitors) {
 }
 
 function walkTSIntersectionType(pos, ast, visitors) {
-  const enterExit = visitors[138];
+  const enterExit = visitors[140];
   let node,
     enter,
     exit = null;
@@ -3958,7 +4203,7 @@ function walkTSIntersectionType(pos, ast, visitors) {
 }
 
 function walkTSParenthesizedType(pos, ast, visitors) {
-  const enterExit = visitors[139];
+  const enterExit = visitors[141];
   let node,
     enter,
     exit = null;
@@ -3974,7 +4219,7 @@ function walkTSParenthesizedType(pos, ast, visitors) {
 }
 
 function walkTSTypeOperator(pos, ast, visitors) {
-  const enterExit = visitors[140];
+  const enterExit = visitors[142];
   let node,
     enter,
     exit = null;
@@ -3990,7 +4235,7 @@ function walkTSTypeOperator(pos, ast, visitors) {
 }
 
 function walkTSArrayType(pos, ast, visitors) {
-  const enterExit = visitors[141];
+  const enterExit = visitors[143];
   let node,
     enter,
     exit = null;
@@ -4006,7 +4251,7 @@ function walkTSArrayType(pos, ast, visitors) {
 }
 
 function walkTSIndexedAccessType(pos, ast, visitors) {
-  const enterExit = visitors[142];
+  const enterExit = visitors[144];
   let node,
     enter,
     exit = null;
@@ -4023,7 +4268,7 @@ function walkTSIndexedAccessType(pos, ast, visitors) {
 }
 
 function walkTSTupleType(pos, ast, visitors) {
-  const enterExit = visitors[143];
+  const enterExit = visitors[145];
   let node,
     enter,
     exit = null;
@@ -4039,7 +4284,7 @@ function walkTSTupleType(pos, ast, visitors) {
 }
 
 function walkTSNamedTupleMember(pos, ast, visitors) {
-  const enterExit = visitors[144];
+  const enterExit = visitors[146];
   let node,
     enter,
     exit = null;
@@ -4056,7 +4301,7 @@ function walkTSNamedTupleMember(pos, ast, visitors) {
 }
 
 function walkTSOptionalType(pos, ast, visitors) {
-  const enterExit = visitors[145];
+  const enterExit = visitors[147];
   let node,
     enter,
     exit = null;
@@ -4072,7 +4317,7 @@ function walkTSOptionalType(pos, ast, visitors) {
 }
 
 function walkTSRestType(pos, ast, visitors) {
-  const enterExit = visitors[146];
+  const enterExit = visitors[148];
   let node,
     enter,
     exit = null;
@@ -4282,7 +4527,7 @@ function walkTSBigIntKeyword(pos, ast, visitors) {
 }
 
 function walkTSTypeReference(pos, ast, visitors) {
-  const enterExit = visitors[147];
+  const enterExit = visitors[149];
   let node,
     enter,
     exit = null;
@@ -4315,7 +4560,7 @@ function walkTSTypeName(pos, ast, visitors) {
 }
 
 function walkTSQualifiedName(pos, ast, visitors) {
-  const enterExit = visitors[148];
+  const enterExit = visitors[150];
   let node,
     enter,
     exit = null;
@@ -4332,7 +4577,7 @@ function walkTSQualifiedName(pos, ast, visitors) {
 }
 
 function walkTSTypeParameterInstantiation(pos, ast, visitors) {
-  const enterExit = visitors[149];
+  const enterExit = visitors[151];
   let node,
     enter,
     exit = null;
@@ -4348,7 +4593,7 @@ function walkTSTypeParameterInstantiation(pos, ast, visitors) {
 }
 
 function walkTSTypeParameter(pos, ast, visitors) {
-  const enterExit = visitors[150];
+  const enterExit = visitors[152];
   let node,
     enter,
     exit = null;
@@ -4366,7 +4611,7 @@ function walkTSTypeParameter(pos, ast, visitors) {
 }
 
 function walkTSTypeParameterDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[151];
+  const enterExit = visitors[153];
   let node,
     enter,
     exit = null;
@@ -4382,7 +4627,7 @@ function walkTSTypeParameterDeclaration(pos, ast, visitors) {
 }
 
 function walkTSTypeAliasDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[152];
+  const enterExit = visitors[154];
   let node,
     enter,
     exit = null;
@@ -4400,7 +4645,7 @@ function walkTSTypeAliasDeclaration(pos, ast, visitors) {
 }
 
 function walkTSClassImplements(pos, ast, visitors) {
-  const enterExit = visitors[153];
+  const enterExit = visitors[155];
   let node,
     enter,
     exit = null;
@@ -4417,7 +4662,7 @@ function walkTSClassImplements(pos, ast, visitors) {
 }
 
 function walkTSInterfaceDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[154];
+  const enterExit = visitors[156];
   let node,
     enter,
     exit = null;
@@ -4436,7 +4681,7 @@ function walkTSInterfaceDeclaration(pos, ast, visitors) {
 }
 
 function walkTSInterfaceBody(pos, ast, visitors) {
-  const enterExit = visitors[155];
+  const enterExit = visitors[157];
   let node,
     enter,
     exit = null;
@@ -4452,7 +4697,7 @@ function walkTSInterfaceBody(pos, ast, visitors) {
 }
 
 function walkTSPropertySignature(pos, ast, visitors) {
-  const enterExit = visitors[156];
+  const enterExit = visitors[158];
   let node,
     enter,
     exit = null;
@@ -4491,7 +4736,7 @@ function walkTSSignature(pos, ast, visitors) {
 }
 
 function walkTSIndexSignature(pos, ast, visitors) {
-  const enterExit = visitors[157];
+  const enterExit = visitors[159];
   let node,
     enter,
     exit = null;
@@ -4508,7 +4753,7 @@ function walkTSIndexSignature(pos, ast, visitors) {
 }
 
 function walkTSCallSignatureDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[158];
+  const enterExit = visitors[160];
   let node,
     enter,
     exit = null;
@@ -4527,7 +4772,7 @@ function walkTSCallSignatureDeclaration(pos, ast, visitors) {
 }
 
 function walkTSMethodSignature(pos, ast, visitors) {
-  const enterExit = visitors[159];
+  const enterExit = visitors[161];
   let node,
     enter,
     exit = null;
@@ -4547,7 +4792,7 @@ function walkTSMethodSignature(pos, ast, visitors) {
 }
 
 function walkTSConstructSignatureDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[160];
+  const enterExit = visitors[162];
   let node,
     enter,
     exit = null;
@@ -4565,7 +4810,7 @@ function walkTSConstructSignatureDeclaration(pos, ast, visitors) {
 }
 
 function walkTSIndexSignatureName(pos, ast, visitors) {
-  const enterExit = visitors[161];
+  const enterExit = visitors[163];
   let node,
     enter,
     exit = null;
@@ -4581,7 +4826,7 @@ function walkTSIndexSignatureName(pos, ast, visitors) {
 }
 
 function walkTSInterfaceHeritage(pos, ast, visitors) {
-  const enterExit = visitors[162];
+  const enterExit = visitors[164];
   let node,
     enter,
     exit = null;
@@ -4598,7 +4843,7 @@ function walkTSInterfaceHeritage(pos, ast, visitors) {
 }
 
 function walkTSTypePredicate(pos, ast, visitors) {
-  const enterExit = visitors[163];
+  const enterExit = visitors[165];
   let node,
     enter,
     exit = null;
@@ -4628,7 +4873,7 @@ function walkTSTypePredicateName(pos, ast, visitors) {
 }
 
 function walkTSExternalModuleDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[164];
+  const enterExit = visitors[166];
   let node,
     enter,
     exit = null;
@@ -4646,7 +4891,7 @@ function walkTSExternalModuleDeclaration(pos, ast, visitors) {
 }
 
 function walkTSNamespaceDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[165];
+  const enterExit = visitors[167];
   let node,
     enter,
     exit = null;
@@ -4676,7 +4921,7 @@ function walkTSNamespaceDeclarationBody(pos, ast, visitors) {
 }
 
 function walkTSGlobalDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[166];
+  const enterExit = visitors[168];
   let node,
     enter,
     exit = null;
@@ -4692,7 +4937,7 @@ function walkTSGlobalDeclaration(pos, ast, visitors) {
 }
 
 function walkTSModuleBlock(pos, ast, visitors) {
-  const enterExit = visitors[167];
+  const enterExit = visitors[169];
   let node,
     enter,
     exit = null;
@@ -4709,7 +4954,7 @@ function walkTSModuleBlock(pos, ast, visitors) {
 }
 
 function walkTSTypeLiteral(pos, ast, visitors) {
-  const enterExit = visitors[168];
+  const enterExit = visitors[170];
   let node,
     enter,
     exit = null;
@@ -4725,7 +4970,7 @@ function walkTSTypeLiteral(pos, ast, visitors) {
 }
 
 function walkTSInferType(pos, ast, visitors) {
-  const enterExit = visitors[169];
+  const enterExit = visitors[171];
   let node,
     enter,
     exit = null;
@@ -4741,7 +4986,7 @@ function walkTSInferType(pos, ast, visitors) {
 }
 
 function walkTSTypeQuery(pos, ast, visitors) {
-  const enterExit = visitors[170];
+  const enterExit = visitors[172];
   let node,
     enter,
     exit = null;
@@ -4777,7 +5022,7 @@ function walkTSTypeQueryExprName(pos, ast, visitors) {
 }
 
 function walkTSImportType(pos, ast, visitors) {
-  const enterExit = visitors[171];
+  const enterExit = visitors[173];
   let node,
     enter,
     exit = null;
@@ -4809,7 +5054,7 @@ function walkTSImportTypeQualifier(pos, ast, visitors) {
 }
 
 function walkTSImportTypeQualifiedName(pos, ast, visitors) {
-  const enterExit = visitors[172];
+  const enterExit = visitors[174];
   let node,
     enter,
     exit = null;
@@ -4826,7 +5071,7 @@ function walkTSImportTypeQualifiedName(pos, ast, visitors) {
 }
 
 function walkTSFunctionType(pos, ast, visitors) {
-  const enterExit = visitors[173];
+  const enterExit = visitors[175];
   let node,
     enter,
     exit = null;
@@ -4845,7 +5090,7 @@ function walkTSFunctionType(pos, ast, visitors) {
 }
 
 function walkTSConstructorType(pos, ast, visitors) {
-  const enterExit = visitors[174];
+  const enterExit = visitors[176];
   let node,
     enter,
     exit = null;
@@ -4863,7 +5108,7 @@ function walkTSConstructorType(pos, ast, visitors) {
 }
 
 function walkTSMappedType(pos, ast, visitors) {
-  const enterExit = visitors[175];
+  const enterExit = visitors[177];
   let node,
     enter,
     exit = null;
@@ -4882,7 +5127,7 @@ function walkTSMappedType(pos, ast, visitors) {
 }
 
 function walkTSTemplateLiteralType(pos, ast, visitors) {
-  const enterExit = visitors[176];
+  const enterExit = visitors[178];
   let node,
     enter,
     exit = null;
@@ -4899,7 +5144,7 @@ function walkTSTemplateLiteralType(pos, ast, visitors) {
 }
 
 function walkTSAsExpression(pos, ast, visitors) {
-  const enterExit = visitors[177];
+  const enterExit = visitors[179];
   let node,
     enter,
     exit = null;
@@ -4916,7 +5161,7 @@ function walkTSAsExpression(pos, ast, visitors) {
 }
 
 function walkTSSatisfiesExpression(pos, ast, visitors) {
-  const enterExit = visitors[178];
+  const enterExit = visitors[180];
   let node,
     enter,
     exit = null;
@@ -4933,7 +5178,7 @@ function walkTSSatisfiesExpression(pos, ast, visitors) {
 }
 
 function walkTSTypeAssertion(pos, ast, visitors) {
-  const enterExit = visitors[179];
+  const enterExit = visitors[181];
   let node,
     enter,
     exit = null;
@@ -4950,7 +5195,7 @@ function walkTSTypeAssertion(pos, ast, visitors) {
 }
 
 function walkTSImportEqualsDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[180];
+  const enterExit = visitors[182];
   let node,
     enter,
     exit = null;
@@ -4983,7 +5228,7 @@ function walkTSModuleReference(pos, ast, visitors) {
 }
 
 function walkTSExternalModuleReference(pos, ast, visitors) {
-  const enterExit = visitors[181];
+  const enterExit = visitors[183];
   let node,
     enter,
     exit = null;
@@ -4999,7 +5244,7 @@ function walkTSExternalModuleReference(pos, ast, visitors) {
 }
 
 function walkTSNonNullExpression(pos, ast, visitors) {
-  const enterExit = visitors[182];
+  const enterExit = visitors[184];
   let node,
     enter,
     exit = null;
@@ -5015,7 +5260,7 @@ function walkTSNonNullExpression(pos, ast, visitors) {
 }
 
 function walkDecorator(pos, ast, visitors) {
-  const enterExit = visitors[183];
+  const enterExit = visitors[185];
   let node,
     enter,
     exit = null;
@@ -5031,7 +5276,7 @@ function walkDecorator(pos, ast, visitors) {
 }
 
 function walkTSExportAssignment(pos, ast, visitors) {
-  const enterExit = visitors[184];
+  const enterExit = visitors[186];
   let node,
     enter,
     exit = null;
@@ -5047,7 +5292,7 @@ function walkTSExportAssignment(pos, ast, visitors) {
 }
 
 function walkTSNamespaceExportDeclaration(pos, ast, visitors) {
-  const enterExit = visitors[185];
+  const enterExit = visitors[187];
   let node,
     enter,
     exit = null;
@@ -5063,7 +5308,7 @@ function walkTSNamespaceExportDeclaration(pos, ast, visitors) {
 }
 
 function walkTSInstantiationExpression(pos, ast, visitors) {
-  const enterExit = visitors[186];
+  const enterExit = visitors[188];
   let node,
     enter,
     exit = null;
@@ -5080,7 +5325,7 @@ function walkTSInstantiationExpression(pos, ast, visitors) {
 }
 
 function walkJSDocNullableType(pos, ast, visitors) {
-  const enterExit = visitors[187];
+  const enterExit = visitors[189];
   let node,
     enter,
     exit = null;
@@ -5096,7 +5341,7 @@ function walkJSDocNullableType(pos, ast, visitors) {
 }
 
 function walkJSDocNonNullableType(pos, ast, visitors) {
-  const enterExit = visitors[188];
+  const enterExit = visitors[190];
   let node,
     enter,
     exit = null;
@@ -5114,6 +5359,476 @@ function walkJSDocNonNullableType(pos, ast, visitors) {
 function walkJSDocUnknownType(pos, ast, visitors) {
   const visit = visitors[39];
   if (visit !== null) visit(new JSDocUnknownType(pos, ast));
+}
+
+function walkTSRXForExpression(pos, ast, visitors) {
+  const enterExit = visitors[191];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXForExpression(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkBoxTSRXForIteration(pos + 16, ast, visitors);
+  walkOptionBoxTSRXEmptyClause(pos + 24, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXForIteration(pos, ast, visitors) {
+  const enterExit = visitors[192];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXForIteration(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkExpression(pos + 16, ast, visitors);
+  walkBoxVariableDeclaration(pos + 32, ast, visitors);
+  walkOptionBindingIdentifier(pos + 40, ast, visitors);
+  walkOptionExpression(pos + 72, ast, visitors);
+  walkBoxTSRXRenderBlock(pos + 88, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXRenderBlock(pos, ast, visitors) {
+  const enterExit = visitors[193];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXRenderBlock(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkVecStatement(pos + 16, ast, visitors);
+  walkOptionJSXChild(pos + 40, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXCodeBlock(pos, ast, visitors) {
+  const enterExit = visitors[194];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXCodeBlock(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkBoxTSRXRenderBlock(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXFunctionBody(pos, ast, visitors) {
+  const enterExit = visitors[195];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXFunctionBody(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkVecDirective(pos + 16, ast, visitors);
+  walkVecStatement(pos + 40, ast, visitors);
+  walkOptionJSXChild(pos + 64, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXEmptyClause(pos, ast, visitors) {
+  const enterExit = visitors[196];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXEmptyClause(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkBoxTSRXRenderBlock(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXIfExpression(pos, ast, visitors) {
+  const enterExit = visitors[197];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXIfExpression(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkExpression(pos + 16, ast, visitors);
+  walkBoxTSRXRenderBlock(pos + 32, ast, visitors);
+  walkOptionBoxTSRXElseClause(pos + 40, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXElseClause(pos, ast, visitors) {
+  const enterExit = visitors[198];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXElseClause(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkTSRXIfAlternate(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXIfAlternate(pos, ast, visitors) {
+  switch (ast.buffer[pos]) {
+    case 0:
+      walkBoxTSRXRenderBlock(pos + 8, ast, visitors);
+      return;
+    case 1:
+      walkBoxTSRXIfExpression(pos + 8, ast, visitors);
+      return;
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXIfAlternate`);
+  }
+}
+
+function walkTSRXSwitchExpression(pos, ast, visitors) {
+  const enterExit = visitors[199];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXSwitchExpression(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkExpression(pos + 16, ast, visitors);
+  walkVecTSRXSwitchCase(pos + 32, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXSwitchCase(pos, ast, visitors) {
+  const enterExit = visitors[200];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXSwitchCase(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkOptionExpression(pos + 16, ast, visitors);
+  walkBoxTSRXCaseBlock(pos + 32, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXCaseBlock(pos, ast, visitors) {
+  const enterExit = visitors[201];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXCaseBlock(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkVecTSRXSwitchItem(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXSwitchItem(pos, ast, visitors) {
+  switch (ast.buffer[pos]) {
+    case 0:
+      walkBoxTSRXCaseSetup(pos + 8, ast, visitors);
+      return;
+    case 1:
+      walkBoxTSRXCaseRender(pos + 8, ast, visitors);
+      return;
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXSwitchItem`);
+  }
+}
+
+function walkTSRXTryExpression(pos, ast, visitors) {
+  const enterExit = visitors[202];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXTryExpression(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkBoxTSRXRenderBlock(pos + 16, ast, visitors);
+  walkOptionBoxTSRXPendingClause(pos + 24, ast, visitors);
+  walkOptionBoxTSRXCatchClause(pos + 32, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXPendingClause(pos, ast, visitors) {
+  const enterExit = visitors[203];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXPendingClause(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkBoxTSRXRenderBlock(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXCatchClause(pos, ast, visitors) {
+  const enterExit = visitors[204];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXCatchClause(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkOptionCatchParameter(pos + 16, ast, visitors);
+  walkOptionCatchParameter(pos + 56, ast, visitors);
+  walkBoxTSRXCatchBody(pos + 96, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXCaseSetup(pos, ast, visitors) {
+  const enterExit = visitors[205];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXCaseSetup(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkStatement(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXCaseRender(pos, ast, visitors) {
+  const enterExit = visitors[206];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXCaseRender(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkJSXChild(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXCatchBody(pos, ast, visitors) {
+  const enterExit = visitors[207];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXCatchBody(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkVecStatement(pos + 16, ast, visitors);
+  walkOptionJSXChild(pos + 40, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXElementStatement(pos, ast, visitors) {
+  const enterExit = visitors[208];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXElementStatement(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkExpression(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXDynamicName(pos, ast, visitors) {
+  const enterExit = visitors[209];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXDynamicName(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkExpression(pos + 16, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXShorthandAttribute(pos, ast, visitors) {
+  const enterExit = visitors[210];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXShorthandAttribute(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkIdentifierReference(pos + 32, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXRawText(pos, ast, visitors) {
+  const visit = visitors[40];
+  if (visit !== null) visit(new TSRXRawText(pos, ast));
+}
+
+function walkTSRXTemplateComment(pos, ast, visitors) {
+  const visit = visitors[41];
+  if (visit !== null) visit(new TSRXTemplateComment(pos, ast));
+}
+
+function walkTSRXStyleElement(pos, ast, visitors) {
+  const enterExit = visitors[211];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXStyleElement(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkBoxJSXOpeningElement(pos + 16, ast, visitors);
+  walkOptionBoxTSRXRawText(pos + 24, ast, visitors);
+  walkOptionBoxJSXClosingElement(pos + 32, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXScriptElement(pos, ast, visitors) {
+  const enterExit = visitors[212];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXScriptElement(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkBoxJSXOpeningElement(pos + 16, ast, visitors);
+  walkOptionBoxTSRXRawText(pos + 24, ast, visitors);
+  walkOptionBoxJSXClosingElement(pos + 32, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXModuleDeclaration(pos, ast, visitors) {
+  const enterExit = visitors[213];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXModuleDeclaration(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkTSRXModuleName(pos + 16, ast, visitors);
+  walkOptionTSRXModuleBody(pos + 72, ast, visitors);
+
+  if (exit !== null) exit(node);
+}
+
+function walkTSRXModuleName(pos, ast, visitors) {
+  switch (ast.buffer[pos]) {
+    case 0:
+      walkBindingIdentifier(pos + 8, ast, visitors);
+      return;
+    case 1:
+      walkStringLiteral(pos + 8, ast, visitors);
+      return;
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXModuleName`);
+  }
+}
+
+function walkTSRXModuleBody(pos, ast, visitors) {
+  switch (ast.buffer[pos]) {
+    case 0:
+      walkBoxTSModuleBlock(pos + 8, ast, visitors);
+      return;
+    case 1:
+      walkBoxTSRXModuleDeclaration(pos + 8, ast, visitors);
+      return;
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXModuleBody`);
+  }
+}
+
+function walkTSRXImportDeclaration(pos, ast, visitors) {
+  const enterExit = visitors[214];
+  let node,
+    enter,
+    exit = null;
+  if (enterExit !== null) {
+    ({ enter, exit } = enterExit);
+    node = new TSRXImportDeclaration(pos, ast);
+    if (enter !== null) enter(node);
+  }
+
+  walkVecImportDeclarationSpecifier(pos + 16, ast, visitors);
+  walkIdentifierReference(pos + 40, ast, visitors);
+  walkOptionBoxWithClause(pos + 72, ast, visitors);
+
+  if (exit !== null) exit(node);
 }
 
 function walkOptionHashbang(pos, ast, visitors) {
@@ -5534,6 +6249,14 @@ function walkBoxWithStatement(pos, ast, visitors) {
   return walkWithStatement(ast.buffer.int32[pos >> 2], ast, visitors);
 }
 
+function walkBoxTSRXFunctionBody(pos, ast, visitors) {
+  return walkTSRXFunctionBody(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXElementStatement(pos, ast, visitors) {
+  return walkTSRXElementStatement(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
 function walkBoxVariableDeclaration(pos, ast, visitors) {
   return walkVariableDeclaration(ast.buffer.int32[pos >> 2], ast, visitors);
 }
@@ -5564,6 +6287,10 @@ function walkBoxTSGlobalDeclaration(pos, ast, visitors) {
 
 function walkBoxTSImportEqualsDeclaration(pos, ast, visitors) {
   return walkTSImportEqualsDeclaration(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXModuleDeclaration(pos, ast, visitors) {
+  return walkTSRXModuleDeclaration(ast.buffer.int32[pos >> 2], ast, visitors);
 }
 
 function walkVecVariableDeclarator(pos, ast, visitors) {
@@ -5833,6 +6560,10 @@ function walkBoxTSNamespaceExportDeclaration(pos, ast, visitors) {
   return walkTSNamespaceExportDeclaration(ast.buffer.int32[pos >> 2], ast, visitors);
 }
 
+function walkBoxTSRXImportDeclaration(pos, ast, visitors) {
+  return walkTSRXImportDeclaration(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
 function walkVecImportDeclarationSpecifier(pos, ast, visitors) {
   const { int32 } = ast.buffer,
     pos32 = pos >> 2;
@@ -5943,6 +6674,10 @@ function walkBoxJSXMemberExpression(pos, ast, visitors) {
   return walkJSXMemberExpression(ast.buffer.int32[pos >> 2], ast, visitors);
 }
 
+function walkBoxTSRXDynamicName(pos, ast, visitors) {
+  return walkTSRXDynamicName(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
 function walkBoxJSXEmptyExpression(pos, ast, visitors) {
   return walkJSXEmptyExpression(ast.buffer.int32[pos >> 2], ast, visitors);
 }
@@ -5955,6 +6690,10 @@ function walkBoxJSXSpreadAttribute(pos, ast, visitors) {
   return walkJSXSpreadAttribute(ast.buffer.int32[pos >> 2], ast, visitors);
 }
 
+function walkBoxTSRXShorthandAttribute(pos, ast, visitors) {
+  return walkTSRXShorthandAttribute(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
 function walkOptionJSXAttributeValue(pos, ast, visitors) {
   if (!(ast.buffer[pos] === 255)) walkJSXAttributeValue(pos, ast, visitors);
 }
@@ -5963,12 +6702,24 @@ function walkBoxJSXExpressionContainer(pos, ast, visitors) {
   return walkJSXExpressionContainer(ast.buffer.int32[pos >> 2], ast, visitors);
 }
 
+function walkBoxTSRXStyleElement(pos, ast, visitors) {
+  return walkTSRXStyleElement(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXScriptElement(pos, ast, visitors) {
+  return walkTSRXScriptElement(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
 function walkBoxJSXText(pos, ast, visitors) {
   return walkJSXText(ast.buffer.int32[pos >> 2], ast, visitors);
 }
 
 function walkBoxJSXSpreadChild(pos, ast, visitors) {
   return walkJSXSpreadChild(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXTemplateComment(pos, ast, visitors) {
+  return walkTSRXTemplateComment(ast.buffer.int32[pos >> 2], ast, visitors);
 }
 
 function walkVecTSEnumMember(pos, ast, visitors) {
@@ -6249,4 +7000,123 @@ function walkBoxTSImportTypeQualifiedName(pos, ast, visitors) {
 
 function walkBoxTSExternalModuleReference(pos, ast, visitors) {
   return walkTSExternalModuleReference(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXForIteration(pos, ast, visitors) {
+  return walkTSRXForIteration(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXEmptyClause(pos, ast, visitors) {
+  return walkTSRXEmptyClause(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkOptionBoxTSRXEmptyClause(pos, ast, visitors) {
+  if (!(ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0))
+    walkBoxTSRXEmptyClause(pos, ast, visitors);
+}
+
+function walkBoxTSRXRenderBlock(pos, ast, visitors) {
+  return walkTSRXRenderBlock(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkOptionJSXChild(pos, ast, visitors) {
+  if (!(ast.buffer[pos] === 255)) walkJSXChild(pos, ast, visitors);
+}
+
+function walkBoxTSRXCodeBlock(pos, ast, visitors) {
+  return walkTSRXCodeBlock(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXIfExpression(pos, ast, visitors) {
+  return walkTSRXIfExpression(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXForExpression(pos, ast, visitors) {
+  return walkTSRXForExpression(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXSwitchExpression(pos, ast, visitors) {
+  return walkTSRXSwitchExpression(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXTryExpression(pos, ast, visitors) {
+  return walkTSRXTryExpression(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXElseClause(pos, ast, visitors) {
+  return walkTSRXElseClause(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkOptionBoxTSRXElseClause(pos, ast, visitors) {
+  if (!(ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0))
+    walkBoxTSRXElseClause(pos, ast, visitors);
+}
+
+function walkVecTSRXSwitchCase(pos, ast, visitors) {
+  const { int32 } = ast.buffer,
+    pos32 = pos >> 2;
+  pos = int32[pos32];
+  const endPos = pos + int32[pos32 + 2] * 40;
+  while (pos < endPos) {
+    walkTSRXSwitchCase(pos, ast, visitors);
+    pos += 40;
+  }
+}
+
+function walkBoxTSRXCaseBlock(pos, ast, visitors) {
+  return walkTSRXCaseBlock(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkVecTSRXSwitchItem(pos, ast, visitors) {
+  const { int32 } = ast.buffer,
+    pos32 = pos >> 2;
+  pos = int32[pos32];
+  const endPos = pos + int32[pos32 + 2] * 16;
+  while (pos < endPos) {
+    walkTSRXSwitchItem(pos, ast, visitors);
+    pos += 16;
+  }
+}
+
+function walkBoxTSRXCaseSetup(pos, ast, visitors) {
+  return walkTSRXCaseSetup(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXCaseRender(pos, ast, visitors) {
+  return walkTSRXCaseRender(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXPendingClause(pos, ast, visitors) {
+  return walkTSRXPendingClause(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkOptionBoxTSRXPendingClause(pos, ast, visitors) {
+  if (!(ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0))
+    walkBoxTSRXPendingClause(pos, ast, visitors);
+}
+
+function walkBoxTSRXCatchClause(pos, ast, visitors) {
+  return walkTSRXCatchClause(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkOptionBoxTSRXCatchClause(pos, ast, visitors) {
+  if (!(ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0))
+    walkBoxTSRXCatchClause(pos, ast, visitors);
+}
+
+function walkBoxTSRXCatchBody(pos, ast, visitors) {
+  return walkTSRXCatchBody(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkBoxTSRXRawText(pos, ast, visitors) {
+  return walkTSRXRawText(ast.buffer.int32[pos >> 2], ast, visitors);
+}
+
+function walkOptionBoxTSRXRawText(pos, ast, visitors) {
+  if (!(ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0))
+    walkBoxTSRXRawText(pos, ast, visitors);
+}
+
+function walkOptionTSRXModuleBody(pos, ast, visitors) {
+  if (!(ast.buffer[pos] === 2)) walkTSRXModuleBody(pos, ast, visitors);
 }

@@ -171,6 +171,7 @@ pub enum Expression<'a> {
     V8IntrinsicExpression(Box<'a, V8IntrinsicExpression<'a>>) = 40,
 
     // `MemberExpression` variants added here by `#[ast]` macro
+    INHERIT(TSRXExpression<'a>),
     INHERIT(MemberExpression<'a>),
 }
 
@@ -1168,6 +1169,9 @@ pub enum Statement<'a> {
     TryStatement(Box<'a, TryStatement<'a>>) = 15,
     WhileStatement(Box<'a, WhileStatement<'a>>) = 16,
     WithStatement(Box<'a, WithStatement<'a>>) = 17,
+    /// Function shorthand body, only as the sole statement of a TSRX FunctionBody.
+    TSRXFunctionBody(Box<'a, TSRXFunctionBody<'a>>) = 18,
+    TSRXElementStatement(Box<'a, TSRXElementStatement<'a>>) = 19,
 
     // `Declaration` and `ModuleDeclaration` variants added here by `#[ast]` macro
     INHERIT(Declaration<'a>),
@@ -1237,6 +1241,7 @@ pub enum Declaration<'a> {
     TSNamespaceDeclaration(Box<'a, TSNamespaceDeclaration<'a>>) = 39,
     TSGlobalDeclaration(Box<'a, TSGlobalDeclaration<'a>>) = 40,
     TSImportEqualsDeclaration(Box<'a, TSImportEqualsDeclaration<'a>>) = 41,
+    TSRXModuleDeclaration(Box<'a, TSRXModuleDeclaration<'a>>) = 42,
 }
 
 /// `let a;` in `let a; a = 1;`
@@ -2542,6 +2547,7 @@ pub enum ModuleDeclaration<'a> {
     TSExportAssignment(Box<'a, TSExportAssignment<'a>>) = 70,
     /// `export as namespace React;`
     TSNamespaceExportDeclaration(Box<'a, TSNamespaceExportDeclaration<'a>>) = 71,
+    TSRXImportDeclaration(Box<'a, TSRXImportDeclaration<'a>>) = 72,
 }
 
 #[ast]

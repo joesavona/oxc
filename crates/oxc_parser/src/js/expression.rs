@@ -68,7 +68,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     pub(crate) fn parse_paren_expression(&mut self) -> Expression<'a> {
         let opening_span = self.cur_token().span();
         self.expect(Kind::LParen);
-        let expression = self.parse_expr();
+        let expression = self.with_tsrx_brackets(true, Self::parse_expr);
         self.expect_closing(Kind::RParen, opening_span);
         expression
     }
@@ -328,6 +328,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             Kind::Import => self.parse_import_meta_or_call(),
             Kind::LParen => self.parse_parenthesized_expression(),
             Kind::Slash | Kind::SlashEq => Expression::RegExpLiteral(self.parse_literal_regexp()),
+            Kind::At if self.at_tsrx_expression() => self.parse_tsrx_expression(false).into(),
             Kind::At => self.parse_decorated_expression(),
             Kind::LAngle if self.source_type.is_jsx() && !self.is_ts => self.parse_jsx_expression(),
             // Literal, RegularExpressionLiteral
@@ -344,27 +345,28 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             self.lexer.trivia_builder.previous_token_no_side_effects_comments();
         self.bump_any(); // `bump` `(`
         let expr_start = self.cur_start();
-        let (expression, comma_start) = self.context(Context::In, Context::Decorator, |p| {
-            if p.at(Kind::RParen) || p.has_fatal_error() {
-                return (None, None);
-            }
-            let first = p.parse_assignment_expression_or_higher();
-            // A single parenthesized expression does not need a temporary arena vector.
-            if p.at(Kind::RParen) || p.has_fatal_error() {
-                return (Some(first), None);
-            }
-            let mut first = Some(first);
-            let (mut expressions, comma_start) =
-                p.parse_delimited_list(Kind::RParen, Kind::Comma, opening_span, |p| {
-                    first.take().unwrap_or_else(|| p.parse_assignment_expression_or_higher())
-                });
-            let expression = if expressions.len() == 1 {
-                expressions.remove(0)
-            } else {
-                Expression::new_sequence_expression(p.end_span(expr_start), expressions, p)
-            };
-            (Some(expression), comma_start)
-        });
+        let (expression, comma_start) =
+            self.context(Context::In | Context::TSRXBracketed, Context::Decorator, |p| {
+                if p.at(Kind::RParen) || p.has_fatal_error() {
+                    return (None, None);
+                }
+                let first = p.parse_assignment_expression_or_higher();
+                // A single parenthesized expression does not need a temporary arena vector.
+                if p.at(Kind::RParen) || p.has_fatal_error() {
+                    return (Some(first), None);
+                }
+                let mut first = Some(first);
+                let (mut expressions, comma_start) =
+                    p.parse_delimited_list(Kind::RParen, Kind::Comma, opening_span, |p| {
+                        first.take().unwrap_or_else(|| p.parse_assignment_expression_or_higher())
+                    });
+                let expression = if expressions.len() == 1 {
+                    expressions.remove(0)
+                } else {
+                    Expression::new_sequence_expression(p.end_span(expr_start), expressions, p)
+                };
+                (Some(expression), comma_start)
+            });
 
         if let Some(comma_start) = comma_start {
             let error = diagnostics::unexpected_trailing_comma(
@@ -577,7 +579,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let start = self.cur_start();
         let opening_span = self.cur_token().span();
         self.advance(Kind::LBrack);
-        let (elements, comma_start) = self.context_add(Context::In, |p| {
+        let (elements, comma_start) = self.context_add(Context::In | Context::TSRXBracketed, |p| {
             p.parse_delimited_list(
                 Kind::RBrack,
                 Kind::Comma,
@@ -625,7 +627,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 let mut expressions = BufferedVec::<_, 4>::new(ArenaVec::new_in(self));
                 let mut first = Some(self.parse_template_element(tagged));
                 // TemplateHead Expression[+In, ?Yield, ?Await]
-                let expr = self.context_add(Context::In, Self::parse_expr);
+                let expr = self.context_add(Context::In | Context::TSRXBracketed, Self::parse_expr);
                 expressions.push(expr);
                 self.re_lex_template_substitution_tail();
                 let mut finished = false;
@@ -645,7 +647,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                         Kind::TemplateMiddle => {
                             let quasi = p.parse_template_element(tagged);
                             // TemplateMiddle Expression[+In, ?Yield, ?Await]
-                            let expr = p.context_add(Context::In, Self::parse_expr);
+                            let expr = p.context_add(
+                                Context::In | Context::TSRXBracketed,
+                                Self::parse_expr,
+                            );
                             expressions.push(expr);
                             p.re_lex_template_substitution_tail();
                             Some(quasi)
@@ -790,14 +795,15 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
         let opening_span = self.cur_token().span();
         self.expect(Kind::LParen);
-        let (arguments, _) = self.context(Context::In, Context::Decorator, |p| {
-            p.parse_delimited_list(
-                Kind::RParen,
-                Kind::Comma,
-                opening_span,
-                Self::parse_v8_intrinsic_argument,
-            )
-        });
+        let (arguments, _) =
+            self.context(Context::In | Context::TSRXBracketed, Context::Decorator, |p| {
+                p.parse_delimited_list(
+                    Kind::RParen,
+                    Kind::Comma,
+                    opening_span,
+                    Self::parse_v8_intrinsic_argument,
+                )
+            });
         self.expect(Kind::RParen);
         Expression::new_v8_intrinsic_expression(self.end_span(start), name, arguments, self)
     }
@@ -827,6 +833,14 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
     #[inline]
     fn parse_lhs_expression_rest(&mut self, start: u32, primary: Expression<'a>) -> Expression<'a> {
+        // An unparenthesized template ends at its closing brace or tag,
+        // just as a JSX operand does in TSX.
+        if self.source_type.is_tsrx()
+            && primary.is_tsrx_expression()
+            && primary.span().start == start
+        {
+            return primary;
+        }
         let mut in_optional_chain = false;
         let (member_expression, type_arguments) = self.parse_member_expression_rest(
             start,
@@ -1084,7 +1098,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         optional: bool,
     ) -> Expression<'a> {
         self.bump_any(); // advance `[`
-        let property = self.context_add(Context::In, Self::parse_expr);
+        let property = self.context_add(Context::In | Context::TSRXBracketed, Self::parse_expr);
         self.expect(Kind::RBrack);
         Expression::new_computed_member_expression(
             self.end_span(lhs_start),
@@ -1117,7 +1131,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let rhs_start = self.cur_start();
         let is_import = self.at(Kind::Import); // Syntax Error for `new import('mod')` but not `new (import('mod'))`.
         let mut optional = false;
-        let (callee, type_arguments) = {
+        let (callee, type_arguments) = if self.source_type.is_tsrx() && self.at(Kind::LAngle) {
+            (self.parse_jsx_expression(), None)
+        } else if self.at_tsrx_expression() {
+            (self.parse_tsrx_expression(false).into(), None)
+        } else {
             let lhs = self.parse_primary_expression();
             self.parse_member_expression_rest(
                 rhs_start,
@@ -1144,7 +1162,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let arguments = if self.eat(Kind::LParen) {
             // ArgumentList[Yield, Await] :
             //   AssignmentExpression[+In, ?Yield, ?Await]
-            let (call_arguments, _) = self.context_add(Context::In, |p| {
+            let (call_arguments, _) = self.context_add(Context::In | Context::TSRXBracketed, |p| {
                 p.parse_delimited_list(
                     Kind::RParen,
                     Kind::Comma,
@@ -1262,14 +1280,15 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         //   AssignmentExpression[+In, ?Yield, ?Await]
         let opening_span = self.cur_token().span();
         self.expect(Kind::LParen);
-        let (call_arguments, _) = self.context(Context::In, Context::Decorator, |p| {
-            p.parse_delimited_list(
-                Kind::RParen,
-                Kind::Comma,
-                opening_span,
-                Self::parse_call_argument,
-            )
-        });
+        let (call_arguments, _) =
+            self.context(Context::In | Context::TSRXBracketed, Context::Decorator, |p| {
+                p.parse_delimited_list(
+                    Kind::RParen,
+                    Kind::Comma,
+                    opening_span,
+                    Self::parse_call_argument,
+                )
+            });
         self.expect(Kind::RParen);
         Expression::new_call_expression(
             self.end_span(lhs_start),
@@ -1486,6 +1505,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             // This is needed for jsx `<div>=</div>` case
             let kind = self.re_lex_right_angle();
 
+            if self.cur_token().starts_tsrx_statement()
+                || (kind == Kind::LAngle && self.at_tsrx_render_boundary())
+            {
+                break;
+            }
             let Some(left_precedence) = kind_to_precedence(kind) else { break };
 
             // Exponentiation is the only right-associative operator in PRECEDENCE_TABLE.
@@ -1831,7 +1855,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             return arrow_expr;
         }
 
-        if kind.is_assignment_operator() {
+        if kind.is_assignment_operator() && !self.cur_token().starts_tsrx_statement() {
             return self.parse_assignment_expression_recursive(
                 start,
                 lhs,
@@ -1886,7 +1910,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             self.parse_binary_expression_rest(start, lhs, false, Precedence::Comma)
         };
         let kind = self.cur_kind();
-        if kind.is_assignment_operator() {
+        if kind.is_assignment_operator() && !self.cur_token().starts_tsrx_statement() {
             return self.parse_assignment_expression_recursive(
                 start, lhs, None, /* allow_return_type_in_arrow_function */ true,
             );

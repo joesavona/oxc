@@ -878,3 +878,64 @@ fn export_assignment_sequence_expression() {
         CodegenOptions::minify(),
     );
 }
+
+#[test]
+fn tsrx_loop_round_trip() {
+    let compact = "const list=<ul>@for(const x of xs;index i;key x.id){let n=i;<Row n={n}/>}@empty{<Empty/>} tail</ul>;";
+    let pretty = "const list = <ul>@for (const x of xs; index i; key x.id) {\n\tlet n = i;\n\t<Row n={n} />\n} @empty {\n\t<Empty />\n} tail</ul>;\n";
+    test_options_with_source_type(compact, pretty, SourceType::tsrx(), default_options());
+    test_options_with_source_type(pretty, compact, SourceType::tsrx(), CodegenOptions::minify());
+}
+
+#[test]
+fn tsrx_module_round_trip() {
+    let compact = "module A.B{export default 1}import{}from A with{};import type{B as C}from A;";
+    let pretty = "module A.B {\n\texport default 1;\n}\nimport {} from A with {};\nimport type { B as C } from A;\n";
+    test_options_with_source_type(compact, pretty, SourceType::tsrx(), default_options());
+    test_options_with_source_type(pretty, compact, SourceType::tsrx(), CodegenOptions::minify());
+}
+
+#[test]
+fn tsrx_printing_preserves_the_parse_even_without_parenthesis_nodes() {
+    use oxc_allocator::Allocator;
+    use oxc_ast::ast::Program;
+    use oxc_codegen::Codegen;
+    use oxc_parser::Source;
+    use oxc_span::ContentEq;
+
+    fn parse<'a>(arena: &'a Allocator, text: &'a str) -> Program<'a> {
+        let parsed = Source::from_str(text, SourceType::tsrx(), arena)
+            .parse_with_options(ParseOptions { preserve_parens: false, ..ParseOptions::default() });
+        assert!(parsed.diagnostics.is_empty(), "{text}\n{:?}", parsed.diagnostics);
+        parsed.program
+    }
+
+    for source in [
+        "const expr = () => (@{<p/>}); const body = () => @{<p/>};",
+        "function f() @{'use memo'; ('other'); <b/>}",
+        "<b/>(+n); <a/> <b/>; (<c/>); if(ok)<i/>;else <e/>;",
+        "<a/> as T; new <b/>; class C extends (@{}) {}",
+        "export default (@if(ok){} @else{}).type;",
+        "const x = @if(ok){<p/>}\n/ok/.test(s);",
+        "import(path); const v = @if(ready){}\n/ok/.test(s);",
+        "const v = <p>@if(x){} /* note */ else {x}</p>;",
+        "function C() @{ f<T><p/> }",
+        "function C() @{ const x = value\n</* comment */p {x}/> }",
+        "const obj = { v: @try{} @pending{} / n };",
+        "f(@switch(t){@case 0: {<a/>; log(); {t;} <b/>} @default:{}} < y);",
+        "const v = @try{} @pending{} @catch (e:Error, reset:Function) { <p {e}/> };",
+        "const x = @{const C = make<T>\n<C/>};",
+        "const x = @for await (const item of items; key item.id) {} @empty{};",
+        "const card = <{tags['card']}>/* inside */<script>a < b && c</script></{tags['card']}>;",
+        "module Page { export function Card() @{<style>.card { color: red }</style>} }",
+    ] {
+        let a = Allocator::default();
+        let program = parse(&a, source);
+        for opts in [default_options(), CodegenOptions::minify()] {
+            let printed = Codegen::new().with_options(opts).build(&program).code;
+            let b = Allocator::default();
+            let reparsed = parse(&b, &printed);
+            assert!(program.content_eq(&reparsed), "{source}\nprinted as\n{printed}");
+        }
+    }
+}

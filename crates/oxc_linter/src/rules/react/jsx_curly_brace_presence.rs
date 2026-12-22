@@ -417,9 +417,11 @@ impl JsxCurlyBracePresence {
                     report_missing_curly_for_expression(ctx, el.span);
                 }
             }
-            JSXAttributeValue::Fragment(fragment) => {
+            el @ (JSXAttributeValue::Style(_)
+            | JSXAttributeValue::Script(_)
+            | JSXAttributeValue::Fragment(_)) => {
                 if self.prop_element_values.is_always() {
-                    report_missing_curly_for_expression(ctx, fragment.span);
+                    report_missing_curly_for_expression(ctx, el.span());
                 }
             }
             JSXAttributeValue::StringLiteral(string) => {

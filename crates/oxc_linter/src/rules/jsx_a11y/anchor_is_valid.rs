@@ -178,6 +178,11 @@ impl Rule for AnchorIsValid {
 
             for attr in &jsx_el.opening_element.attributes {
                 match attr {
+                    JSXAttributeItem::ShorthandAttribute(a) => {
+                        has_href |= href_names
+                            .iter()
+                            .any(|name| a.name.eq_ignore_ascii_case(name.as_str()));
+                    }
                     JSXAttributeItem::SpreadAttribute(_) => has_spread_attr = true,
                     JSXAttributeItem::Attribute(attr) => {
                         if href_names
@@ -249,7 +254,9 @@ impl AnchorIsValid {
 
     fn check_value(value: &JSXAttributeValue) -> HrefValueKind {
         match value {
-            JSXAttributeValue::Element(_) => HrefValueKind::Valid,
+            JSXAttributeValue::Style(_)
+            | JSXAttributeValue::Script(_)
+            | JSXAttributeValue::Element(_) => HrefValueKind::Valid,
             JSXAttributeValue::StringLiteral(str_lit) => {
                 Self::href_value_kind_from_string(str_lit.value)
             }

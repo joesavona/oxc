@@ -327,6 +327,8 @@ impl<'t> Mangler<'t> {
 
     /// Mangles the program, returning scoping information with the mangled symbol and label names.
     ///
+    /// Raw TSRX retains authored names until its modules and templates are lowered.
+    ///
     /// Semantic analysis renumbers the node and label IDs in `program`, but does not rewrite its names.
     /// Pass the returned scoping and class private mappings to `oxc_codegen` to generate the mangled code.
     #[must_use]
@@ -348,6 +350,9 @@ impl<'t> Mangler<'t> {
         semantic: &mut Semantic<'_>,
         program: &Program<'_>,
     ) -> IndexVec<ClassId, FxHashMap<String, CompactStr>> {
+        if program.source_type.is_tsrx() {
+            return semantic.classes().elements.iter().map(|_| FxHashMap::default()).collect();
+        }
         if self.options.debug {
             self.build_with_semantic_impl(semantic, program, debug_name)
         } else {

@@ -240,7 +240,42 @@ impl<'a, C: Context> Visit<'a> for Visitor<C> {
 
     fn visit_jsx_text(&mut self, jsx_text: &JSXText<'a>) {
         // No-op in raw transfer mode - token's `Kind` is already `JSXText`
-        self.ctx.emit_jsx_text(jsx_text);
+        self.ctx.emit_jsx_text(jsx_text.span.start);
+    }
+
+    fn visit_tsrx_template_comment(&mut self, comment: &TSRXTemplateComment<'a>) {
+        self.ctx.emit_jsx_text(comment.span.start);
+    }
+
+    fn visit_tsrx_raw_text(&mut self, content: &TSRXRawText<'a>) {
+        // An empty body between adjacent tags has a span but no token.
+        if !content.span.is_empty() {
+            self.ctx.emit_jsx_text(content.span.start);
+        }
+    }
+
+    fn visit_tsrx_shorthand_attribute(&mut self, attr: &TSRXShorthandAttribute<'a>) {
+        self.ctx.emit_identifier_at(attr.argument.span.start, &attr.argument.name);
+    }
+
+    fn visit_tsrx_dynamic_name(&mut self, name: &TSRXDynamicName<'a>) {
+        self.ctx.jsx_state_mut().enter_jsx_expression();
+        self.visit_expression(&name.expression);
+        self.ctx.jsx_state_mut().exit_jsx_expression();
+    }
+
+    fn visit_tsrx_for_iteration(&mut self, iteration: &TSRXForIteration<'a>) {
+        // The token stream needs lexical order, even though scope analysis
+        // visits the iterable before entering the binding's scope.
+        self.visit_variable_declaration(&iteration.binding);
+        self.visit_expression(&iteration.iterable);
+        if let Some(index) = &iteration.index {
+            self.visit_binding_identifier(index);
+        }
+        if let Some(key) = &iteration.key {
+            self.visit_expression(key);
+        }
+        self.visit_tsrx_render_block(&iteration.body);
     }
 
     fn visit_jsx_attribute(&mut self, attribute: &JSXAttribute<'a>) {

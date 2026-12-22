@@ -207,6 +207,9 @@ impl<'a> PropertyMangleCollection<'a> {
         program: &Program<'a>,
         allocator: &'a Allocator,
     ) -> Self {
+        if program.source_type.is_tsrx() {
+            return Self(allocator.alloc(PropertyCollectState::new_in(allocator)));
+        }
         let key_annotated = key_annotated_spans(program);
         Self(allocator.alloc(collect(options, program, &key_annotated, allocator)))
     }
@@ -877,7 +880,7 @@ impl<'a> PropertyMangler<'a> {
     /// Do not apply this mapping to already-rewritten code. Cache targets are allowed to equal
     /// other cache keys, so a second application can incorrectly follow a mapping chain.
     pub fn rewrite(&self, program: &mut Program<'a>) {
-        if self.mapping.is_empty() {
+        if self.mapping.is_empty() || program.source_type.is_tsrx() {
             return;
         }
         let key_annotated = key_annotated_spans(program);

@@ -13,6 +13,10 @@ pub struct CoverInitializedName<'a> {
 }
 
 pub struct ParserState<'a> {
+    /// Only the tag starting here can become a bare element statement.
+    /// u32::MAX means none (a nonempty tag cannot start at EOF).
+    pub tsrx_statement_tag: u32,
+
     /// Positions of `(` tokens whose `( … ) : Type =>` continuation was rejected as an arrow
     /// function, so that enclosing speculation does not try the same return type twice.
     pub not_parenthesized_arrow: FxHashSet<u32>,
@@ -83,6 +87,7 @@ pub struct ParserState<'a> {
 impl<'a> ParserState<'a> {
     pub fn new(allocator: &'a Allocator) -> Self {
         Self {
+            tsrx_statement_tag: u32::MAX,
             not_parenthesized_arrow: FxHashSet::default(),
             cover_elements: ArenaVec::new_in(&allocator),
             mentions_await: false,

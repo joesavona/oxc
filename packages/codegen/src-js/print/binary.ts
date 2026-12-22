@@ -182,7 +182,16 @@ function binCheckAndPrepare(
   // The operands can be any expression, so reading their `type` is a megamorphic load.
   // The left operand arrives from `printBinaryish` already unwrapped, with its `type` already read.
   // The right operand's `type` is read only once, while unwrapping parens.
-  if (eOperator === "??") {
+  if (
+    TS
+    && eOperator === ">"
+    && state.isTsrx
+    && leftType === "BinaryExpression"
+    && (left as BinaryExpression).operator === "<"
+  ) {
+    // Keep (f < T) > <p/> distinct from f<T>(<p/>).
+    v.leftPrecedence = ePrecedence;
+  } else if (eOperator === "??") {
     // Nullish coalescing cannot mix with && / || unparenthesized
     if (leftType === "LogicalExpression" && (left as LogicalExpression).operator !== "??") {
       v.leftPrecedence = PREC_PREFIX;

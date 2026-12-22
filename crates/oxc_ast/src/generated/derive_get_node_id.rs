@@ -7,6 +7,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl GetNodeId for Program<'_> {
     #[inline]
@@ -1661,6 +1664,223 @@ impl GetNodeId for JSDocNonNullableType<'_> {
 }
 
 impl GetNodeId for JSDocUnknownType {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXForExpression<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXForIteration<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXRenderBlock<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXExpression<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXCodeBlock<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXFunctionBody<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXEmptyClause<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXIfExpression<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXElseClause<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXIfAlternate<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXSwitchExpression<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXSwitchCase<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXCaseBlock<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXSwitchItem<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXTryExpression<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXPendingClause<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXCatchClause<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXCaseSetup<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXCaseRender<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXCatchBody<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXElementStatement<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXDynamicName<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXShorthandAttribute<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXRawText<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXTemplateComment<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXStyleElement<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXScriptElement<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXModuleDeclaration<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXModuleName<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXModuleBody<'_> {
+    #[inline]
+    fn node_id(&self) -> NodeId {
+        self.node_id()
+    }
+}
+
+impl GetNodeId for TSRXImportDeclaration<'_> {
     #[inline]
     fn node_id(&self) -> NodeId {
         self.node_id()

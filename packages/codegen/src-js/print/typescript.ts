@@ -1174,6 +1174,31 @@ export function printTSModuleDeclaration(
   printModuleBlock(body, state);
 }
 
+/** Print the segments and body of a dotted or quoted lexical module. */
+export function printTSRXModuleDeclaration(node: ESTree.TSRXModuleDeclaration, state: State): void {
+  write(state, "module ", CAT_OTHER);
+  let part = node;
+  for (;;) {
+    const { id, body } = part;
+    if (id.type === "Literal") {
+      printString(state, id.value, id.start, id.end, id);
+    } else {
+      printTSTypeName(id, state);
+    }
+    if (body == null) {
+      write(state, ";", CAT_OTHER);
+      return;
+    }
+    if (body.type === "TSModuleBlock") {
+      write(state, " ", CAT_OTHER);
+      printModuleBlock(body, state);
+      return;
+    }
+    write(state, ".", CAT_OTHER);
+    part = body;
+  }
+}
+
 /**
  * Print the `{ ... }` attributes block of an ambient module declaration.
  *

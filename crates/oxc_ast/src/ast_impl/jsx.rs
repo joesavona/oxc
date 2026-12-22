@@ -35,6 +35,7 @@ impl<'a> JSXElementName<'a> {
         match self {
             JSXElementName::Identifier(_)
             | JSXElementName::NamespacedName(_)
+            | JSXElementName::Dynamic(_)
             | JSXElementName::ThisExpression(_) => None,
             JSXElementName::IdentifierReference(ident) => Some(ident),
             JSXElementName::MemberExpression(member_expr) => member_expr.get_identifier(),
@@ -113,6 +114,10 @@ impl Display for JSXElementName<'_> {
         match self {
             Self::Identifier(ident) => ident.fmt(f),
             Self::IdentifierReference(ident) => ident.fmt(f),
+            Self::Dynamic(name) => match &name.expression {
+                Expression::Identifier(id) => write!(f, "{{{id}}}"),
+                _ => f.write_str("{…}"),
+            },
             Self::NamespacedName(namespaced) => namespaced.fmt(f),
             Self::MemberExpression(member_expr) => member_expr.fmt(f),
             Self::ThisExpression(_) => "this".fmt(f),
@@ -195,7 +200,7 @@ impl<'a> JSXAttributeItem<'a> {
     pub fn as_attribute(&self) -> Option<&JSXAttribute<'a>> {
         match self {
             Self::Attribute(attr) => Some(attr),
-            Self::SpreadAttribute(_) => None,
+            Self::ShorthandAttribute(_) | Self::SpreadAttribute(_) => None,
         }
     }
 
@@ -205,7 +210,7 @@ impl<'a> JSXAttributeItem<'a> {
     /// This is the inverse of [`JSXAttributeItem::as_attribute`].
     pub fn as_spread(&self) -> Option<&JSXSpreadAttribute<'a>> {
         match self {
-            Self::Attribute(_) => None,
+            Self::ShorthandAttribute(_) | Self::Attribute(_) => None,
             Self::SpreadAttribute(spread) => Some(spread),
         }
     }
@@ -215,5 +220,76 @@ impl JSXChild<'_> {
     /// Returns `true` if this an [expression container](JSXChild::ExpressionContainer).
     pub const fn is_expression_container(&self) -> bool {
         matches!(self, Self::ExpressionContainer(_))
+    }
+}
+
+impl<'a> TSRXForExpression<'a> {
+    /// Direct render outputs in source order, including the empty fallback.
+    pub fn render_outputs(&self) -> impl Iterator<Item = &JSXChild<'a>> {
+        self.iteration
+            .body
+            .render
+            .iter()
+            .chain(self.empty.iter().filter_map(|b| b.body.render.as_ref()))
+    }
+}
+
+impl<'a> FunctionBody<'a> {
+    /// The authored `@{ ... }` shorthand, which shares the function scope.
+    pub fn as_tsrx_function_body(&self) -> Option<&TSRXFunctionBody<'a>> {
+        match self.statements.as_slice() {
+            [Statement::TSRXFunctionBody(body)] if self.directives.is_empty() => Some(body),
+            _ => None,
+        }
+    }
+}
+
+impl<'a> TSRXExpression<'a> {
+    /// Tests direct render outputs in source order, including fallback and error branches.
+    /// JSX evaluated only in setup, a key, or a branch condition is excluded.
+    pub fn any_render_output(&self, mut test: impl FnMut(&JSXChild<'a>) -> bool) -> bool {
+        match self {
+            Self::CodeBlock(node) => node.body.render.as_ref().is_some_and(test),
+            Self::For(node) => node.render_outputs().any(test),
+            Self::If(node) => {
+                let mut branch = node.as_ref();
+                loop {
+                    if branch.consequent.render.as_ref().is_some_and(&mut test) {
+                        return true;
+                    }
+                    match branch.alternate.as_ref().map(|alternate| &alternate.body) {
+                        None => return false,
+                        Some(TSRXIfAlternate::Block(block)) => {
+                            return block.render.as_ref().is_some_and(test);
+                        }
+                        Some(TSRXIfAlternate::If(next)) => branch = next,
+                    }
+                }
+            }
+            Self::Switch(node) => {
+                node.cases.iter().flat_map(|case| &case.body.items).any(
+                    |item| matches!(item, TSRXSwitchItem::Render(output) if test(&output.child)),
+                )
+            }
+            Self::Try(node) => [
+                node.block.render.as_ref(),
+                node.pending.as_ref().and_then(|p| p.body.render.as_ref()),
+                node.handler.as_ref().and_then(|h| h.body.render.as_ref()),
+            ]
+            .into_iter()
+            .flatten()
+            .any(test),
+            Self::Style(_) | Self::Script(_) => false,
+        }
+    }
+}
+
+impl Expression<'_> {
+    /// A tag that can also occur as a bare TSRX element statement.
+    pub fn is_tsrx_tag(&self) -> bool {
+        matches!(
+            self,
+            Self::JSXElement(_) | Self::JSXFragment(_) | Self::Style(_) | Self::Script(_)
+        )
     }
 }

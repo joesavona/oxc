@@ -39,6 +39,7 @@ impl Generator for Utf8ToUtf16ConverterGenerator {
 /// * `TemplateLiteral`s and `TSTemplateLiteralType`s, where `quasis` and `expressions` are interleaved.
 /// * Decorators before `export` in `@dec export class C {}` / `@dec export default class {}`
 ///   have span before the start of `ExportDeclaration` / `ExportDefaultDeclaration` span.
+/// * `TSRXForIteration` where scope traversal visits the iterable before the binding.
 /// * `FormalParameters` where span can include a `TSThisParameter` which is visited before it.
 /// * `TSGlobalDeclaration` which has a separate `Span` for `global` keyword.
 ///
@@ -51,6 +52,7 @@ fn generate(schema: &Schema, codegen: &Codegen) -> TokenStream {
 
     // Types with custom visitors (see comment above)
     let custom_visitor_type_ids = [
+        "TSRXForIteration",
         "FormalParameters",
         "ObjectProperty",
         "BindingProperty",

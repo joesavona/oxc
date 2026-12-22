@@ -11,6 +11,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl<'a> Dummy<'a> for Program<'a> {
     /// Create a dummy [`Program`].
@@ -2123,9 +2126,9 @@ impl<'a> Dummy<'a> for JSXIdentifier<'a> {
 impl<'a> Dummy<'a> for JSXChild<'a> {
     /// Create a dummy [`JSXChild`].
     ///
-    /// Has cost of making 1 allocation (48 bytes).
+    /// Has cost of making 1 allocation (32 bytes).
     fn dummy(allocator: &'a Allocator) -> Self {
-        Self::Text(Dummy::dummy(allocator))
+        Self::TemplateComment(Dummy::dummy(allocator))
     }
 }
 
@@ -3309,5 +3312,422 @@ impl<'a> Dummy<'a> for JSDocUnknownType {
     /// Does not allocate any data into arena.
     fn dummy(allocator: &'a Allocator) -> Self {
         Self { node_id: Dummy::dummy(allocator), span: Dummy::dummy(allocator) }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXForExpression<'a> {
+    /// Create a dummy [`TSRXForExpression`].
+    ///
+    /// Has cost of making 4 allocations (216 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            iteration: Dummy::dummy(allocator),
+            empty: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXForIteration<'a> {
+    /// Create a dummy [`TSRXForIteration`].
+    ///
+    /// Has cost of making 3 allocations (112 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            r#await: Dummy::dummy(allocator),
+            iterable: Dummy::dummy(allocator),
+            binding: Dummy::dummy(allocator),
+            index: Dummy::dummy(allocator),
+            key: Dummy::dummy(allocator),
+            body: Dummy::dummy(allocator),
+            scope_id: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXRenderBlock<'a> {
+    /// Create a dummy [`TSRXRenderBlock`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            setup: Dummy::dummy(allocator),
+            render: Dummy::dummy(allocator),
+            scope_id: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXExpression<'a> {
+    /// Create a dummy [`TSRXExpression`].
+    ///
+    /// Has cost of making 2 allocations (72 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self::Switch(Dummy::dummy(allocator))
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXCodeBlock<'a> {
+    /// Create a dummy [`TSRXCodeBlock`].
+    ///
+    /// Has cost of making 1 allocation (56 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            body: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXFunctionBody<'a> {
+    /// Create a dummy [`TSRXFunctionBody`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            directives: Dummy::dummy(allocator),
+            setup: Dummy::dummy(allocator),
+            render: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXEmptyClause<'a> {
+    /// Create a dummy [`TSRXEmptyClause`].
+    ///
+    /// Has cost of making 1 allocation (56 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            body: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXIfExpression<'a> {
+    /// Create a dummy [`TSRXIfExpression`].
+    ///
+    /// Has cost of making 2 allocations (72 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            test: Dummy::dummy(allocator),
+            consequent: Dummy::dummy(allocator),
+            alternate: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXElseClause<'a> {
+    /// Create a dummy [`TSRXElseClause`].
+    ///
+    /// Has cost of making 1 allocation (56 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            body: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXIfAlternate<'a> {
+    /// Create a dummy [`TSRXIfAlternate`].
+    ///
+    /// Has cost of making 1 allocation (56 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self::Block(Dummy::dummy(allocator))
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXSwitchExpression<'a> {
+    /// Create a dummy [`TSRXSwitchExpression`].
+    ///
+    /// Has cost of making 1 allocation (16 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            discriminant: Dummy::dummy(allocator),
+            cases: Dummy::dummy(allocator),
+            scope_id: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXSwitchCase<'a> {
+    /// Create a dummy [`TSRXSwitchCase`].
+    ///
+    /// Has cost of making 1 allocation (40 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            test: Dummy::dummy(allocator),
+            body: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXCaseBlock<'a> {
+    /// Create a dummy [`TSRXCaseBlock`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            items: Dummy::dummy(allocator),
+            scope_id: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXSwitchItem<'a> {
+    /// Create a dummy [`TSRXSwitchItem`].
+    ///
+    /// Has cost of making 2 allocations (48 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self::Setup(Dummy::dummy(allocator))
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXTryExpression<'a> {
+    /// Create a dummy [`TSRXTryExpression`].
+    ///
+    /// Has cost of making 1 allocation (56 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            block: Dummy::dummy(allocator),
+            pending: Dummy::dummy(allocator),
+            handler: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXPendingClause<'a> {
+    /// Create a dummy [`TSRXPendingClause`].
+    ///
+    /// Has cost of making 1 allocation (56 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            body: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXCatchClause<'a> {
+    /// Create a dummy [`TSRXCatchClause`].
+    ///
+    /// Has cost of making 1 allocation (56 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            param: Dummy::dummy(allocator),
+            reset_param: Dummy::dummy(allocator),
+            body: Dummy::dummy(allocator),
+            scope_id: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXCaseSetup<'a> {
+    /// Create a dummy [`TSRXCaseSetup`].
+    ///
+    /// Has cost of making 1 allocation (16 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            statement: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXCaseRender<'a> {
+    /// Create a dummy [`TSRXCaseRender`].
+    ///
+    /// Has cost of making 1 allocation (32 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            child: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXCatchBody<'a> {
+    /// Create a dummy [`TSRXCatchBody`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            setup: Dummy::dummy(allocator),
+            render: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXElementStatement<'a> {
+    /// Create a dummy [`TSRXElementStatement`].
+    ///
+    /// Has cost of making 1 allocation (16 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            element: Dummy::dummy(allocator),
+            terminated: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXDynamicName<'a> {
+    /// Create a dummy [`TSRXDynamicName`].
+    ///
+    /// Has cost of making 1 allocation (16 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            expression: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXShorthandAttribute<'a> {
+    /// Create a dummy [`TSRXShorthandAttribute`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            name: Dummy::dummy(allocator),
+            argument: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXRawText<'a> {
+    /// Create a dummy [`TSRXRawText`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            value: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXTemplateComment<'a> {
+    /// Create a dummy [`TSRXTemplateComment`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            value: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXStyleElement<'a> {
+    /// Create a dummy [`TSRXStyleElement`].
+    ///
+    /// Has cost of making 2 allocations (80 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            opening_element: Dummy::dummy(allocator),
+            content: Dummy::dummy(allocator),
+            closing_element: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXScriptElement<'a> {
+    /// Create a dummy [`TSRXScriptElement`].
+    ///
+    /// Has cost of making 2 allocations (80 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            opening_element: Dummy::dummy(allocator),
+            content: Dummy::dummy(allocator),
+            closing_element: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXModuleDeclaration<'a> {
+    /// Create a dummy [`TSRXModuleDeclaration`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            id: Dummy::dummy(allocator),
+            body: Dummy::dummy(allocator),
+            scope_id: Dummy::dummy(allocator),
+        }
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXModuleName<'a> {
+    /// Create a dummy [`TSRXModuleName`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self::BindingIdentifier(Dummy::dummy(allocator))
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXModuleBody<'a> {
+    /// Create a dummy [`TSRXModuleBody`].
+    ///
+    /// Has cost of making 1 allocation (64 bytes).
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self::TSModuleBlock(Dummy::dummy(allocator))
+    }
+}
+
+impl<'a> Dummy<'a> for TSRXImportDeclaration<'a> {
+    /// Create a dummy [`TSRXImportDeclaration`].
+    ///
+    /// Does not allocate any data into arena.
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self {
+            node_id: Dummy::dummy(allocator),
+            span: Dummy::dummy(allocator),
+            specifiers: Dummy::dummy(allocator),
+            source: Dummy::dummy(allocator),
+            with_clause: Dummy::dummy(allocator),
+            import_kind: Dummy::dummy(allocator),
+        }
     }
 }

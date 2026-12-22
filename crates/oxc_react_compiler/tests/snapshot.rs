@@ -45,10 +45,10 @@ fn snapshots() {
 
 fn run_snapshots() {
     let fixtures = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures");
-    insta::glob!(fixtures, "**/*.{js,cjs,mjs,ts,cts,mts,jsx,tsx}", |path| {
+    insta::glob!(fixtures, "**/*.{js,cjs,mjs,ts,cts,mts,jsx,tsx,tsrx}", |path| {
         let source = fs::read_to_string(path).unwrap();
         let source = normalize_newlines(&source);
-        let snapshot = run_fixture(&source);
+        let snapshot = run_fixture(&source, path);
         insta::with_settings!({ prepend_module_to_snapshot => false, snapshot_suffix => "", omit_expression => true }, {
             insta::assert_snapshot!(snapshot_name(path), snapshot);
         });
@@ -61,8 +61,15 @@ fn normalize_newlines(source: &str) -> String {
 
 /// Parse, analyse, compile, and render the compiled program + diagnostics, plus any
 /// divergence between the read-only `lint` entry point and `compile`.
-fn run_fixture(source: &str) -> String {
+fn run_fixture(source: &str, path: &Path) -> String {
     let (source_type, options) = parse_pragma(source);
+    let source_type = if path.extension() == Some(OsStr::new("tsrx")) {
+        oxc_span::SourceType::tsrx()
+            .with_script(source_type.is_script())
+            .with_module(source_type.is_module())
+    } else {
+        source_type
+    };
     // In lint output mode the compiler validates without rewriting the program, so
     // `changed` is always false. Upstream's `snap` runner still emits the (unmodified)
     // code in that mode alongside the reported findings, so mirror that here rather

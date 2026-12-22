@@ -219,6 +219,32 @@ pub enum AstNodes<'parent, 'a> {
     JSDocNullableType(&'parent AstNode<'parent, 'a, JSDocNullableType<'a>>),
     JSDocNonNullableType(&'parent AstNode<'parent, 'a, JSDocNonNullableType<'a>>),
     JSDocUnknownType(&'parent AstNode<'parent, 'a, JSDocUnknownType>),
+    TSRXForExpression(&'parent AstNode<'parent, 'a, TSRXForExpression<'a>>),
+    TSRXForIteration(&'parent AstNode<'parent, 'a, TSRXForIteration<'a>>),
+    TSRXRenderBlock(&'parent AstNode<'parent, 'a, TSRXRenderBlock<'a>>),
+    TSRXCodeBlock(&'parent AstNode<'parent, 'a, TSRXCodeBlock<'a>>),
+    TSRXFunctionBody(&'parent AstNode<'parent, 'a, TSRXFunctionBody<'a>>),
+    TSRXEmptyClause(&'parent AstNode<'parent, 'a, TSRXEmptyClause<'a>>),
+    TSRXIfExpression(&'parent AstNode<'parent, 'a, TSRXIfExpression<'a>>),
+    TSRXElseClause(&'parent AstNode<'parent, 'a, TSRXElseClause<'a>>),
+    TSRXSwitchExpression(&'parent AstNode<'parent, 'a, TSRXSwitchExpression<'a>>),
+    TSRXSwitchCase(&'parent AstNode<'parent, 'a, TSRXSwitchCase<'a>>),
+    TSRXCaseBlock(&'parent AstNode<'parent, 'a, TSRXCaseBlock<'a>>),
+    TSRXTryExpression(&'parent AstNode<'parent, 'a, TSRXTryExpression<'a>>),
+    TSRXPendingClause(&'parent AstNode<'parent, 'a, TSRXPendingClause<'a>>),
+    TSRXCatchClause(&'parent AstNode<'parent, 'a, TSRXCatchClause<'a>>),
+    TSRXCaseSetup(&'parent AstNode<'parent, 'a, TSRXCaseSetup<'a>>),
+    TSRXCaseRender(&'parent AstNode<'parent, 'a, TSRXCaseRender<'a>>),
+    TSRXCatchBody(&'parent AstNode<'parent, 'a, TSRXCatchBody<'a>>),
+    TSRXElementStatement(&'parent AstNode<'parent, 'a, TSRXElementStatement<'a>>),
+    TSRXDynamicName(&'parent AstNode<'parent, 'a, TSRXDynamicName<'a>>),
+    TSRXShorthandAttribute(&'parent AstNode<'parent, 'a, TSRXShorthandAttribute<'a>>),
+    TSRXRawText(&'parent AstNode<'parent, 'a, TSRXRawText<'a>>),
+    TSRXTemplateComment(&'parent AstNode<'parent, 'a, TSRXTemplateComment<'a>>),
+    TSRXStyleElement(&'parent AstNode<'parent, 'a, TSRXStyleElement<'a>>),
+    TSRXScriptElement(&'parent AstNode<'parent, 'a, TSRXScriptElement<'a>>),
+    TSRXModuleDeclaration(&'parent AstNode<'parent, 'a, TSRXModuleDeclaration<'a>>),
+    TSRXImportDeclaration(&'parent AstNode<'parent, 'a, TSRXImportDeclaration<'a>>),
 }
 
 /// An [`AstNode`] of an enum (e.g. `Expression`) resolved to its variant, see `as_kind`.
@@ -422,6 +448,32 @@ pub enum AstNodeKind<'parent, 'a> {
     JSDocNullableType(AstNode<'parent, 'a, JSDocNullableType<'a>>),
     JSDocNonNullableType(AstNode<'parent, 'a, JSDocNonNullableType<'a>>),
     JSDocUnknownType(AstNode<'parent, 'a, JSDocUnknownType>),
+    TSRXForExpression(AstNode<'parent, 'a, TSRXForExpression<'a>>),
+    TSRXForIteration(AstNode<'parent, 'a, TSRXForIteration<'a>>),
+    TSRXRenderBlock(AstNode<'parent, 'a, TSRXRenderBlock<'a>>),
+    TSRXCodeBlock(AstNode<'parent, 'a, TSRXCodeBlock<'a>>),
+    TSRXFunctionBody(AstNode<'parent, 'a, TSRXFunctionBody<'a>>),
+    TSRXEmptyClause(AstNode<'parent, 'a, TSRXEmptyClause<'a>>),
+    TSRXIfExpression(AstNode<'parent, 'a, TSRXIfExpression<'a>>),
+    TSRXElseClause(AstNode<'parent, 'a, TSRXElseClause<'a>>),
+    TSRXSwitchExpression(AstNode<'parent, 'a, TSRXSwitchExpression<'a>>),
+    TSRXSwitchCase(AstNode<'parent, 'a, TSRXSwitchCase<'a>>),
+    TSRXCaseBlock(AstNode<'parent, 'a, TSRXCaseBlock<'a>>),
+    TSRXTryExpression(AstNode<'parent, 'a, TSRXTryExpression<'a>>),
+    TSRXPendingClause(AstNode<'parent, 'a, TSRXPendingClause<'a>>),
+    TSRXCatchClause(AstNode<'parent, 'a, TSRXCatchClause<'a>>),
+    TSRXCaseSetup(AstNode<'parent, 'a, TSRXCaseSetup<'a>>),
+    TSRXCaseRender(AstNode<'parent, 'a, TSRXCaseRender<'a>>),
+    TSRXCatchBody(AstNode<'parent, 'a, TSRXCatchBody<'a>>),
+    TSRXElementStatement(AstNode<'parent, 'a, TSRXElementStatement<'a>>),
+    TSRXDynamicName(AstNode<'parent, 'a, TSRXDynamicName<'a>>),
+    TSRXShorthandAttribute(AstNode<'parent, 'a, TSRXShorthandAttribute<'a>>),
+    TSRXRawText(AstNode<'parent, 'a, TSRXRawText<'a>>),
+    TSRXTemplateComment(AstNode<'parent, 'a, TSRXTemplateComment<'a>>),
+    TSRXStyleElement(AstNode<'parent, 'a, TSRXStyleElement<'a>>),
+    TSRXScriptElement(AstNode<'parent, 'a, TSRXScriptElement<'a>>),
+    TSRXModuleDeclaration(AstNode<'parent, 'a, TSRXModuleDeclaration<'a>>),
+    TSRXImportDeclaration(AstNode<'parent, 'a, TSRXImportDeclaration<'a>>),
 }
 
 impl<'a> AstNodeKind<'_, 'a> {
@@ -628,6 +680,32 @@ impl<'a> AstNodeKind<'_, 'a> {
             Self::JSDocNullableType(n) => AstNodes::JSDocNullableType(n),
             Self::JSDocNonNullableType(n) => AstNodes::JSDocNonNullableType(n),
             Self::JSDocUnknownType(n) => AstNodes::JSDocUnknownType(n),
+            Self::TSRXForExpression(n) => AstNodes::TSRXForExpression(n),
+            Self::TSRXForIteration(n) => AstNodes::TSRXForIteration(n),
+            Self::TSRXRenderBlock(n) => AstNodes::TSRXRenderBlock(n),
+            Self::TSRXCodeBlock(n) => AstNodes::TSRXCodeBlock(n),
+            Self::TSRXFunctionBody(n) => AstNodes::TSRXFunctionBody(n),
+            Self::TSRXEmptyClause(n) => AstNodes::TSRXEmptyClause(n),
+            Self::TSRXIfExpression(n) => AstNodes::TSRXIfExpression(n),
+            Self::TSRXElseClause(n) => AstNodes::TSRXElseClause(n),
+            Self::TSRXSwitchExpression(n) => AstNodes::TSRXSwitchExpression(n),
+            Self::TSRXSwitchCase(n) => AstNodes::TSRXSwitchCase(n),
+            Self::TSRXCaseBlock(n) => AstNodes::TSRXCaseBlock(n),
+            Self::TSRXTryExpression(n) => AstNodes::TSRXTryExpression(n),
+            Self::TSRXPendingClause(n) => AstNodes::TSRXPendingClause(n),
+            Self::TSRXCatchClause(n) => AstNodes::TSRXCatchClause(n),
+            Self::TSRXCaseSetup(n) => AstNodes::TSRXCaseSetup(n),
+            Self::TSRXCaseRender(n) => AstNodes::TSRXCaseRender(n),
+            Self::TSRXCatchBody(n) => AstNodes::TSRXCatchBody(n),
+            Self::TSRXElementStatement(n) => AstNodes::TSRXElementStatement(n),
+            Self::TSRXDynamicName(n) => AstNodes::TSRXDynamicName(n),
+            Self::TSRXShorthandAttribute(n) => AstNodes::TSRXShorthandAttribute(n),
+            Self::TSRXRawText(n) => AstNodes::TSRXRawText(n),
+            Self::TSRXTemplateComment(n) => AstNodes::TSRXTemplateComment(n),
+            Self::TSRXStyleElement(n) => AstNodes::TSRXStyleElement(n),
+            Self::TSRXScriptElement(n) => AstNodes::TSRXScriptElement(n),
+            Self::TSRXModuleDeclaration(n) => AstNodes::TSRXModuleDeclaration(n),
+            Self::TSRXImportDeclaration(n) => AstNodes::TSRXImportDeclaration(n),
         }
     }
 }
@@ -829,6 +907,32 @@ impl GetSpan for AstNodeKind<'_, '_> {
             Self::JSDocNullableType(n) => n.span(),
             Self::JSDocNonNullableType(n) => n.span(),
             Self::JSDocUnknownType(n) => n.span(),
+            Self::TSRXForExpression(n) => n.span(),
+            Self::TSRXForIteration(n) => n.span(),
+            Self::TSRXRenderBlock(n) => n.span(),
+            Self::TSRXCodeBlock(n) => n.span(),
+            Self::TSRXFunctionBody(n) => n.span(),
+            Self::TSRXEmptyClause(n) => n.span(),
+            Self::TSRXIfExpression(n) => n.span(),
+            Self::TSRXElseClause(n) => n.span(),
+            Self::TSRXSwitchExpression(n) => n.span(),
+            Self::TSRXSwitchCase(n) => n.span(),
+            Self::TSRXCaseBlock(n) => n.span(),
+            Self::TSRXTryExpression(n) => n.span(),
+            Self::TSRXPendingClause(n) => n.span(),
+            Self::TSRXCatchClause(n) => n.span(),
+            Self::TSRXCaseSetup(n) => n.span(),
+            Self::TSRXCaseRender(n) => n.span(),
+            Self::TSRXCatchBody(n) => n.span(),
+            Self::TSRXElementStatement(n) => n.span(),
+            Self::TSRXDynamicName(n) => n.span(),
+            Self::TSRXShorthandAttribute(n) => n.span(),
+            Self::TSRXRawText(n) => n.span(),
+            Self::TSRXTemplateComment(n) => n.span(),
+            Self::TSRXStyleElement(n) => n.span(),
+            Self::TSRXScriptElement(n) => n.span(),
+            Self::TSRXModuleDeclaration(n) => n.span(),
+            Self::TSRXImportDeclaration(n) => n.span(),
         }
     }
 }
@@ -1036,6 +1140,32 @@ impl<'parent, 'a> AstNodes<'parent, 'a> {
             Self::JSDocNullableType(n) => n.span(),
             Self::JSDocNonNullableType(n) => n.span(),
             Self::JSDocUnknownType(n) => n.span(),
+            Self::TSRXForExpression(n) => n.span(),
+            Self::TSRXForIteration(n) => n.span(),
+            Self::TSRXRenderBlock(n) => n.span(),
+            Self::TSRXCodeBlock(n) => n.span(),
+            Self::TSRXFunctionBody(n) => n.span(),
+            Self::TSRXEmptyClause(n) => n.span(),
+            Self::TSRXIfExpression(n) => n.span(),
+            Self::TSRXElseClause(n) => n.span(),
+            Self::TSRXSwitchExpression(n) => n.span(),
+            Self::TSRXSwitchCase(n) => n.span(),
+            Self::TSRXCaseBlock(n) => n.span(),
+            Self::TSRXTryExpression(n) => n.span(),
+            Self::TSRXPendingClause(n) => n.span(),
+            Self::TSRXCatchClause(n) => n.span(),
+            Self::TSRXCaseSetup(n) => n.span(),
+            Self::TSRXCaseRender(n) => n.span(),
+            Self::TSRXCatchBody(n) => n.span(),
+            Self::TSRXElementStatement(n) => n.span(),
+            Self::TSRXDynamicName(n) => n.span(),
+            Self::TSRXShorthandAttribute(n) => n.span(),
+            Self::TSRXRawText(n) => n.span(),
+            Self::TSRXTemplateComment(n) => n.span(),
+            Self::TSRXStyleElement(n) => n.span(),
+            Self::TSRXScriptElement(n) => n.span(),
+            Self::TSRXModuleDeclaration(n) => n.span(),
+            Self::TSRXImportDeclaration(n) => n.span(),
         }
     }
     /// Returns the parent of this AST node.
@@ -1240,6 +1370,32 @@ impl<'parent, 'a> AstNodes<'parent, 'a> {
             Self::JSDocNullableType(n) => n.parent(),
             Self::JSDocNonNullableType(n) => n.parent(),
             Self::JSDocUnknownType(n) => n.parent(),
+            Self::TSRXForExpression(n) => n.parent(),
+            Self::TSRXForIteration(n) => n.parent(),
+            Self::TSRXRenderBlock(n) => n.parent(),
+            Self::TSRXCodeBlock(n) => n.parent(),
+            Self::TSRXFunctionBody(n) => n.parent(),
+            Self::TSRXEmptyClause(n) => n.parent(),
+            Self::TSRXIfExpression(n) => n.parent(),
+            Self::TSRXElseClause(n) => n.parent(),
+            Self::TSRXSwitchExpression(n) => n.parent(),
+            Self::TSRXSwitchCase(n) => n.parent(),
+            Self::TSRXCaseBlock(n) => n.parent(),
+            Self::TSRXTryExpression(n) => n.parent(),
+            Self::TSRXPendingClause(n) => n.parent(),
+            Self::TSRXCatchClause(n) => n.parent(),
+            Self::TSRXCaseSetup(n) => n.parent(),
+            Self::TSRXCaseRender(n) => n.parent(),
+            Self::TSRXCatchBody(n) => n.parent(),
+            Self::TSRXElementStatement(n) => n.parent(),
+            Self::TSRXDynamicName(n) => n.parent(),
+            Self::TSRXShorthandAttribute(n) => n.parent(),
+            Self::TSRXRawText(n) => n.parent(),
+            Self::TSRXTemplateComment(n) => n.parent(),
+            Self::TSRXStyleElement(n) => n.parent(),
+            Self::TSRXScriptElement(n) => n.parent(),
+            Self::TSRXModuleDeclaration(n) => n.parent(),
+            Self::TSRXImportDeclaration(n) => n.parent(),
         }
     }
     #[inline]
@@ -1439,6 +1595,32 @@ impl<'parent, 'a> AstNodes<'parent, 'a> {
             Self::JSDocNullableType(_) => "JSDocNullableType",
             Self::JSDocNonNullableType(_) => "JSDocNonNullableType",
             Self::JSDocUnknownType(_) => "JSDocUnknownType",
+            Self::TSRXForExpression(_) => "TSRXForExpression",
+            Self::TSRXForIteration(_) => "TSRXForIteration",
+            Self::TSRXRenderBlock(_) => "TSRXRenderBlock",
+            Self::TSRXCodeBlock(_) => "TSRXCodeBlock",
+            Self::TSRXFunctionBody(_) => "TSRXFunctionBody",
+            Self::TSRXEmptyClause(_) => "TSRXEmptyClause",
+            Self::TSRXIfExpression(_) => "TSRXIfExpression",
+            Self::TSRXElseClause(_) => "TSRXElseClause",
+            Self::TSRXSwitchExpression(_) => "TSRXSwitchExpression",
+            Self::TSRXSwitchCase(_) => "TSRXSwitchCase",
+            Self::TSRXCaseBlock(_) => "TSRXCaseBlock",
+            Self::TSRXTryExpression(_) => "TSRXTryExpression",
+            Self::TSRXPendingClause(_) => "TSRXPendingClause",
+            Self::TSRXCatchClause(_) => "TSRXCatchClause",
+            Self::TSRXCaseSetup(_) => "TSRXCaseSetup",
+            Self::TSRXCaseRender(_) => "TSRXCaseRender",
+            Self::TSRXCatchBody(_) => "TSRXCatchBody",
+            Self::TSRXElementStatement(_) => "TSRXElementStatement",
+            Self::TSRXDynamicName(_) => "TSRXDynamicName",
+            Self::TSRXShorthandAttribute(_) => "TSRXShorthandAttribute",
+            Self::TSRXRawText(_) => "TSRXRawText",
+            Self::TSRXTemplateComment(_) => "TSRXTemplateComment",
+            Self::TSRXStyleElement(_) => "TSRXStyleElement",
+            Self::TSRXScriptElement(_) => "TSRXScriptElement",
+            Self::TSRXModuleDeclaration(_) => "TSRXModuleDeclaration",
+            Self::TSRXImportDeclaration(_) => "TSRXImportDeclaration",
         }
     }
 }
@@ -1721,6 +1903,9 @@ impl<'parent, 'a> AstNode<'parent, 'a, Expression<'a>> {
                 parent,
                 following_span_start,
             }),
+            it @ match_tsrx_expression!(Expression) => {
+                AstNode { inner: it.to_tsrx_expression(), parent, following_span_start }.as_kind()
+            }
             it @ match_member_expression!(Expression) => {
                 AstNode { inner: it.to_member_expression(), parent, following_span_start }.as_kind()
             }
@@ -3430,6 +3615,16 @@ impl<'parent, 'a> AstNode<'parent, 'a, Statement<'a>> {
                 parent,
                 following_span_start,
             }),
+            Statement::TSRXFunctionBody(s) => AstNodeKind::TSRXFunctionBody(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            Statement::TSRXElementStatement(s) => AstNodeKind::TSRXElementStatement(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
             it @ match_declaration!(Statement) => {
                 AstNode { inner: it.to_declaration(), parent, following_span_start }.as_kind()
             }
@@ -3582,6 +3777,11 @@ impl<'parent, 'a> AstNode<'parent, 'a, Declaration<'a>> {
                     following_span_start,
                 })
             }
+            Declaration::TSRXModuleDeclaration(s) => AstNodeKind::TSRXModuleDeclaration(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
         }
     }
 }
@@ -5657,6 +5857,13 @@ impl<'parent, 'a> AstNode<'parent, 'a, ModuleDeclaration<'a>> {
                     following_span_start,
                 })
             }
+            ModuleDeclaration::TSRXImportDeclaration(s) => {
+                AstNodeKind::TSRXImportDeclaration(AstNode {
+                    inner: s.as_ref(),
+                    parent,
+                    following_span_start,
+                })
+            }
         }
     }
 }
@@ -6785,6 +6992,11 @@ impl<'parent, 'a> AstNode<'parent, 'a, JSXElementName<'a>> {
                 parent,
                 following_span_start,
             }),
+            JSXElementName::Dynamic(s) => AstNodeKind::TSRXDynamicName(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
         }
     }
 }
@@ -6969,6 +7181,13 @@ impl<'parent, 'a> AstNode<'parent, 'a, JSXAttributeItem<'a>> {
                 parent,
                 following_span_start,
             }),
+            JSXAttributeItem::ShorthandAttribute(s) => {
+                AstNodeKind::TSRXShorthandAttribute(AstNode {
+                    inner: s.as_ref(),
+                    parent,
+                    following_span_start,
+                })
+            }
         }
     }
 }
@@ -7089,6 +7308,16 @@ impl<'parent, 'a> AstNode<'parent, 'a, JSXAttributeValue<'a>> {
                 parent,
                 following_span_start,
             }),
+            JSXAttributeValue::Style(s) => AstNodeKind::TSRXStyleElement(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            JSXAttributeValue::Script(s) => AstNodeKind::TSRXScriptElement(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
         }
     }
 }
@@ -7142,6 +7371,14 @@ impl<'parent, 'a> AstNode<'parent, 'a, JSXChild<'a>> {
                 parent,
                 following_span_start,
             }),
+            JSXChild::TemplateComment(s) => AstNodeKind::TSRXTemplateComment(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            it @ match_tsrx_expression!(JSXChild) => {
+                AstNode { inner: it.to_tsrx_expression(), parent, following_span_start }.as_kind()
+            }
         }
     }
 }
@@ -10272,6 +10509,1154 @@ impl<'parent, 'a> AstNode<'parent, 'a, JSDocUnknownType> {
     #[inline]
     pub fn node_id(&self) -> NodeId {
         self.inner.node_id()
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXForExpression<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn iteration(&self) -> AstNode<'_, 'a, TSRXForIteration<'a>> {
+        let following_span_start = self
+            .inner
+            .empty
+            .as_deref()
+            .map(|n| n.span().start)
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        AstNode {
+            inner: self.inner.iteration.as_ref(),
+            parent: AstNodes::TSRXForExpression(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn empty(&self) -> Option<AstNode<'_, 'a, TSRXEmptyClause<'a>>> {
+        let following_span_start = self.following_span_start;
+        self.inner.empty.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXForExpression(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXForIteration<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn r#await(&self) -> bool {
+        self.inner.r#await
+    }
+
+    #[inline]
+    pub fn iterable(&self) -> AstNode<'_, 'a, Expression<'a>> {
+        let following_span_start = self.inner.binding.span().start;
+        AstNode {
+            inner: &self.inner.iterable,
+            parent: AstNodes::TSRXForIteration(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn binding(&self) -> AstNode<'_, 'a, VariableDeclaration<'a>> {
+        let following_span_start = self
+            .inner
+            .index
+            .as_ref()
+            .map(|n| n.span().start)
+            .or_else(|| self.inner.key.as_ref().map(|n| n.span().start))
+            .or_else(|| Some(self.inner.body.span().start))
+            .unwrap_or(0);
+        AstNode {
+            inner: self.inner.binding.as_ref(),
+            parent: AstNodes::TSRXForIteration(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn index(&self) -> Option<AstNode<'_, 'a, BindingIdentifier<'a>>> {
+        let following_span_start = self
+            .inner
+            .key
+            .as_ref()
+            .map(|n| n.span().start)
+            .or_else(|| Some(self.inner.body.span().start))
+            .unwrap_or(0);
+        self.inner.index.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXForIteration(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn key(&self) -> Option<AstNode<'_, 'a, Expression<'a>>> {
+        let following_span_start = self.inner.body.span().start;
+        self.inner.key.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXForIteration(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn body(&self) -> AstNode<'_, 'a, TSRXRenderBlock<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: self.inner.body.as_ref(),
+            parent: AstNodes::TSRXForIteration(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXRenderBlock<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn setup(&self) -> AstNode<'_, 'a, ArenaVec<'a, Statement<'a>>> {
+        let following_span_start = self
+            .inner
+            .render
+            .as_ref()
+            .map(|n| n.span().start)
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        AstNode {
+            inner: &self.inner.setup,
+            parent: AstNodes::TSRXRenderBlock(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn render(&self) -> Option<AstNode<'_, 'a, JSXChild<'a>>> {
+        let following_span_start = self.following_span_start;
+        self.inner.render.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXRenderBlock(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXExpression<'a>> {
+    /// Resolves this node to its variant, which has the same parent.
+    #[inline]
+    pub fn as_kind(&self) -> AstNodeKind<'parent, 'a> {
+        let parent = self.parent;
+        let following_span_start = self.following_span_start;
+        match self.inner {
+            TSRXExpression::CodeBlock(s) => AstNodeKind::TSRXCodeBlock(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXExpression::If(s) => AstNodeKind::TSRXIfExpression(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXExpression::For(s) => AstNodeKind::TSRXForExpression(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXExpression::Switch(s) => AstNodeKind::TSRXSwitchExpression(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXExpression::Try(s) => AstNodeKind::TSRXTryExpression(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXExpression::Style(s) => AstNodeKind::TSRXStyleElement(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXExpression::Script(s) => AstNodeKind::TSRXScriptElement(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+        }
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXCodeBlock<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn body(&self) -> AstNode<'_, 'a, TSRXRenderBlock<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: self.inner.body.as_ref(),
+            parent: AstNodes::TSRXCodeBlock(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXFunctionBody<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn directives(&self) -> AstNode<'_, 'a, ArenaVec<'a, Directive<'a>>> {
+        let following_span_start = self
+            .inner
+            .setup
+            .first()
+            .map(|n| n.span().start)
+            .or_else(|| self.inner.render.as_ref().map(|n| n.span().start))
+            .unwrap_or(0);
+        AstNode {
+            inner: &self.inner.directives,
+            parent: AstNodes::TSRXFunctionBody(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn setup(&self) -> AstNode<'_, 'a, ArenaVec<'a, Statement<'a>>> {
+        let following_span_start = self.inner.render.as_ref().map_or(0, |n| n.span().start);
+        AstNode {
+            inner: &self.inner.setup,
+            parent: AstNodes::TSRXFunctionBody(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn render(&self) -> Option<AstNode<'_, 'a, JSXChild<'a>>> {
+        let following_span_start = 0;
+        self.inner.render.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXFunctionBody(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXEmptyClause<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn body(&self) -> AstNode<'_, 'a, TSRXRenderBlock<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: self.inner.body.as_ref(),
+            parent: AstNodes::TSRXEmptyClause(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXIfExpression<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn test(&self) -> AstNode<'_, 'a, Expression<'a>> {
+        let following_span_start = self.inner.consequent.span().start;
+        AstNode {
+            inner: &self.inner.test,
+            parent: AstNodes::TSRXIfExpression(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn consequent(&self) -> AstNode<'_, 'a, TSRXRenderBlock<'a>> {
+        let following_span_start = self
+            .inner
+            .alternate
+            .as_deref()
+            .map(|n| n.span().start)
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        AstNode {
+            inner: self.inner.consequent.as_ref(),
+            parent: AstNodes::TSRXIfExpression(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn alternate(&self) -> Option<AstNode<'_, 'a, TSRXElseClause<'a>>> {
+        let following_span_start = self.following_span_start;
+        self.inner.alternate.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXIfExpression(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXElseClause<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn body(&self) -> AstNode<'_, 'a, TSRXIfAlternate<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: &self.inner.body,
+            parent: AstNodes::TSRXElseClause(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXIfAlternate<'a>> {
+    /// Resolves this node to its variant, which has the same parent.
+    #[inline]
+    pub fn as_kind(&self) -> AstNodeKind<'parent, 'a> {
+        let parent = self.parent;
+        let following_span_start = self.following_span_start;
+        match self.inner {
+            TSRXIfAlternate::Block(s) => AstNodeKind::TSRXRenderBlock(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXIfAlternate::If(s) => AstNodeKind::TSRXIfExpression(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+        }
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXSwitchExpression<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn discriminant(&self) -> AstNode<'_, 'a, Expression<'a>> {
+        let following_span_start = self
+            .inner
+            .cases
+            .first()
+            .map(|n| n.span().start)
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        AstNode {
+            inner: &self.inner.discriminant,
+            parent: AstNodes::TSRXSwitchExpression(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn cases(&self) -> AstNode<'_, 'a, ArenaVec<'a, TSRXSwitchCase<'a>>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: &self.inner.cases,
+            parent: AstNodes::TSRXSwitchExpression(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXSwitchCase<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn test(&self) -> Option<AstNode<'_, 'a, Expression<'a>>> {
+        let following_span_start = self.inner.body.span().start;
+        self.inner.test.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXSwitchCase(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn body(&self) -> AstNode<'_, 'a, TSRXCaseBlock<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: self.inner.body.as_ref(),
+            parent: AstNodes::TSRXSwitchCase(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXCaseBlock<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn items(&self) -> AstNode<'_, 'a, ArenaVec<'a, TSRXSwitchItem<'a>>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: &self.inner.items,
+            parent: AstNodes::TSRXCaseBlock(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXSwitchItem<'a>> {
+    /// Resolves this node to its variant, which has the same parent.
+    #[inline]
+    pub fn as_kind(&self) -> AstNodeKind<'parent, 'a> {
+        let parent = self.parent;
+        let following_span_start = self.following_span_start;
+        match self.inner {
+            TSRXSwitchItem::Setup(s) => AstNodeKind::TSRXCaseSetup(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXSwitchItem::Render(s) => AstNodeKind::TSRXCaseRender(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+        }
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXTryExpression<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn block(&self) -> AstNode<'_, 'a, TSRXRenderBlock<'a>> {
+        let following_span_start = self
+            .inner
+            .pending
+            .as_deref()
+            .map(|n| n.span().start)
+            .or_else(|| self.inner.handler.as_deref().map(|n| n.span().start))
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        AstNode {
+            inner: self.inner.block.as_ref(),
+            parent: AstNodes::TSRXTryExpression(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn pending(&self) -> Option<AstNode<'_, 'a, TSRXPendingClause<'a>>> {
+        let following_span_start = self
+            .inner
+            .handler
+            .as_deref()
+            .map(|n| n.span().start)
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        self.inner.pending.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXTryExpression(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn handler(&self) -> Option<AstNode<'_, 'a, TSRXCatchClause<'a>>> {
+        let following_span_start = self.following_span_start;
+        self.inner.handler.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXTryExpression(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXPendingClause<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn body(&self) -> AstNode<'_, 'a, TSRXRenderBlock<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: self.inner.body.as_ref(),
+            parent: AstNodes::TSRXPendingClause(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXCatchClause<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn param(&self) -> Option<AstNode<'_, 'a, CatchParameter<'a>>> {
+        let following_span_start = self
+            .inner
+            .reset_param
+            .as_ref()
+            .map(|n| n.span().start)
+            .or_else(|| Some(self.inner.body.span().start))
+            .unwrap_or(0);
+        self.inner.param.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXCatchClause(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn reset_param(&self) -> Option<AstNode<'_, 'a, CatchParameter<'a>>> {
+        let following_span_start = self.inner.body.span().start;
+        self.inner.reset_param.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXCatchClause(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn body(&self) -> AstNode<'_, 'a, TSRXCatchBody<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: self.inner.body.as_ref(),
+            parent: AstNodes::TSRXCatchClause(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXCaseSetup<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn statement(&self) -> AstNode<'_, 'a, Statement<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: &self.inner.statement,
+            parent: AstNodes::TSRXCaseSetup(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXCaseRender<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn child(&self) -> AstNode<'_, 'a, JSXChild<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: &self.inner.child,
+            parent: AstNodes::TSRXCaseRender(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXCatchBody<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn setup(&self) -> AstNode<'_, 'a, ArenaVec<'a, Statement<'a>>> {
+        let following_span_start = self
+            .inner
+            .render
+            .as_ref()
+            .map(|n| n.span().start)
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        AstNode {
+            inner: &self.inner.setup,
+            parent: AstNodes::TSRXCatchBody(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn render(&self) -> Option<AstNode<'_, 'a, JSXChild<'a>>> {
+        let following_span_start = self.following_span_start;
+        self.inner.render.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXCatchBody(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXElementStatement<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn element(&self) -> AstNode<'_, 'a, Expression<'a>> {
+        let following_span_start = 0;
+        AstNode {
+            inner: &self.inner.element,
+            parent: AstNodes::TSRXElementStatement(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn terminated(&self) -> bool {
+        self.inner.terminated
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXDynamicName<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn expression(&self) -> AstNode<'_, 'a, Expression<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: &self.inner.expression,
+            parent: AstNodes::TSRXDynamicName(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXShorthandAttribute<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn name(&self) -> Str<'a> {
+        self.inner.name
+    }
+
+    #[inline]
+    pub fn argument(&self) -> AstNode<'_, 'a, IdentifierReference<'a>> {
+        let following_span_start = self.following_span_start;
+        AstNode {
+            inner: &self.inner.argument,
+            parent: AstNodes::TSRXShorthandAttribute(self),
+            following_span_start,
+        }
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXRawText<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn value(&self) -> Str<'a> {
+        self.inner.value
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXTemplateComment<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn value(&self) -> Str<'a> {
+        self.inner.value
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXStyleElement<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn opening_element(&self) -> AstNode<'_, 'a, JSXOpeningElement<'a>> {
+        let following_span_start = self
+            .inner
+            .content
+            .as_deref()
+            .map(|n| n.span().start)
+            .or_else(|| self.inner.closing_element.as_deref().map(|n| n.span().start))
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        AstNode {
+            inner: self.inner.opening_element.as_ref(),
+            parent: AstNodes::TSRXStyleElement(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn content(&self) -> Option<AstNode<'_, 'a, TSRXRawText<'a>>> {
+        let following_span_start = self
+            .inner
+            .closing_element
+            .as_deref()
+            .map(|n| n.span().start)
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        self.inner.content.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXStyleElement(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn closing_element(&self) -> Option<AstNode<'_, 'a, JSXClosingElement<'a>>> {
+        let following_span_start = self.following_span_start;
+        self.inner.closing_element.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXStyleElement(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXScriptElement<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn opening_element(&self) -> AstNode<'_, 'a, JSXOpeningElement<'a>> {
+        let following_span_start = self
+            .inner
+            .content
+            .as_deref()
+            .map(|n| n.span().start)
+            .or_else(|| self.inner.closing_element.as_deref().map(|n| n.span().start))
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        AstNode {
+            inner: self.inner.opening_element.as_ref(),
+            parent: AstNodes::TSRXScriptElement(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn content(&self) -> Option<AstNode<'_, 'a, TSRXRawText<'a>>> {
+        let following_span_start = self
+            .inner
+            .closing_element
+            .as_deref()
+            .map(|n| n.span().start)
+            .or(Some(self.following_span_start))
+            .unwrap_or(0);
+        self.inner.content.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXScriptElement(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn closing_element(&self) -> Option<AstNode<'_, 'a, JSXClosingElement<'a>>> {
+        let following_span_start = self.following_span_start;
+        self.inner.closing_element.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXScriptElement(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXModuleDeclaration<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn id(&self) -> AstNode<'_, 'a, TSRXModuleName<'a>> {
+        let following_span_start = self.inner.body.as_ref().map_or(0, |n| n.span().start);
+        AstNode {
+            inner: &self.inner.id,
+            parent: AstNodes::TSRXModuleDeclaration(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn body(&self) -> Option<AstNode<'_, 'a, TSRXModuleBody<'a>>> {
+        let following_span_start = 0;
+        self.inner.body.as_ref().map(|inner| AstNode {
+            inner,
+            parent: AstNodes::TSRXModuleDeclaration(self),
+            following_span_start,
+        })
+    }
+
+    pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_leading_comments(self.span()).fmt(f);
+    }
+
+    pub fn format_trailing_comments(&self, f: &mut JsFormatter<'_, 'a>) {
+        format_trailing_comments(self.parent.span(), self.inner.span(), self.following_span_start)
+            .fmt(f);
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXModuleName<'a>> {
+    /// Resolves this node to its variant, which has the same parent.
+    #[inline]
+    pub fn as_kind(&self) -> AstNodeKind<'parent, 'a> {
+        let parent = self.parent;
+        let following_span_start = self.following_span_start;
+        match self.inner {
+            TSRXModuleName::BindingIdentifier(s) => {
+                AstNodeKind::BindingIdentifier(AstNode { inner: s, parent, following_span_start })
+            }
+            TSRXModuleName::StringLiteral(s) => {
+                AstNodeKind::StringLiteral(AstNode { inner: s, parent, following_span_start })
+            }
+        }
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXModuleBody<'a>> {
+    /// Resolves this node to its variant, which has the same parent.
+    #[inline]
+    pub fn as_kind(&self) -> AstNodeKind<'parent, 'a> {
+        let parent = self.parent;
+        let following_span_start = self.following_span_start;
+        match self.inner {
+            TSRXModuleBody::TSModuleBlock(s) => AstNodeKind::TSModuleBlock(AstNode {
+                inner: s.as_ref(),
+                parent,
+                following_span_start,
+            }),
+            TSRXModuleBody::TSRXModuleDeclaration(s) => {
+                AstNodeKind::TSRXModuleDeclaration(AstNode {
+                    inner: s.as_ref(),
+                    parent,
+                    following_span_start,
+                })
+            }
+        }
+    }
+}
+
+impl<'parent, 'a> AstNode<'parent, 'a, TSRXImportDeclaration<'a>> {
+    #[inline]
+    pub fn node_id(&self) -> NodeId {
+        self.inner.node_id()
+    }
+
+    #[inline]
+    pub fn specifiers(&self) -> AstNode<'_, 'a, ArenaVec<'a, ImportDeclarationSpecifier<'a>>> {
+        let following_span_start = self.inner.source.span().start;
+        AstNode {
+            inner: &self.inner.specifiers,
+            parent: AstNodes::TSRXImportDeclaration(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn source(&self) -> AstNode<'_, 'a, IdentifierReference<'a>> {
+        let following_span_start = self.inner.with_clause.as_deref().map_or(0, |n| n.span().start);
+        AstNode {
+            inner: &self.inner.source,
+            parent: AstNodes::TSRXImportDeclaration(self),
+            following_span_start,
+        }
+    }
+
+    #[inline]
+    pub fn with_clause(&self) -> Option<AstNode<'_, 'a, WithClause<'a>>> {
+        let following_span_start = 0;
+        self.inner.with_clause.as_ref().map(|inner| AstNode {
+            inner: inner.as_ref(),
+            parent: AstNodes::TSRXImportDeclaration(self),
+            following_span_start,
+        })
+    }
+
+    #[inline]
+    pub fn import_kind(&self) -> ImportOrExportKind {
+        self.inner.import_kind
     }
 
     pub fn format_leading_comments(&self, f: &mut JsFormatter<'_, 'a>) {

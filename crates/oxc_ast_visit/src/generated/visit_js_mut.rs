@@ -936,6 +936,161 @@ pub trait VisitJsMut<'a>: Sized {
     }
 
     #[inline]
+    fn visit_tsrx_for_expression(&mut self, it: &mut TSRXForExpression<'a>) {
+        walk_tsrx_for_expression(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_for_iteration(&mut self, it: &mut TSRXForIteration<'a>) {
+        walk_tsrx_for_iteration(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_render_block(&mut self, it: &mut TSRXRenderBlock<'a>) {
+        walk_tsrx_render_block(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_expression(&mut self, it: &mut TSRXExpression<'a>) {
+        walk_tsrx_expression(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_code_block(&mut self, it: &mut TSRXCodeBlock<'a>) {
+        walk_tsrx_code_block(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_function_body(&mut self, it: &mut TSRXFunctionBody<'a>) {
+        walk_tsrx_function_body(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_empty_clause(&mut self, it: &mut TSRXEmptyClause<'a>) {
+        walk_tsrx_empty_clause(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_if_expression(&mut self, it: &mut TSRXIfExpression<'a>) {
+        walk_tsrx_if_expression(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_else_clause(&mut self, it: &mut TSRXElseClause<'a>) {
+        walk_tsrx_else_clause(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_if_alternate(&mut self, it: &mut TSRXIfAlternate<'a>) {
+        walk_tsrx_if_alternate(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_switch_expression(&mut self, it: &mut TSRXSwitchExpression<'a>) {
+        walk_tsrx_switch_expression(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_switch_case(&mut self, it: &mut TSRXSwitchCase<'a>) {
+        walk_tsrx_switch_case(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_case_block(&mut self, it: &mut TSRXCaseBlock<'a>) {
+        walk_tsrx_case_block(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_switch_item(&mut self, it: &mut TSRXSwitchItem<'a>) {
+        walk_tsrx_switch_item(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_try_expression(&mut self, it: &mut TSRXTryExpression<'a>) {
+        walk_tsrx_try_expression(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_pending_clause(&mut self, it: &mut TSRXPendingClause<'a>) {
+        walk_tsrx_pending_clause(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_catch_clause(&mut self, it: &mut TSRXCatchClause<'a>) {
+        walk_tsrx_catch_clause(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_case_setup(&mut self, it: &mut TSRXCaseSetup<'a>) {
+        walk_tsrx_case_setup(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_case_render(&mut self, it: &mut TSRXCaseRender<'a>) {
+        walk_tsrx_case_render(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_catch_body(&mut self, it: &mut TSRXCatchBody<'a>) {
+        walk_tsrx_catch_body(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_element_statement(&mut self, it: &mut TSRXElementStatement<'a>) {
+        walk_tsrx_element_statement(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_dynamic_name(&mut self, it: &mut TSRXDynamicName<'a>) {
+        walk_tsrx_dynamic_name(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_shorthand_attribute(&mut self, it: &mut TSRXShorthandAttribute<'a>) {
+        walk_tsrx_shorthand_attribute(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_raw_text(&mut self, it: &mut TSRXRawText<'a>) {
+        walk_tsrx_raw_text(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_template_comment(&mut self, it: &mut TSRXTemplateComment<'a>) {
+        walk_tsrx_template_comment(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_style_element(&mut self, it: &mut TSRXStyleElement<'a>) {
+        walk_tsrx_style_element(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_script_element(&mut self, it: &mut TSRXScriptElement<'a>) {
+        walk_tsrx_script_element(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_module_declaration(&mut self, it: &mut TSRXModuleDeclaration<'a>) {
+        walk_tsrx_module_declaration(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_module_name(&mut self, it: &mut TSRXModuleName<'a>) {
+        walk_tsrx_module_name(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_module_body(&mut self, it: &mut TSRXModuleBody<'a>) {
+        walk_tsrx_module_body(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_import_declaration(&mut self, it: &mut TSRXImportDeclaration<'a>) {
+        walk_tsrx_import_declaration(self, it);
+    }
+
+    #[inline]
     fn visit_span(&mut self, it: &mut Span) {
         walk_span(self, it);
     }
@@ -1063,6 +1218,16 @@ pub trait VisitJsMut<'a>: Sized {
     }
 
     #[inline]
+    fn visit_tsrx_switch_cases(&mut self, it: &mut ArenaVec<'a, TSRXSwitchCase<'a>>) {
+        walk_tsrx_switch_cases(self, it);
+    }
+
+    #[inline]
+    fn visit_tsrx_switch_items(&mut self, it: &mut ArenaVec<'a, TSRXSwitchItem<'a>>) {
+        walk_tsrx_switch_items(self, it);
+    }
+
+    #[inline]
     fn visit_spans(&mut self, it: &mut ArenaVec<'a, Span>) {
         walk_spans(self, it);
     }
@@ -1146,6 +1311,9 @@ pub mod walk_js_mut {
                 visitor.visit_ts_instantiation_expression(it)
             }
             Expression::V8IntrinsicExpression(it) => visitor.visit_v8_intrinsic_expression(it),
+            match_tsrx_expression!(Expression) => {
+                visitor.visit_tsrx_expression(it.to_tsrx_expression_mut())
+            }
             match_member_expression!(Expression) => {
                 visitor.visit_member_expression(it.to_member_expression_mut())
             }
@@ -1819,6 +1987,8 @@ pub mod walk_js_mut {
             Statement::TryStatement(it) => visitor.visit_try_statement(it),
             Statement::WhileStatement(it) => visitor.visit_while_statement(it),
             Statement::WithStatement(it) => visitor.visit_with_statement(it),
+            Statement::TSRXFunctionBody(it) => visitor.visit_tsrx_function_body(it),
+            Statement::TSRXElementStatement(it) => visitor.visit_tsrx_element_statement(it),
             match_declaration!(Statement) => visitor.visit_declaration(it.to_declaration_mut()),
             match_module_declaration!(Statement) => {
                 visitor.visit_module_declaration(it.to_module_declaration_mut())
@@ -1875,6 +2045,7 @@ pub mod walk_js_mut {
             Declaration::TSImportEqualsDeclaration(it) => {
                 visitor.visit_ts_import_equals_declaration(it)
             }
+            Declaration::TSRXModuleDeclaration(it) => visitor.visit_tsrx_module_declaration(it),
             _ => {}
         }
     }
@@ -2546,6 +2717,9 @@ pub mod walk_js_mut {
                 visitor.visit_export_from_declaration(it)
             }
             ModuleDeclaration::TSExportAssignment(it) => visitor.visit_ts_export_assignment(it),
+            ModuleDeclaration::TSRXImportDeclaration(it) => {
+                visitor.visit_tsrx_import_declaration(it)
+            }
             _ => {}
         }
     }
@@ -2943,7 +3117,6 @@ pub mod walk_js_mut {
         visitor.leave_node(kind);
     }
 
-    #[inline]
     pub fn walk_jsx_element_name<'a, V: VisitJsMut<'a>>(
         visitor: &mut V,
         it: &mut JSXElementName<'a>,
@@ -2955,6 +3128,7 @@ pub mod walk_js_mut {
             JSXElementName::NamespacedName(it) => visitor.visit_jsx_namespaced_name(it),
             JSXElementName::MemberExpression(it) => visitor.visit_jsx_member_expression(it),
             JSXElementName::ThisExpression(it) => visitor.visit_this_expression(it),
+            JSXElementName::Dynamic(it) => visitor.visit_tsrx_dynamic_name(it),
         }
     }
 
@@ -3042,6 +3216,7 @@ pub mod walk_js_mut {
         match it {
             JSXAttributeItem::Attribute(it) => visitor.visit_jsx_attribute(it),
             JSXAttributeItem::SpreadAttribute(it) => visitor.visit_jsx_spread_attribute(it),
+            JSXAttributeItem::ShorthandAttribute(it) => visitor.visit_tsrx_shorthand_attribute(it),
         }
     }
 
@@ -3081,7 +3256,6 @@ pub mod walk_js_mut {
         }
     }
 
-    #[inline]
     pub fn walk_jsx_attribute_value<'a, V: VisitJsMut<'a>>(
         visitor: &mut V,
         it: &mut JSXAttributeValue<'a>,
@@ -3094,6 +3268,8 @@ pub mod walk_js_mut {
             }
             JSXAttributeValue::Element(it) => visitor.visit_jsx_element(it),
             JSXAttributeValue::Fragment(it) => visitor.visit_jsx_fragment(it),
+            JSXAttributeValue::Style(it) => visitor.visit_tsrx_style_element(it),
+            JSXAttributeValue::Script(it) => visitor.visit_tsrx_script_element(it),
         }
     }
 
@@ -3105,7 +3281,6 @@ pub mod walk_js_mut {
         visitor.leave_node(kind);
     }
 
-    #[inline]
     pub fn walk_jsx_child<'a, V: VisitJsMut<'a>>(visitor: &mut V, it: &mut JSXChild<'a>) {
         // No `AstType` for this type
         match it {
@@ -3114,6 +3289,10 @@ pub mod walk_js_mut {
             JSXChild::Fragment(it) => visitor.visit_jsx_fragment(it),
             JSXChild::ExpressionContainer(it) => visitor.visit_jsx_expression_container(it),
             JSXChild::Spread(it) => visitor.visit_jsx_spread_child(it),
+            JSXChild::TemplateComment(it) => visitor.visit_tsrx_template_comment(it),
+            match_tsrx_expression!(JSXChild) => {
+                visitor.visit_tsrx_expression(it.to_tsrx_expression_mut())
+            }
         }
     }
 
@@ -3427,6 +3606,448 @@ pub mod walk_js_mut {
     }
 
     #[inline]
+    pub fn walk_tsrx_for_expression<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXForExpression<'a>,
+    ) {
+        let kind = AstType::TSRXForExpression;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_tsrx_for_iteration(&mut it.iteration);
+        if let Some(empty) = &mut it.empty {
+            visitor.visit_tsrx_empty_clause(empty);
+        }
+        visitor.leave_node(kind);
+    }
+
+    pub fn walk_tsrx_for_iteration<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXForIteration<'a>,
+    ) {
+        let kind = AstType::TSRXForIteration;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_expression(&mut it.iterable);
+        visitor.enter_scope(ScopeFlags::empty(), &it.scope_id);
+        visitor.visit_variable_declaration(&mut it.binding);
+        if let Some(index) = &mut it.index {
+            visitor.visit_binding_identifier(index);
+        }
+        if let Some(key) = &mut it.key {
+            visitor.visit_expression(key);
+        }
+        visitor.visit_tsrx_render_block(&mut it.body);
+        visitor.leave_scope();
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_render_block<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXRenderBlock<'a>,
+    ) {
+        let kind = AstType::TSRXRenderBlock;
+        visitor.enter_node(kind);
+        visitor.enter_scope(ScopeFlags::empty(), &it.scope_id);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_statements(&mut it.setup);
+        if let Some(render) = &mut it.render {
+            visitor.visit_jsx_child(render);
+        }
+        visitor.leave_scope();
+        visitor.leave_node(kind);
+    }
+
+    pub fn walk_tsrx_expression<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXExpression<'a>,
+    ) {
+        // No `AstType` for this type
+        match it {
+            TSRXExpression::CodeBlock(it) => visitor.visit_tsrx_code_block(it),
+            TSRXExpression::If(it) => visitor.visit_tsrx_if_expression(it),
+            TSRXExpression::For(it) => visitor.visit_tsrx_for_expression(it),
+            TSRXExpression::Switch(it) => visitor.visit_tsrx_switch_expression(it),
+            TSRXExpression::Try(it) => visitor.visit_tsrx_try_expression(it),
+            TSRXExpression::Style(it) => visitor.visit_tsrx_style_element(it),
+            TSRXExpression::Script(it) => visitor.visit_tsrx_script_element(it),
+        }
+    }
+
+    #[inline]
+    pub fn walk_tsrx_code_block<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXCodeBlock<'a>,
+    ) {
+        let kind = AstType::TSRXCodeBlock;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_tsrx_render_block(&mut it.body);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_function_body<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXFunctionBody<'a>,
+    ) {
+        let kind = AstType::TSRXFunctionBody;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_directives(&mut it.directives);
+        visitor.visit_statements(&mut it.setup);
+        if let Some(render) = &mut it.render {
+            visitor.visit_jsx_child(render);
+        }
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_empty_clause<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXEmptyClause<'a>,
+    ) {
+        let kind = AstType::TSRXEmptyClause;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_tsrx_render_block(&mut it.body);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_if_expression<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXIfExpression<'a>,
+    ) {
+        let kind = AstType::TSRXIfExpression;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_expression(&mut it.test);
+        visitor.visit_tsrx_render_block(&mut it.consequent);
+        if let Some(alternate) = &mut it.alternate {
+            visitor.visit_tsrx_else_clause(alternate);
+        }
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_else_clause<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXElseClause<'a>,
+    ) {
+        let kind = AstType::TSRXElseClause;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_tsrx_if_alternate(&mut it.body);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_if_alternate<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXIfAlternate<'a>,
+    ) {
+        // No `AstType` for this type
+        match it {
+            TSRXIfAlternate::Block(it) => visitor.visit_tsrx_render_block(it),
+            TSRXIfAlternate::If(it) => visitor.visit_tsrx_if_expression(it),
+        }
+    }
+
+    #[inline]
+    pub fn walk_tsrx_switch_expression<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXSwitchExpression<'a>,
+    ) {
+        let kind = AstType::TSRXSwitchExpression;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_expression(&mut it.discriminant);
+        visitor.enter_scope(ScopeFlags::empty(), &it.scope_id);
+        visitor.visit_tsrx_switch_cases(&mut it.cases);
+        visitor.leave_scope();
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_switch_case<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXSwitchCase<'a>,
+    ) {
+        let kind = AstType::TSRXSwitchCase;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        if let Some(test) = &mut it.test {
+            visitor.visit_expression(test);
+        }
+        visitor.visit_tsrx_case_block(&mut it.body);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_case_block<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXCaseBlock<'a>,
+    ) {
+        let kind = AstType::TSRXCaseBlock;
+        visitor.enter_node(kind);
+        visitor.enter_scope(ScopeFlags::empty(), &it.scope_id);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_tsrx_switch_items(&mut it.items);
+        visitor.leave_scope();
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_switch_item<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXSwitchItem<'a>,
+    ) {
+        // No `AstType` for this type
+        match it {
+            TSRXSwitchItem::Setup(it) => visitor.visit_tsrx_case_setup(it),
+            TSRXSwitchItem::Render(it) => visitor.visit_tsrx_case_render(it),
+        }
+    }
+
+    #[inline]
+    pub fn walk_tsrx_try_expression<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXTryExpression<'a>,
+    ) {
+        let kind = AstType::TSRXTryExpression;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_tsrx_render_block(&mut it.block);
+        if let Some(pending) = &mut it.pending {
+            visitor.visit_tsrx_pending_clause(pending);
+        }
+        if let Some(handler) = &mut it.handler {
+            visitor.visit_tsrx_catch_clause(handler);
+        }
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_pending_clause<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXPendingClause<'a>,
+    ) {
+        let kind = AstType::TSRXPendingClause;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_tsrx_render_block(&mut it.body);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_catch_clause<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXCatchClause<'a>,
+    ) {
+        let kind = AstType::TSRXCatchClause;
+        visitor.enter_node(kind);
+        visitor.enter_scope(ScopeFlags::CatchClause, &it.scope_id);
+        visitor.visit_span(&mut it.span);
+        if let Some(param) = &mut it.param {
+            visitor.visit_catch_parameter(param);
+        }
+        if let Some(reset_param) = &mut it.reset_param {
+            visitor.visit_catch_parameter(reset_param);
+        }
+        visitor.visit_tsrx_catch_body(&mut it.body);
+        visitor.leave_scope();
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_case_setup<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXCaseSetup<'a>,
+    ) {
+        let kind = AstType::TSRXCaseSetup;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_statement(&mut it.statement);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_case_render<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXCaseRender<'a>,
+    ) {
+        let kind = AstType::TSRXCaseRender;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_jsx_child(&mut it.child);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_catch_body<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXCatchBody<'a>,
+    ) {
+        let kind = AstType::TSRXCatchBody;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_statements(&mut it.setup);
+        if let Some(render) = &mut it.render {
+            visitor.visit_jsx_child(render);
+        }
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_element_statement<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXElementStatement<'a>,
+    ) {
+        let kind = AstType::TSRXElementStatement;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_expression(&mut it.element);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_dynamic_name<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXDynamicName<'a>,
+    ) {
+        let kind = AstType::TSRXDynamicName;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_expression(&mut it.expression);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_shorthand_attribute<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXShorthandAttribute<'a>,
+    ) {
+        let kind = AstType::TSRXShorthandAttribute;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_identifier_reference(&mut it.argument);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_raw_text<'a, V: VisitJsMut<'a>>(visitor: &mut V, it: &mut TSRXRawText<'a>) {
+        let kind = AstType::TSRXRawText;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_template_comment<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXTemplateComment<'a>,
+    ) {
+        let kind = AstType::TSRXTemplateComment;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_style_element<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXStyleElement<'a>,
+    ) {
+        let kind = AstType::TSRXStyleElement;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_jsx_opening_element(&mut it.opening_element);
+        if let Some(content) = &mut it.content {
+            visitor.visit_tsrx_raw_text(content);
+        }
+        if let Some(closing_element) = &mut it.closing_element {
+            visitor.visit_jsx_closing_element(closing_element);
+        }
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_script_element<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXScriptElement<'a>,
+    ) {
+        let kind = AstType::TSRXScriptElement;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_jsx_opening_element(&mut it.opening_element);
+        if let Some(content) = &mut it.content {
+            visitor.visit_tsrx_raw_text(content);
+        }
+        if let Some(closing_element) = &mut it.closing_element {
+            visitor.visit_jsx_closing_element(closing_element);
+        }
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_module_declaration<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXModuleDeclaration<'a>,
+    ) {
+        let kind = AstType::TSRXModuleDeclaration;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_tsrx_module_name(&mut it.id);
+        visitor.enter_scope(ScopeFlags::TsModuleBlock | ScopeFlags::StrictMode, &it.scope_id);
+        if let Some(body) = &mut it.body {
+            visitor.visit_tsrx_module_body(body);
+        }
+        visitor.leave_scope();
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
+    pub fn walk_tsrx_module_name<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXModuleName<'a>,
+    ) {
+        // No `AstType` for this type
+        match it {
+            TSRXModuleName::BindingIdentifier(it) => visitor.visit_binding_identifier(it),
+            TSRXModuleName::StringLiteral(it) => visitor.visit_string_literal(it),
+        }
+    }
+
+    #[inline]
+    pub fn walk_tsrx_module_body<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXModuleBody<'a>,
+    ) {
+        // No `AstType` for this type
+        match it {
+            TSRXModuleBody::TSModuleBlock(it) => visitor.visit_ts_module_block(it),
+            TSRXModuleBody::TSRXModuleDeclaration(it) => visitor.visit_tsrx_module_declaration(it),
+        }
+    }
+
+    #[inline]
+    pub fn walk_tsrx_import_declaration<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut TSRXImportDeclaration<'a>,
+    ) {
+        let kind = AstType::TSRXImportDeclaration;
+        visitor.enter_node(kind);
+        visitor.visit_span(&mut it.span);
+        visitor.visit_import_declaration_specifiers(&mut it.specifiers);
+        visitor.visit_identifier_reference(&mut it.source);
+        if let Some(with_clause) = &mut it.with_clause {
+            visitor.visit_with_clause(with_clause);
+        }
+        visitor.leave_node(kind);
+    }
+
+    #[inline]
     pub fn walk_span<'a, V: VisitJsMut<'a>>(visitor: &mut V, it: &mut Span) {
         // No `AstType` for this type
     }
@@ -3655,6 +4276,26 @@ pub mod walk_js_mut {
     ) {
         for el in it {
             visitor.visit_ts_enum_member(el);
+        }
+    }
+
+    #[inline]
+    pub fn walk_tsrx_switch_cases<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut ArenaVec<'a, TSRXSwitchCase<'a>>,
+    ) {
+        for el in it {
+            visitor.visit_tsrx_switch_case(el);
+        }
+    }
+
+    #[inline]
+    pub fn walk_tsrx_switch_items<'a, V: VisitJsMut<'a>>(
+        visitor: &mut V,
+        it: &mut ArenaVec<'a, TSRXSwitchItem<'a>>,
+    ) {
+        for el in it {
+            visitor.visit_tsrx_switch_item(el);
         }
     }
 

@@ -21,14 +21,15 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let start = self.cur_start();
         let opening_span = self.cur_token().span();
         self.advance(Kind::LCurly);
-        let (object_expression_properties, comma_start) = self.context_add(Context::In, |p| {
-            p.parse_delimited_list(
-                Kind::RCurly,
-                Kind::Comma,
-                opening_span,
-                Self::parse_object_expression_property,
-            )
-        });
+        let (object_expression_properties, comma_start) =
+            self.context_add(Context::In | Context::TSRXBracketed, |p| {
+                p.parse_delimited_list(
+                    Kind::RCurly,
+                    Kind::Comma,
+                    opening_span,
+                    Self::parse_object_expression_property,
+                )
+            });
         if let Some(comma_start) = comma_start
             && matches!(
                 object_expression_properties.last(),
@@ -220,7 +221,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     pub(crate) fn parse_computed_property_name(&mut self) -> Expression<'a> {
         self.bump_any(); // advance `[`
 
-        let expression = self.context_add(Context::In, Self::parse_assignment_expression_or_higher);
+        let expression = self.context_add(
+            Context::In | Context::TSRXBracketed,
+            Self::parse_assignment_expression_or_higher,
+        );
 
         self.expect(Kind::RBrack);
         expression

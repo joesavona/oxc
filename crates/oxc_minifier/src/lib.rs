@@ -124,6 +124,11 @@ pub struct MinifierReturn {
     pub iterations: u8,
 }
 
+/// Optimizes ordinary JavaScript after syntax lowering.
+///
+/// In TSRX mode all passes preserve the authored tree. Lower templates and
+/// split lexical modules first so optimizations can see the actual callbacks,
+/// effects and exports of each generated file.
 pub struct Minifier {
     options: MinifierOptions,
 }

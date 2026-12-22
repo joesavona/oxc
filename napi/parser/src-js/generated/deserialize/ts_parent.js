@@ -160,6 +160,20 @@ function deserializeExpression(pos) {
       return deserializeTSInstantiationExpression(pos);
     case 40:
       return deserializeV8IntrinsicExpression(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     case 48:
       return deserializeComputedMemberExpression(pos);
     case 49:
@@ -332,6 +346,20 @@ function deserializeArrayExpressionElement(pos) {
       return deserializeTSInstantiationExpression(pos);
     case 40:
       return deserializeV8IntrinsicExpression(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     case 48:
       return deserializeComputedMemberExpression(pos);
     case 49:
@@ -521,6 +549,20 @@ function deserializePropertyKey(pos) {
       return deserializeTSInstantiationExpression(pos);
     case 40:
       return deserializeV8IntrinsicExpression(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     case 48:
       return deserializeComputedMemberExpression(pos);
     case 49:
@@ -864,6 +906,20 @@ function deserializeArgument(pos) {
       return deserializeTSInstantiationExpression(pos);
     case 40:
       return deserializeV8IntrinsicExpression(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     case 48:
       return deserializeComputedMemberExpression(pos);
     case 49:
@@ -1402,6 +1458,10 @@ function deserializeStatement(pos) {
       return deserializeWhileStatement(pos);
     case 17:
       return deserializeWithStatement(pos);
+    case 18:
+      return deserializeTSRXFunctionBody(pos);
+    case 19:
+      return deserializeTSRXElementStatement(pos);
     case 32:
       return deserializeVariableDeclaration(pos);
     case 33:
@@ -1422,6 +1482,8 @@ function deserializeStatement(pos) {
       return deserializeTSGlobalDeclaration(pos);
     case 41:
       return deserializeTSImportEqualsDeclaration(pos);
+    case 42:
+      return deserializeTSRXModuleDeclaration(pos);
     case 64:
       return deserializeImportDeclaration(pos);
     case 65:
@@ -1438,6 +1500,8 @@ function deserializeStatement(pos) {
       return deserializeTSExportAssignment(pos);
     case 71:
       return deserializeTSNamespaceExportDeclaration(pos);
+    case 72:
+      return deserializeTSRXImportDeclaration(pos);
     default:
       throw Error(`Unexpected discriminant ${tag} for Statement`);
   }
@@ -1506,6 +1570,8 @@ function deserializeDeclaration(pos) {
       return deserializeTSGlobalDeclaration(pos);
     case 41:
       return deserializeTSImportEqualsDeclaration(pos);
+    case 42:
+      return deserializeTSRXModuleDeclaration(pos);
     default:
       throw Error(`Unexpected discriminant ${tag} for Declaration`);
   }
@@ -1752,6 +1818,20 @@ function deserializeForStatementInit(pos) {
       return deserializeTSInstantiationExpression(pos);
     case 40:
       return deserializeV8IntrinsicExpression(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     case 48:
       return deserializeComputedMemberExpression(pos);
     case 49:
@@ -2431,6 +2511,20 @@ function deserializeArrowFunctionBody(pos) {
       return deserializeTSInstantiationExpression(pos);
     case 40:
       return deserializeV8IntrinsicExpression(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     case 48:
       return deserializeComputedMemberExpression(pos);
     case 49:
@@ -3055,6 +3149,20 @@ function deserializeExportDefaultDeclarationKind(pos) {
       return deserializeTSInstantiationExpression(pos);
     case 40:
       return deserializeV8IntrinsicExpression(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     case 48:
       return deserializeComputedMemberExpression(pos);
     case 49:
@@ -3347,6 +3455,8 @@ function deserializeJSXElementName(pos) {
         end: thisExpr.end,
         parent,
       };
+    case 5:
+      return deserializeTSRXDynamicName(int32[(pos >> 2) + 2]);
     default:
       throw Error(`Unexpected discriminant ${uint8[pos]} for JSXElementName`);
   }
@@ -3511,6 +3621,20 @@ function deserializeJSXExpression(pos) {
       return deserializeTSInstantiationExpression(pos);
     case 40:
       return deserializeV8IntrinsicExpression(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     case 48:
       return deserializeComputedMemberExpression(pos);
     case 49:
@@ -3541,6 +3665,8 @@ function deserializeJSXAttributeItem(pos) {
       return deserializeJSXAttribute(pos);
     case 1:
       return deserializeJSXSpreadAttribute(pos);
+    case 2:
+      return deserializeTSRXShorthandAttribute(pos);
     default:
       throw Error(`Unexpected discriminant ${tag} for JSXAttributeItem`);
   }
@@ -3601,6 +3727,10 @@ function deserializeJSXAttributeValue(pos) {
       return deserializeJSXElement(pos);
     case 3:
       return deserializeJSXFragment(pos);
+    case 4:
+      return deserializeTSRXStyleElement(pos);
+    case 5:
+      return deserializeTSRXScriptElement(pos);
     default:
       throw Error(`Unexpected discriminant ${tag} for JSXAttributeValue`);
   }
@@ -3630,6 +3760,22 @@ function deserializeJSXChild(pos) {
       return deserializeJSXExpressionContainer(pos);
     case 4:
       return deserializeJSXSpreadChild(pos);
+    case 6:
+      return deserializeTSRXTemplateComment(pos);
+    case 41:
+      return deserializeTSRXCodeBlock(pos);
+    case 42:
+      return deserializeTSRXIfExpression(pos);
+    case 43:
+      return deserializeTSRXForExpression(pos);
+    case 44:
+      return deserializeTSRXSwitchExpression(pos);
+    case 45:
+      return deserializeTSRXTryExpression(pos);
+    case 46:
+      return deserializeTSRXStyleElement(pos);
+    case 47:
+      return deserializeTSRXScriptElement(pos);
     default:
       throw Error(`Unexpected discriminant ${tag} for JSXChild`);
   }
@@ -5338,6 +5484,471 @@ function deserializeComment(pos) {
   };
 }
 
+function deserializeTSRXForExpression(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXForExpression",
+      iteration: null,
+      empty: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.iteration = deserializeTSRXForIteration(int32[(pos >> 2) + 4]);
+  node.empty = deserializeOptionBoxTSRXEmptyClause(pos + 24);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXForIteration(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXForIteration",
+      await: uint8[pos + 96] === 1,
+      iterable: null,
+      binding: null,
+      index: null,
+      key: null,
+      body: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.iterable = deserializeExpression(pos + 16);
+  node.binding = deserializeVariableDeclaration(int32[(pos >> 2) + 8]);
+  node.index = deserializeOptionBindingIdentifier(pos + 40);
+  node.key = deserializeOptionExpression(pos + 72);
+  node.body = deserializeTSRXRenderBlock(int32[(pos >> 2) + 22]);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXRenderBlock(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXRenderBlock",
+      setup: null,
+      render: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.setup = deserializeVecStatement(pos + 16);
+  node.render = deserializeOptionJSXChild(pos + 40);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXCodeBlock(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXCodeBlock",
+      body: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.body = deserializeTSRXRenderBlock(int32[(pos >> 2) + 4]);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXFunctionBody(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXFunctionBody",
+      directives: null,
+      setup: null,
+      render: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.directives = deserializeVecDirective(pos + 16);
+  node.setup = deserializeVecStatement(pos + 40);
+  node.render = deserializeOptionJSXChild(pos + 64);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXEmptyClause(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXEmptyClause",
+      body: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.body = deserializeTSRXRenderBlock(int32[(pos >> 2) + 4]);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXIfExpression(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXIfExpression",
+      test: null,
+      consequent: null,
+      alternate: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.test = deserializeExpression(pos + 16);
+  node.consequent = deserializeTSRXRenderBlock(int32[(pos >> 2) + 8]);
+  node.alternate = deserializeOptionBoxTSRXElseClause(pos + 40);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXElseClause(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXElseClause",
+      body: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.body = deserializeTSRXIfAlternate(pos + 16);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXIfAlternate(pos) {
+  let tag = uint8[pos];
+  pos = int32[(pos >> 2) + 2];
+  switch (tag) {
+    case 0:
+      return deserializeTSRXRenderBlock(pos);
+    case 1:
+      return deserializeTSRXIfExpression(pos);
+    default:
+      throw Error(`Unexpected discriminant ${tag} for TSRXIfAlternate`);
+  }
+}
+
+function deserializeTSRXSwitchExpression(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXSwitchExpression",
+      discriminant: null,
+      cases: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.discriminant = deserializeExpression(pos + 16);
+  node.cases = deserializeVecTSRXSwitchCase(pos + 32);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXSwitchCase(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXSwitchCase",
+      test: null,
+      body: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.test = deserializeOptionExpression(pos + 16);
+  node.body = deserializeTSRXCaseBlock(int32[(pos >> 2) + 8]);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXCaseBlock(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXCaseBlock",
+      items: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.items = deserializeVecTSRXSwitchItem(pos + 16);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXSwitchItem(pos) {
+  let tag = uint8[pos];
+  pos = int32[(pos >> 2) + 2];
+  switch (tag) {
+    case 0:
+      return deserializeTSRXCaseSetup(pos);
+    case 1:
+      return deserializeTSRXCaseRender(pos);
+    default:
+      throw Error(`Unexpected discriminant ${tag} for TSRXSwitchItem`);
+  }
+}
+
+function deserializeTSRXTryExpression(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXTryExpression",
+      block: null,
+      pending: null,
+      handler: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.block = deserializeTSRXRenderBlock(int32[(pos >> 2) + 4]);
+  node.pending = deserializeOptionBoxTSRXPendingClause(pos + 24);
+  node.handler = deserializeOptionBoxTSRXCatchClause(pos + 32);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXPendingClause(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXPendingClause",
+      body: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.body = deserializeTSRXRenderBlock(int32[(pos >> 2) + 4]);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXCatchClause(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXCatchClause",
+      param: null,
+      resetParam: null,
+      body: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.param = deserializeOptionCatchParameter(pos + 16);
+  node.resetParam = deserializeOptionCatchParameter(pos + 56);
+  node.body = deserializeTSRXCatchBody(int32[(pos >> 2) + 24]);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXCaseSetup(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXCaseSetup",
+      statement: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.statement = deserializeStatement(pos + 16);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXCaseRender(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXCaseRender",
+      child: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.child = deserializeJSXChild(pos + 16);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXCatchBody(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXCatchBody",
+      setup: null,
+      render: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.setup = deserializeVecStatement(pos + 16);
+  node.render = deserializeOptionJSXChild(pos + 40);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXElementStatement(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXElementStatement",
+      element: null,
+      terminated: uint8[pos + 12] === 1,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.element = deserializeExpression(pos + 16);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXDynamicName(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXDynamicName",
+      expression: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.expression = deserializeExpression(pos + 16);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXShorthandAttribute(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXShorthandAttribute",
+      name: deserializeStr(pos + 16),
+      argument: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.argument = deserializeIdentifierReference(pos + 32);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXRawText(pos) {
+  return {
+    type: "TSRXRawText",
+    value: deserializeStr(pos + 16),
+    start: int32[pos >> 2],
+    end: int32[(pos >> 2) + 1],
+    parent,
+  };
+}
+
+function deserializeTSRXTemplateComment(pos) {
+  return {
+    type: "TSRXTemplateComment",
+    value: deserializeStr(pos + 16),
+    start: int32[pos >> 2],
+    end: int32[(pos >> 2) + 1],
+    parent,
+  };
+}
+
+function deserializeTSRXStyleElement(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXStyleElement",
+      openingElement: null,
+      content: null,
+      closingElement: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    }),
+    closingElement = deserializeOptionBoxJSXClosingElement(pos + 32),
+    openingElement = deserializeJSXOpeningElement(int32[(pos >> 2) + 4]);
+  closingElement === null && (openingElement.selfClosing = true);
+  node.openingElement = openingElement;
+  node.content = deserializeOptionBoxTSRXRawText(pos + 24);
+  node.closingElement = closingElement;
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXScriptElement(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXScriptElement",
+      openingElement: null,
+      content: null,
+      closingElement: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    }),
+    closingElement = deserializeOptionBoxJSXClosingElement(pos + 32),
+    openingElement = deserializeJSXOpeningElement(int32[(pos >> 2) + 4]);
+  closingElement === null && (openingElement.selfClosing = true);
+  node.openingElement = openingElement;
+  node.content = deserializeOptionBoxTSRXRawText(pos + 24);
+  node.closingElement = closingElement;
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXModuleDeclaration(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXModuleDeclaration",
+      id: null,
+      body: null,
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    });
+  node.id = deserializeTSRXModuleName(pos + 16);
+  node.body = deserializeOptionTSRXModuleBody(pos + 72);
+  parent = previousParent;
+  return node;
+}
+
+function deserializeTSRXModuleName(pos) {
+  switch (uint8[pos]) {
+    case 0:
+      return deserializeBindingIdentifier(pos + 8);
+    case 1:
+      return deserializeStringLiteral(pos + 8);
+    default:
+      throw Error(`Unexpected discriminant ${uint8[pos]} for TSRXModuleName`);
+  }
+}
+
+function deserializeTSRXModuleBody(pos) {
+  let tag = uint8[pos];
+  pos = int32[(pos >> 2) + 2];
+  switch (tag) {
+    case 0:
+      return deserializeTSModuleBlock(pos);
+    case 1:
+      return deserializeTSRXModuleDeclaration(pos);
+    default:
+      throw Error(`Unexpected discriminant ${tag} for TSRXModuleBody`);
+  }
+}
+
+function deserializeTSRXImportDeclaration(pos) {
+  let previousParent = parent,
+    node = (parent = {
+      type: "TSRXImportDeclaration",
+      specifiers: null,
+      source: null,
+      attributes: null,
+      importKind: deserializeImportOrExportKind(pos + 12),
+      start: int32[pos >> 2],
+      end: int32[(pos >> 2) + 1],
+      parent,
+    }),
+    withClause = deserializeOptionBoxWithClause(pos + 72);
+  node.specifiers = deserializeVecImportDeclarationSpecifier(pos + 16);
+  node.source = deserializeIdentifierReference(pos + 40);
+  node.attributes = withClause === null ? null : withClause.attributes;
+  parent = previousParent;
+  return node;
+}
+
 function deserializeModuleKind(pos) {
   switch (uint8[pos]) {
     case 0:
@@ -6346,6 +6957,70 @@ function deserializeOptionTSImportTypeQualifier(pos) {
 
 function deserializeOptionTSMappedTypeModifierOperator(pos) {
   return uint8[pos] === 255 ? null : deserializeTSMappedTypeModifierOperator(pos);
+}
+
+function deserializeOptionBoxTSRXEmptyClause(pos) {
+  return int32[pos >> 2] === 0 && int32[(pos >> 2) + 1] === 0
+    ? null
+    : deserializeTSRXEmptyClause(int32[pos >> 2]);
+}
+
+function deserializeOptionJSXChild(pos) {
+  return uint8[pos] === 255 ? null : deserializeJSXChild(pos);
+}
+
+function deserializeOptionBoxTSRXElseClause(pos) {
+  return int32[pos >> 2] === 0 && int32[(pos >> 2) + 1] === 0
+    ? null
+    : deserializeTSRXElseClause(int32[pos >> 2]);
+}
+
+function deserializeVecTSRXSwitchCase(pos) {
+  let pos32 = pos >> 2,
+    len = int32[pos32 + 2];
+  if (len === 0) return [];
+  pos = int32[pos32];
+  let arr = Array(len);
+  for (let i = 0; i < len; i++) {
+    arr[i] = deserializeTSRXSwitchCase(pos);
+    pos += 40;
+  }
+  return arr;
+}
+
+function deserializeVecTSRXSwitchItem(pos) {
+  let pos32 = pos >> 2,
+    len = int32[pos32 + 2];
+  if (len === 0) return [];
+  pos = int32[pos32];
+  let arr = Array(len);
+  for (let i = 0; i < len; i++) {
+    arr[i] = deserializeTSRXSwitchItem(pos);
+    pos += 16;
+  }
+  return arr;
+}
+
+function deserializeOptionBoxTSRXPendingClause(pos) {
+  return int32[pos >> 2] === 0 && int32[(pos >> 2) + 1] === 0
+    ? null
+    : deserializeTSRXPendingClause(int32[pos >> 2]);
+}
+
+function deserializeOptionBoxTSRXCatchClause(pos) {
+  return int32[pos >> 2] === 0 && int32[(pos >> 2) + 1] === 0
+    ? null
+    : deserializeTSRXCatchClause(int32[pos >> 2]);
+}
+
+function deserializeOptionBoxTSRXRawText(pos) {
+  return int32[pos >> 2] === 0 && int32[(pos >> 2) + 1] === 0
+    ? null
+    : deserializeTSRXRawText(int32[pos >> 2]);
+}
+
+function deserializeOptionTSRXModuleBody(pos) {
+  return uint8[pos] === 2 ? null : deserializeTSRXModuleBody(pos);
 }
 
 function deserializeOptionNameSpan(pos) {

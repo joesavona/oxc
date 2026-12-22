@@ -1221,6 +1221,7 @@ impl<'a> Declaration<'a> {
             Self::VariableDeclaration(decl) => decl.is_typescript_syntax(),
             Self::FunctionDeclaration(func) => func.is_typescript_syntax(),
             Self::ClassDeclaration(class) => class.is_typescript_syntax(),
+            Self::TSRXModuleDeclaration(_) => false,
             _ => true,
         }
     }
@@ -1243,6 +1244,7 @@ impl<'a> Declaration<'a> {
             Declaration::TSEnumDeclaration(decl) => Some(&decl.id),
             Declaration::TSImportEqualsDeclaration(decl) => Some(&decl.id),
             Declaration::TSNamespaceDeclaration(decl) => Some(&decl.id),
+            Declaration::TSRXModuleDeclaration(decl) => decl.id.binding(),
             Declaration::TSExternalModuleDeclaration(_)
             | Declaration::TSGlobalDeclaration(_)
             | Declaration::VariableDeclaration(_) => None,
@@ -1261,7 +1263,9 @@ impl<'a> Declaration<'a> {
             Declaration::TSNamespaceDeclaration(decl) => decl.declare,
             Declaration::TSGlobalDeclaration(decl) => decl.declare,
             Declaration::TSInterfaceDeclaration(decl) => decl.declare,
-            Declaration::TSImportEqualsDeclaration(_) => false,
+            Declaration::TSImportEqualsDeclaration(_) | Declaration::TSRXModuleDeclaration(_) => {
+                false
+            }
         }
     }
 
@@ -1697,7 +1701,10 @@ impl FunctionBody<'_> {
 
     /// `true` if this function body contains a `"use strict"` directive.
     pub fn has_use_strict_directive(&self) -> bool {
-        self.directives.iter().any(Directive::is_use_strict)
+        self.as_tsrx_function_body()
+            .map_or(&self.directives, |b| &b.directives)
+            .iter()
+            .any(Directive::is_use_strict)
     }
 }
 
@@ -2049,6 +2056,7 @@ impl<'a> ModuleDeclaration<'a> {
     pub fn is_typescript_syntax(&self) -> bool {
         match self {
             ModuleDeclaration::ImportDeclaration(_) => false,
+            ModuleDeclaration::TSRXImportDeclaration(decl) => decl.import_kind.is_type(),
             ModuleDeclaration::ExportDefaultDeclaration(decl) => decl.is_typescript_syntax(),
             ModuleDeclaration::ExportDeclaration(decl) => decl.is_typescript_syntax(),
             ModuleDeclaration::ExportNamedDeclaration(decl) => decl.is_typescript_syntax(),
@@ -2061,7 +2069,7 @@ impl<'a> ModuleDeclaration<'a> {
 
     /// Returns `true` if this is an [import declaration](`ModuleDeclaration::ImportDeclaration`).
     pub fn is_import(&self) -> bool {
-        matches!(self, Self::ImportDeclaration(_))
+        matches!(self, Self::ImportDeclaration(_) | Self::TSRXImportDeclaration(_))
     }
 
     /// Returns `true` if this is an export declaration.
@@ -2083,7 +2091,7 @@ impl<'a> ModuleDeclaration<'a> {
         matches!(self, Self::ExportDefaultDeclaration(_))
     }
 
-    /// Returns the import/export source of this module declaration, if it has one.
+    /// Returns the string-literal import/export source of this module declaration, if it has one.
     ///
     /// ## Example
     ///
@@ -2095,7 +2103,8 @@ impl<'a> ModuleDeclaration<'a> {
             Self::ImportDeclaration(decl) => Some(&decl.source),
             Self::ExportAllDeclaration(decl) => Some(&decl.source),
             Self::ExportFromDeclaration(decl) => Some(&decl.source),
-            Self::ExportDefaultDeclaration(_)
+            Self::TSRXImportDeclaration(_)
+            | Self::ExportDefaultDeclaration(_)
             | Self::ExportDeclaration(_)
             | Self::ExportNamedDeclaration(_)
             | Self::TSExportAssignment(_)
@@ -2113,6 +2122,7 @@ impl<'a> ModuleDeclaration<'a> {
     pub fn with_clause(&self) -> Option<&WithClause<'a>> {
         match self {
             Self::ImportDeclaration(decl) => decl.with_clause.as_deref(),
+            Self::TSRXImportDeclaration(decl) => decl.with_clause.as_deref(),
             Self::ExportAllDeclaration(decl) => decl.with_clause.as_deref(),
             Self::ExportFromDeclaration(decl) => decl.with_clause.as_deref(),
             Self::ExportDefaultDeclaration(_)
@@ -2120,6 +2130,16 @@ impl<'a> ModuleDeclaration<'a> {
             | Self::ExportNamedDeclaration(_)
             | Self::TSExportAssignment(_)
             | Self::TSNamespaceExportDeclaration(_) => None,
+        }
+    }
+}
+
+impl<'a> TSRXModuleName<'a> {
+    /// The name introduced in the enclosing scope, if any.
+    pub fn binding(&self) -> Option<&BindingIdentifier<'a>> {
+        match self {
+            Self::BindingIdentifier(id) => Some(id),
+            Self::StringLiteral(_) => None,
         }
     }
 }

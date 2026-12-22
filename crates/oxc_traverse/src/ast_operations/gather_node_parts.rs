@@ -641,6 +641,7 @@ impl<'a> GatherNodeParts<'a> for JSXElementName<'a> {
             JSXElementName::IdentifierReference(ident) => ident.gather(f),
             JSXElementName::NamespacedName(ns) => ns.gather(f),
             JSXElementName::MemberExpression(expr) => expr.gather(f),
+            JSXElementName::Dynamic(name) => name.expression.gather(f),
             JSXElementName::ThisExpression(expr) => expr.gather(f),
         }
     }

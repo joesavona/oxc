@@ -53,9 +53,12 @@ pub fn check<'a>(kind: AstKind<'a>, ctx: &SemanticBuilder<'a>) {
             js::check_for_statement_left(&stmt.left, true, ctx);
             ts::check_for_statement_left(&stmt.left, true, ctx);
         }
+        AstKind::TSRXForIteration(it) if it.r#await => js::check_for_await(it.span, ctx),
         AstKind::ForOfStatement(stmt) => {
             js::check_function_declaration(&stmt.body, false, ctx);
-            js::check_for_of_statement(stmt, ctx);
+            if stmt.r#await {
+                js::check_for_await(stmt.span, ctx);
+            }
             js::check_for_statement_left(&stmt.left, false, ctx);
             ts::check_for_statement_left(&stmt.left, false, ctx);
         }
@@ -105,6 +108,12 @@ pub fn check<'a>(kind: AstKind<'a>, ctx: &SemanticBuilder<'a>) {
         AstKind::TSTypePredicate(predicate) => ts::check_ts_type_predicate(predicate, ctx),
         AstKind::TSExternalModuleDeclaration(decl) => {
             ts::check_ts_external_module_declaration(decl, ctx);
+        }
+        AstKind::TSRXModuleDeclaration(decl) => {
+            ts::check_tsrx_module_item(decl.span, ctx);
+        }
+        AstKind::TSRXImportDeclaration(decl) => {
+            ts::check_tsrx_module_item(decl.span, ctx);
         }
         AstKind::TSNamespaceDeclaration(decl) => {
             ts::check_ts_namespace_declaration(decl, ctx);

@@ -32,7 +32,9 @@ impl Codegen<'_> {
     pub(crate) fn print_string_literal(&mut self, s: &StringLiteral<'_>, allow_backtick: bool) {
         self.print_property_key_annotation(s.span.start);
         self.add_source_mapping(s.span);
-        self.print_string_impl(s.value, allow_backtick);
+        // A downstream template pass may treat a StringLiteral and a
+        // TemplateLiteral differently, even when they have the same value.
+        self.print_string_impl(s.value, allow_backtick && !self.is_tsrx);
     }
 
     /// Print a [`StringLiteral`] as a template literal, whatever its contents.

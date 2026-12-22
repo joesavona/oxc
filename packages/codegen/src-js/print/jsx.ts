@@ -1,6 +1,7 @@
 // JSX.
 // Port of `gen.rs` JSX section.
 
+import { printTSRX } from "./tsrx.ts";
 import { CAT_OTHER } from "./categories.ts";
 import {
   write,
@@ -10,6 +11,7 @@ import {
   writeWithMapNamedJSXNoLast,
   writeWithMapNoLast,
 } from "./write.ts";
+
 import { printExpression } from "./expression.ts";
 import { CTX_NONE } from "./operators.ts";
 import { PREC_COMMA } from "./precedence.ts";
@@ -28,7 +30,10 @@ import type * as ESTree from "../../../../npm/oxc-types/types.d.ts";
  * @param node - JSX element
  * @param state - Printer state
  */
-export function printJSXElement(node: ESTree.JSXElement, state: State): void {
+export function printJSXElement(
+  node: ESTree.JSXElement | ESTree.TSRXStyleElement | ESTree.TSRXScriptElement,
+  state: State,
+): void {
   const { openingElement } = node;
 
   writeWithMapNoLast(state, "<", openingElement.start, openingElement.end, openingElement);
@@ -45,6 +50,11 @@ export function printJSXElement(node: ESTree.JSXElement, state: State): void {
       writeWithMap(state, "{...", CAT_OTHER, attribute.start, attribute.end, attribute);
       printExpression(attribute.argument, state, PREC_COMMA, CTX_NONE);
       writeWithMapEnd(state, "}", CAT_OTHER, attribute.start, attribute.end, attribute);
+    } else if (attribute.type === "TSRXShorthandAttribute") {
+      if (attribute.name !== attribute.argument.name) writeNoLast(state, attribute.name + "=");
+      write(state, "{", CAT_OTHER);
+      printExpression(attribute.argument, state, PREC_COMMA, CTX_NONE);
+      writeWithMapEnd(state, "}", CAT_OTHER, attribute.start, attribute.end, attribute);
     } else {
       printJSXAttribute(attribute, state);
     }
@@ -58,10 +68,15 @@ export function printJSXElement(node: ESTree.JSXElement, state: State): void {
 
   writeNoLast(state, ">");
 
-  const { children } = node;
-  const childCount = children.length;
-  for (let i = 0; i < childCount; i++) {
-    printJSXChild(children[i], state);
+  if (node.type === "JSXElement") {
+    const { children } = node;
+    const childCount = children.length;
+    for (let i = 0; i < childCount; i++) {
+      printJSXChild(children[i], state);
+    }
+  } else if (node.content) {
+    const { content } = node;
+    writeWithMapNoLast(state, content.value, content.start, content.end, content);
   }
 
   writeWithMapNoLast(state, "</", closingElement.start, closingElement.end, closingElement);
@@ -98,6 +113,11 @@ function printJSXElementName(
       );
       writeNoLast(state, ":");
       writeWithMapNamedJSXNoLast(state, node.name.name, node.name.start, node.name.end, node.name);
+      break;
+    case "TSRXDynamicName":
+      writeWithMap(state, "{", CAT_OTHER, node.start, node.end, node);
+      printExpression(node.expression, state, PREC_COMMA, CTX_NONE);
+      writeNoLast(state, "}");
       break;
     case "ThisExpression":
       writeWithMapNoLast(state, "this", node.start, node.end, node);
@@ -172,6 +192,8 @@ function printJSXAttributeValue(node: ESTree.JSXAttributeValue, state: State): v
     case "JSXExpressionContainer":
       printJSXExpressionContainer(node, state);
       break;
+    case "TSRXStyleElement":
+    case "TSRXScriptElement":
     case "JSXElement":
       printJSXElement(node, state);
       break;
@@ -242,8 +264,11 @@ export function printJSXFragment(node: ESTree.JSXFragment, state: State): void {
  * @param node - JSX child
  * @param state - Printer state
  */
-function printJSXChild(node: ESTree.JSXChild, state: State): void {
+export function printJSXChild(node: ESTree.JSXChild, state: State): void {
   switch (node.type) {
+    case "TSRXTemplateComment":
+      writeWithMapNoLast(state, node.value, node.start, node.end, node);
+      break;
     case "JSXText":
       writeWithMapNoLast(
         state,
@@ -262,6 +287,17 @@ function printJSXChild(node: ESTree.JSXChild, state: State): void {
     case "JSXFragment":
       printJSXFragment(node, state);
       break;
+    /* IF TS */
+    case "TSRXCodeBlock":
+    case "TSRXIfExpression":
+    case "TSRXForExpression":
+    case "TSRXSwitchExpression":
+    case "TSRXTryExpression":
+    case "TSRXStyleElement":
+    case "TSRXScriptElement":
+      printTSRX(node, state);
+      break;
+    /* END_IF */
     case "JSXSpreadChild":
       write(state, "{...", CAT_OTHER);
       printExpression(node.expression, state, PREC_COMMA, CTX_NONE);

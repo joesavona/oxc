@@ -13,7 +13,9 @@ use oxc_span::{ContentEq, GetSpan, GetSpanMut, Span};
 use oxc_str::Str;
 use oxc_syntax::{GetNodeId, node::NodeId};
 
-use super::{js::*, literal::*, ts::*};
+use super::{js::*, literal::*, ts::*, tsrx::*};
+
+use super::tsrx_elements::*;
 
 // 1.2 JSX Elements
 
@@ -180,6 +182,8 @@ pub enum JSXElementName<'a> {
     /// `<this />`
     #[estree(via = JSXElementThisExpression)]
     ThisExpression(Box<'a, ThisExpression>) = 4,
+    /// A TSRX name such as `<{tags[name]} />`.
+    Dynamic(Box<'a, TSRXDynamicName<'a>>) = 5,
 }
 
 /// JSX Namespaced Name
@@ -349,6 +353,8 @@ pub enum JSXAttributeItem<'a> {
     Attribute(Box<'a, JSXAttribute<'a>>) = 0,
     /// a `{...spread}` attribute
     SpreadAttribute(Box<'a, JSXSpreadAttribute<'a>>) = 1,
+    /// A TSRX shorthand such as `<input {value} />`.
+    ShorthandAttribute(Box<'a, TSRXShorthandAttribute<'a>>) = 2,
 }
 
 /// JSX Attribute
@@ -461,6 +467,10 @@ pub enum JSXAttributeValue<'a> {
     Element(Box<'a, JSXElement<'a>>) = 2,
     /// `<Component foo=<></> />`
     Fragment(Box<'a, JSXFragment<'a>>) = 3,
+    /// An unbraced raw style attribute value.
+    Style(Box<'a, TSRXStyleElement<'a>>) = 4,
+    /// An unbraced raw script attribute value.
+    Script(Box<'a, TSRXScriptElement<'a>>) = 5,
 }
 
 /// JSX Identifier
@@ -502,6 +512,9 @@ pub enum JSXChild<'a> {
     ExpressionContainer(Box<'a, JSXExpressionContainer<'a>>) = 3,
     /// `<Foo>{...spread}</Foo>`
     Spread(Box<'a, JSXSpreadChild<'a>>) = 4,
+    /// A comment authored directly in template text.
+    TemplateComment(Box<'a, TSRXTemplateComment<'a>>) = 6,
+    INHERIT(TSRXExpression<'a>),
 }
 
 /// JSX Spread Child.

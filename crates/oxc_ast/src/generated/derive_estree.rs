@@ -12,6 +12,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl ESTree for Program<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
@@ -63,6 +66,13 @@ impl ESTree for Expression<'_> {
             Self::TSNonNullExpression(it) => it.serialize(serializer),
             Self::TSInstantiationExpression(it) => it.serialize(serializer),
             Self::V8IntrinsicExpression(it) => it.serialize(serializer),
+            Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_) => self.to_tsrx_expression().serialize(serializer),
             Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => self.to_member_expression().serialize(serializer),
@@ -190,6 +200,13 @@ impl ESTree for ArrayExpressionElement<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => self.to_expression().serialize(serializer),
@@ -314,6 +331,13 @@ impl ESTree for PropertyKey<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => self.to_expression().serialize(serializer),
@@ -510,6 +534,13 @@ impl ESTree for Argument<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => self.to_expression().serialize(serializer),
@@ -863,6 +894,8 @@ impl ESTree for Statement<'_> {
             Self::TryStatement(it) => it.serialize(serializer),
             Self::WhileStatement(it) => it.serialize(serializer),
             Self::WithStatement(it) => it.serialize(serializer),
+            Self::TSRXFunctionBody(it) => it.serialize(serializer),
+            Self::TSRXElementStatement(it) => it.serialize(serializer),
             Self::VariableDeclaration(_)
             | Self::FunctionDeclaration(_)
             | Self::ClassDeclaration(_)
@@ -872,7 +905,8 @@ impl ESTree for Statement<'_> {
             | Self::TSExternalModuleDeclaration(_)
             | Self::TSNamespaceDeclaration(_)
             | Self::TSGlobalDeclaration(_)
-            | Self::TSImportEqualsDeclaration(_) => self.to_declaration().serialize(serializer),
+            | Self::TSImportEqualsDeclaration(_)
+            | Self::TSRXModuleDeclaration(_) => self.to_declaration().serialize(serializer),
             Self::ImportDeclaration(_)
             | Self::ExportAllDeclaration(_)
             | Self::ExportDefaultDeclaration(_)
@@ -880,9 +914,8 @@ impl ESTree for Statement<'_> {
             | Self::ExportNamedDeclaration(_)
             | Self::ExportFromDeclaration(_)
             | Self::TSExportAssignment(_)
-            | Self::TSNamespaceExportDeclaration(_) => {
-                self.to_module_declaration().serialize(serializer)
-            }
+            | Self::TSNamespaceExportDeclaration(_)
+            | Self::TSRXImportDeclaration(_) => self.to_module_declaration().serialize(serializer),
         }
     }
 }
@@ -931,6 +964,7 @@ impl ESTree for Declaration<'_> {
             Self::TSNamespaceDeclaration(it) => it.serialize(serializer),
             Self::TSGlobalDeclaration(it) => it.serialize(serializer),
             Self::TSImportEqualsDeclaration(it) => it.serialize(serializer),
+            Self::TSRXModuleDeclaration(it) => it.serialize(serializer),
         }
     }
 }
@@ -1086,6 +1120,13 @@ impl ESTree for ForStatementInit<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => self.to_expression().serialize(serializer),
@@ -1475,6 +1516,13 @@ impl ESTree for ArrowFunctionBody<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => self.to_expression().serialize(serializer),
@@ -1677,6 +1725,7 @@ impl ESTree for ModuleDeclaration<'_> {
             Self::ExportFromDeclaration(it) => it.serialize(serializer),
             Self::TSExportAssignment(it) => it.serialize(serializer),
             Self::TSNamespaceExportDeclaration(it) => it.serialize(serializer),
+            Self::TSRXImportDeclaration(it) => it.serialize(serializer),
         }
     }
 }
@@ -1958,6 +2007,13 @@ impl ESTree for ExportDefaultDeclarationKind<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => self.to_expression().serialize(serializer),
@@ -2162,6 +2218,7 @@ impl ESTree for JSXElementName<'_> {
             Self::ThisExpression(it) => {
                 crate::serialize::jsx::JSXElementThisExpression(it).serialize(serializer)
             }
+            Self::Dynamic(it) => it.serialize(serializer),
         }
     }
 }
@@ -2257,6 +2314,13 @@ impl ESTree for JSXExpression<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => self.to_expression().serialize(serializer),
@@ -2278,6 +2342,7 @@ impl ESTree for JSXAttributeItem<'_> {
         match self {
             Self::Attribute(it) => it.serialize(serializer),
             Self::SpreadAttribute(it) => it.serialize(serializer),
+            Self::ShorthandAttribute(it) => it.serialize(serializer),
         }
     }
 }
@@ -2319,6 +2384,8 @@ impl ESTree for JSXAttributeValue<'_> {
             Self::ExpressionContainer(it) => it.serialize(serializer),
             Self::Element(it) => it.serialize(serializer),
             Self::Fragment(it) => it.serialize(serializer),
+            Self::Style(it) => it.serialize(serializer),
+            Self::Script(it) => it.serialize(serializer),
         }
     }
 }
@@ -2341,6 +2408,14 @@ impl ESTree for JSXChild<'_> {
             Self::Fragment(it) => it.serialize(serializer),
             Self::ExpressionContainer(it) => it.serialize(serializer),
             Self::Spread(it) => it.serialize(serializer),
+            Self::TemplateComment(it) => it.serialize(serializer),
+            Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_) => self.to_tsrx_expression().serialize(serializer),
         }
     }
 }
@@ -3435,6 +3510,353 @@ impl ESTree for Comment {
         let mut state = serializer.serialize_struct();
         state.serialize_field("type", &self.kind);
         state.serialize_field("value", &crate::serialize::CommentValue(self));
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXForExpression<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXForExpression"));
+        state.serialize_field("iteration", &self.iteration);
+        state.serialize_field("empty", &self.empty);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXForIteration<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXForIteration"));
+        state.serialize_field("await", &self.r#await);
+        state.serialize_field("iterable", &self.iterable);
+        state.serialize_field("binding", &self.binding);
+        state.serialize_field("index", &self.index);
+        state.serialize_field("key", &self.key);
+        state.serialize_field("body", &self.body);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXRenderBlock<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXRenderBlock"));
+        state.serialize_field("setup", &self.setup);
+        state.serialize_field("render", &self.render);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXExpression<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        match self {
+            Self::CodeBlock(it) => it.serialize(serializer),
+            Self::If(it) => it.serialize(serializer),
+            Self::For(it) => it.serialize(serializer),
+            Self::Switch(it) => it.serialize(serializer),
+            Self::Try(it) => it.serialize(serializer),
+            Self::Style(it) => it.serialize(serializer),
+            Self::Script(it) => it.serialize(serializer),
+        }
+    }
+}
+
+impl ESTree for TSRXCodeBlock<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXCodeBlock"));
+        state.serialize_field("body", &self.body);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXFunctionBody<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXFunctionBody"));
+        state.serialize_field("directives", &self.directives);
+        state.serialize_field("setup", &self.setup);
+        state.serialize_field("render", &self.render);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXEmptyClause<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXEmptyClause"));
+        state.serialize_field("body", &self.body);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXIfExpression<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXIfExpression"));
+        state.serialize_field("test", &self.test);
+        state.serialize_field("consequent", &self.consequent);
+        state.serialize_field("alternate", &self.alternate);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXElseClause<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXElseClause"));
+        state.serialize_field("body", &self.body);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXIfAlternate<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        match self {
+            Self::Block(it) => it.serialize(serializer),
+            Self::If(it) => it.serialize(serializer),
+        }
+    }
+}
+
+impl ESTree for TSRXSwitchExpression<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXSwitchExpression"));
+        state.serialize_field("discriminant", &self.discriminant);
+        state.serialize_field("cases", &self.cases);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXSwitchCase<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXSwitchCase"));
+        state.serialize_field("test", &self.test);
+        state.serialize_field("body", &self.body);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXCaseBlock<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXCaseBlock"));
+        state.serialize_field("items", &self.items);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXSwitchItem<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        match self {
+            Self::Setup(it) => it.serialize(serializer),
+            Self::Render(it) => it.serialize(serializer),
+        }
+    }
+}
+
+impl ESTree for TSRXTryExpression<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXTryExpression"));
+        state.serialize_field("block", &self.block);
+        state.serialize_field("pending", &self.pending);
+        state.serialize_field("handler", &self.handler);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXPendingClause<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXPendingClause"));
+        state.serialize_field("body", &self.body);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXCatchClause<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXCatchClause"));
+        state.serialize_field("param", &self.param);
+        state.serialize_field("resetParam", &self.reset_param);
+        state.serialize_field("body", &self.body);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXCaseSetup<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXCaseSetup"));
+        state.serialize_field("statement", &self.statement);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXCaseRender<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXCaseRender"));
+        state.serialize_field("child", &self.child);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXCatchBody<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXCatchBody"));
+        state.serialize_field("setup", &self.setup);
+        state.serialize_field("render", &self.render);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXElementStatement<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXElementStatement"));
+        state.serialize_field("element", &self.element);
+        state.serialize_field("terminated", &self.terminated);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXDynamicName<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXDynamicName"));
+        state.serialize_field("expression", &self.expression);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXShorthandAttribute<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXShorthandAttribute"));
+        state.serialize_field("name", &self.name);
+        state.serialize_field("argument", &self.argument);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXRawText<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXRawText"));
+        state.serialize_field("value", &self.value);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXTemplateComment<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXTemplateComment"));
+        state.serialize_field("value", &self.value);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXStyleElement<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXStyleElement"));
+        state.serialize_field(
+            "openingElement",
+            &crate::serialize::jsx::JSXElementOpeningElement(self),
+        );
+        state.serialize_field("content", &self.content);
+        state.serialize_field("closingElement", &self.closing_element);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXScriptElement<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXScriptElement"));
+        state.serialize_field(
+            "openingElement",
+            &crate::serialize::jsx::JSXElementOpeningElement(self),
+        );
+        state.serialize_field("content", &self.content);
+        state.serialize_field("closingElement", &self.closing_element);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXModuleDeclaration<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXModuleDeclaration"));
+        state.serialize_field("id", &self.id);
+        state.serialize_field("body", &self.body);
+        state.serialize_span(self.span);
+        state.end();
+    }
+}
+
+impl ESTree for TSRXModuleName<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        match self {
+            Self::BindingIdentifier(it) => it.serialize(serializer),
+            Self::StringLiteral(it) => it.serialize(serializer),
+        }
+    }
+}
+
+impl ESTree for TSRXModuleBody<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        match self {
+            Self::TSModuleBlock(it) => it.serialize(serializer),
+            Self::TSRXModuleDeclaration(it) => it.serialize(serializer),
+        }
+    }
+}
+
+impl ESTree for TSRXImportDeclaration<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut state = serializer.serialize_struct();
+        state.serialize_field("type", &JsonSafeString("TSRXImportDeclaration"));
+        state.serialize_field("specifiers", &self.specifiers);
+        state.serialize_field("source", &self.source);
+        state.serialize_field(
+            "attributes",
+            &crate::serialize::js::TSRXImportDeclarationWithClause(self),
+        );
+        state.serialize_field("importKind", &self.import_kind);
         state.serialize_span(self.span);
         state.end();
     }

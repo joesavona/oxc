@@ -36,6 +36,8 @@ export interface Options {
    * Defaults to `false`.
    */
   jsx?: boolean;
+  /** Print for the TSRX grammar. Implies `jsx`. */
+  tsrx?: boolean;
 
   /**
    * `true` if the AST may contain TypeScript syntax (TS-ESLint dialect).

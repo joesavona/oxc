@@ -74,6 +74,13 @@ impl<'a> Visit<'a> for ChildScopeCollector {
             Expression::TSNonNullExpression(it) => self.visit_ts_non_null_expression(it),
             Expression::TSInstantiationExpression(it) => self.visit_ts_instantiation_expression(it),
             Expression::V8IntrinsicExpression(it) => self.visit_v8_intrinsic_expression(it),
+            Expression::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            Expression::If(it) => self.visit_tsrx_if_expression(it),
+            Expression::For(it) => self.visit_tsrx_for_expression(it),
+            Expression::Switch(it) => self.visit_tsrx_switch_expression(it),
+            Expression::Try(it) => self.visit_tsrx_try_expression(it),
+            Expression::Style(it) => self.visit_tsrx_style_element(it),
+            Expression::Script(it) => self.visit_tsrx_script_element(it),
             Expression::ComputedMemberExpression(it) => self.visit_computed_member_expression(it),
             Expression::StaticMemberExpression(it) => self.visit_static_member_expression(it),
             Expression::PrivateFieldExpression(it) => self.visit_private_field_expression(it),
@@ -178,6 +185,13 @@ impl<'a> Visit<'a> for ChildScopeCollector {
             ArrayExpressionElement::V8IntrinsicExpression(it) => {
                 self.visit_v8_intrinsic_expression(it)
             }
+            ArrayExpressionElement::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            ArrayExpressionElement::If(it) => self.visit_tsrx_if_expression(it),
+            ArrayExpressionElement::For(it) => self.visit_tsrx_for_expression(it),
+            ArrayExpressionElement::Switch(it) => self.visit_tsrx_switch_expression(it),
+            ArrayExpressionElement::Try(it) => self.visit_tsrx_try_expression(it),
+            ArrayExpressionElement::Style(it) => self.visit_tsrx_style_element(it),
+            ArrayExpressionElement::Script(it) => self.visit_tsrx_script_element(it),
             ArrayExpressionElement::ComputedMemberExpression(it) => {
                 self.visit_computed_member_expression(it)
             }
@@ -267,6 +281,13 @@ impl<'a> Visit<'a> for ChildScopeCollector {
                 self.visit_ts_instantiation_expression(it)
             }
             PropertyKey::V8IntrinsicExpression(it) => self.visit_v8_intrinsic_expression(it),
+            PropertyKey::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            PropertyKey::If(it) => self.visit_tsrx_if_expression(it),
+            PropertyKey::For(it) => self.visit_tsrx_for_expression(it),
+            PropertyKey::Switch(it) => self.visit_tsrx_switch_expression(it),
+            PropertyKey::Try(it) => self.visit_tsrx_try_expression(it),
+            PropertyKey::Style(it) => self.visit_tsrx_style_element(it),
+            PropertyKey::Script(it) => self.visit_tsrx_script_element(it),
             PropertyKey::ComputedMemberExpression(it) => self.visit_computed_member_expression(it),
             PropertyKey::StaticMemberExpression(it) => self.visit_static_member_expression(it),
             PropertyKey::PrivateFieldExpression(it) => self.visit_private_field_expression(it),
@@ -396,6 +417,13 @@ impl<'a> Visit<'a> for ChildScopeCollector {
             Argument::TSNonNullExpression(it) => self.visit_ts_non_null_expression(it),
             Argument::TSInstantiationExpression(it) => self.visit_ts_instantiation_expression(it),
             Argument::V8IntrinsicExpression(it) => self.visit_v8_intrinsic_expression(it),
+            Argument::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            Argument::If(it) => self.visit_tsrx_if_expression(it),
+            Argument::For(it) => self.visit_tsrx_for_expression(it),
+            Argument::Switch(it) => self.visit_tsrx_switch_expression(it),
+            Argument::Try(it) => self.visit_tsrx_try_expression(it),
+            Argument::Style(it) => self.visit_tsrx_style_element(it),
+            Argument::Script(it) => self.visit_tsrx_script_element(it),
             Argument::ComputedMemberExpression(it) => self.visit_computed_member_expression(it),
             Argument::StaticMemberExpression(it) => self.visit_static_member_expression(it),
             Argument::PrivateFieldExpression(it) => self.visit_private_field_expression(it),
@@ -660,6 +688,8 @@ impl<'a> Visit<'a> for ChildScopeCollector {
             Statement::TryStatement(it) => self.visit_try_statement(it),
             Statement::WhileStatement(it) => self.visit_while_statement(it),
             Statement::WithStatement(it) => self.visit_with_statement(it),
+            Statement::TSRXFunctionBody(it) => self.visit_tsrx_function_body(it),
+            Statement::TSRXElementStatement(it) => self.visit_tsrx_element_statement(it),
             Statement::VariableDeclaration(it) => self.visit_variable_declaration(it),
             Statement::FunctionDeclaration(it) => {
                 let flags = ScopeFlags::Function;
@@ -674,6 +704,7 @@ impl<'a> Visit<'a> for ChildScopeCollector {
             }
             Statement::TSNamespaceDeclaration(it) => self.visit_ts_namespace_declaration(it),
             Statement::TSGlobalDeclaration(it) => self.visit_ts_global_declaration(it),
+            Statement::TSRXModuleDeclaration(it) => self.visit_tsrx_module_declaration(it),
             Statement::ExportDefaultDeclaration(it) => self.visit_export_default_declaration(it),
             Statement::ExportDeclaration(it) => self.visit_export_declaration(it),
             Statement::TSExportAssignment(it) => self.visit_ts_export_assignment(it),
@@ -689,6 +720,7 @@ impl<'a> Visit<'a> for ChildScopeCollector {
                 // `ExportNamedDeclaration`
                 // `ExportFromDeclaration`
                 // `TSNamespaceExportDeclaration`
+                // `TSRXImportDeclaration`
             }
         }
     }
@@ -724,6 +756,7 @@ impl<'a> Visit<'a> for ChildScopeCollector {
             }
             Declaration::TSNamespaceDeclaration(it) => self.visit_ts_namespace_declaration(it),
             Declaration::TSGlobalDeclaration(it) => self.visit_ts_global_declaration(it),
+            Declaration::TSRXModuleDeclaration(it) => self.visit_tsrx_module_declaration(it),
             _ => {
                 // Remaining variants do not contain scopes:
                 // `TSImportEqualsDeclaration`
@@ -827,6 +860,13 @@ impl<'a> Visit<'a> for ChildScopeCollector {
                 self.visit_ts_instantiation_expression(it)
             }
             ForStatementInit::V8IntrinsicExpression(it) => self.visit_v8_intrinsic_expression(it),
+            ForStatementInit::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            ForStatementInit::If(it) => self.visit_tsrx_if_expression(it),
+            ForStatementInit::For(it) => self.visit_tsrx_for_expression(it),
+            ForStatementInit::Switch(it) => self.visit_tsrx_switch_expression(it),
+            ForStatementInit::Try(it) => self.visit_tsrx_try_expression(it),
+            ForStatementInit::Style(it) => self.visit_tsrx_style_element(it),
+            ForStatementInit::Script(it) => self.visit_tsrx_script_element(it),
             ForStatementInit::ComputedMemberExpression(it) => {
                 self.visit_computed_member_expression(it)
             }
@@ -1099,6 +1139,13 @@ impl<'a> Visit<'a> for ChildScopeCollector {
                 self.visit_ts_instantiation_expression(it)
             }
             ArrowFunctionBody::V8IntrinsicExpression(it) => self.visit_v8_intrinsic_expression(it),
+            ArrowFunctionBody::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            ArrowFunctionBody::If(it) => self.visit_tsrx_if_expression(it),
+            ArrowFunctionBody::For(it) => self.visit_tsrx_for_expression(it),
+            ArrowFunctionBody::Switch(it) => self.visit_tsrx_switch_expression(it),
+            ArrowFunctionBody::Try(it) => self.visit_tsrx_try_expression(it),
+            ArrowFunctionBody::Style(it) => self.visit_tsrx_style_element(it),
+            ArrowFunctionBody::Script(it) => self.visit_tsrx_script_element(it),
             ArrowFunctionBody::ComputedMemberExpression(it) => {
                 self.visit_computed_member_expression(it)
             }
@@ -1195,6 +1242,7 @@ impl<'a> Visit<'a> for ChildScopeCollector {
                 // `ExportNamedDeclaration`
                 // `ExportFromDeclaration`
                 // `TSNamespaceExportDeclaration`
+                // `TSRXImportDeclaration`
             }
         }
     }
@@ -1356,6 +1404,13 @@ impl<'a> Visit<'a> for ChildScopeCollector {
             ExportDefaultDeclarationKind::V8IntrinsicExpression(it) => {
                 self.visit_v8_intrinsic_expression(it)
             }
+            ExportDefaultDeclarationKind::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            ExportDefaultDeclarationKind::If(it) => self.visit_tsrx_if_expression(it),
+            ExportDefaultDeclarationKind::For(it) => self.visit_tsrx_for_expression(it),
+            ExportDefaultDeclarationKind::Switch(it) => self.visit_tsrx_switch_expression(it),
+            ExportDefaultDeclarationKind::Try(it) => self.visit_tsrx_try_expression(it),
+            ExportDefaultDeclarationKind::Style(it) => self.visit_tsrx_style_element(it),
+            ExportDefaultDeclarationKind::Script(it) => self.visit_tsrx_script_element(it),
             ExportDefaultDeclarationKind::ComputedMemberExpression(it) => {
                 self.visit_computed_member_expression(it)
             }
@@ -1426,19 +1481,23 @@ impl<'a> Visit<'a> for ChildScopeCollector {
     fn visit_jsx_element(&mut self, it: &JSXElement<'a>) {
         self.visit_jsx_opening_element(&it.opening_element);
         self.visit_jsx_children(&it.children);
+        if let Some(closing_element) = &it.closing_element {
+            self.visit_jsx_closing_element(closing_element);
+        }
     }
 
     #[inline]
     fn visit_jsx_opening_element(&mut self, it: &JSXOpeningElement<'a>) {
+        self.visit_jsx_element_name(&it.name);
         if let Some(type_arguments) = &it.type_arguments {
             self.visit_ts_type_parameter_instantiation(type_arguments);
         }
         self.visit_jsx_attribute_items(&it.attributes);
     }
 
-    #[inline(always)]
+    #[inline]
     fn visit_jsx_closing_element(&mut self, it: &JSXClosingElement<'a>) {
-        // Struct does not contain a scope. Halt traversal.
+        self.visit_jsx_element_name(&it.name);
     }
 
     #[inline]
@@ -1456,9 +1515,19 @@ impl<'a> Visit<'a> for ChildScopeCollector {
         // Struct does not contain a scope. Halt traversal.
     }
 
-    #[inline(always)]
+    #[inline]
     fn visit_jsx_element_name(&mut self, it: &JSXElementName<'a>) {
-        // Enum does not contain a scope. Halt traversal.
+        match it {
+            JSXElementName::Dynamic(it) => self.visit_tsrx_dynamic_name(it),
+            _ => {
+                // Remaining variants do not contain scopes:
+                // `Identifier`
+                // `IdentifierReference`
+                // `NamespacedName`
+                // `MemberExpression`
+                // `ThisExpression`
+            }
+        }
     }
 
     #[inline(always)]
@@ -1520,6 +1589,13 @@ impl<'a> Visit<'a> for ChildScopeCollector {
                 self.visit_ts_instantiation_expression(it)
             }
             JSXExpression::V8IntrinsicExpression(it) => self.visit_v8_intrinsic_expression(it),
+            JSXExpression::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            JSXExpression::If(it) => self.visit_tsrx_if_expression(it),
+            JSXExpression::For(it) => self.visit_tsrx_for_expression(it),
+            JSXExpression::Switch(it) => self.visit_tsrx_switch_expression(it),
+            JSXExpression::Try(it) => self.visit_tsrx_try_expression(it),
+            JSXExpression::Style(it) => self.visit_tsrx_style_element(it),
+            JSXExpression::Script(it) => self.visit_tsrx_script_element(it),
             JSXExpression::ComputedMemberExpression(it) => {
                 self.visit_computed_member_expression(it)
             }
@@ -1549,6 +1625,18 @@ impl<'a> Visit<'a> for ChildScopeCollector {
     }
 
     #[inline]
+    fn visit_jsx_attribute_item(&mut self, it: &JSXAttributeItem<'a>) {
+        match it {
+            JSXAttributeItem::Attribute(it) => self.visit_jsx_attribute(it),
+            JSXAttributeItem::SpreadAttribute(it) => self.visit_jsx_spread_attribute(it),
+            _ => {
+                // Remaining variants do not contain scopes:
+                // `ShorthandAttribute`
+            }
+        }
+    }
+
+    #[inline]
     fn visit_jsx_attribute(&mut self, it: &JSXAttribute<'a>) {
         if let Some(value) = &it.value {
             self.visit_jsx_attribute_value(value);
@@ -1571,6 +1659,8 @@ impl<'a> Visit<'a> for ChildScopeCollector {
             JSXAttributeValue::ExpressionContainer(it) => self.visit_jsx_expression_container(it),
             JSXAttributeValue::Element(it) => self.visit_jsx_element(it),
             JSXAttributeValue::Fragment(it) => self.visit_jsx_fragment(it),
+            JSXAttributeValue::Style(it) => self.visit_tsrx_style_element(it),
+            JSXAttributeValue::Script(it) => self.visit_tsrx_script_element(it),
             _ => {
                 // Remaining variants do not contain scopes:
                 // `StringLiteral`
@@ -1583,16 +1673,23 @@ impl<'a> Visit<'a> for ChildScopeCollector {
         // Struct does not contain a scope. Halt traversal.
     }
 
-    #[inline]
     fn visit_jsx_child(&mut self, it: &JSXChild<'a>) {
         match it {
             JSXChild::Element(it) => self.visit_jsx_element(it),
             JSXChild::Fragment(it) => self.visit_jsx_fragment(it),
             JSXChild::ExpressionContainer(it) => self.visit_jsx_expression_container(it),
             JSXChild::Spread(it) => self.visit_jsx_spread_child(it),
+            JSXChild::CodeBlock(it) => self.visit_tsrx_code_block(it),
+            JSXChild::If(it) => self.visit_tsrx_if_expression(it),
+            JSXChild::For(it) => self.visit_tsrx_for_expression(it),
+            JSXChild::Switch(it) => self.visit_tsrx_switch_expression(it),
+            JSXChild::Try(it) => self.visit_tsrx_try_expression(it),
+            JSXChild::Style(it) => self.visit_tsrx_style_element(it),
+            JSXChild::Script(it) => self.visit_tsrx_script_element(it),
             _ => {
                 // Remaining variants do not contain scopes:
                 // `Text`
+                // `TemplateComment`
             }
         }
     }
@@ -2168,6 +2265,171 @@ impl<'a> Visit<'a> for ChildScopeCollector {
 
     #[inline(always)]
     fn visit_js_doc_unknown_type(&mut self, it: &JSDocUnknownType) {
+        // Struct does not contain a scope. Halt traversal.
+    }
+
+    #[inline]
+    fn visit_tsrx_for_expression(&mut self, it: &TSRXForExpression<'a>) {
+        self.visit_tsrx_for_iteration(&it.iteration);
+        if let Some(empty) = &it.empty {
+            self.visit_tsrx_empty_clause(empty);
+        }
+    }
+
+    #[inline]
+    fn visit_tsrx_for_iteration(&mut self, it: &TSRXForIteration<'a>) {
+        self.visit_expression(&it.iterable);
+        self.add_scope(&it.scope_id);
+    }
+
+    #[inline]
+    fn visit_tsrx_render_block(&mut self, it: &TSRXRenderBlock<'a>) {
+        self.add_scope(&it.scope_id);
+    }
+
+    #[inline]
+    fn visit_tsrx_code_block(&mut self, it: &TSRXCodeBlock<'a>) {
+        self.visit_tsrx_render_block(&it.body);
+    }
+
+    #[inline]
+    fn visit_tsrx_function_body(&mut self, it: &TSRXFunctionBody<'a>) {
+        self.visit_statements(&it.setup);
+        if let Some(render) = &it.render {
+            self.visit_jsx_child(render);
+        }
+    }
+
+    #[inline]
+    fn visit_tsrx_empty_clause(&mut self, it: &TSRXEmptyClause<'a>) {
+        self.visit_tsrx_render_block(&it.body);
+    }
+
+    #[inline]
+    fn visit_tsrx_if_expression(&mut self, it: &TSRXIfExpression<'a>) {
+        self.visit_expression(&it.test);
+        self.visit_tsrx_render_block(&it.consequent);
+        if let Some(alternate) = &it.alternate {
+            self.visit_tsrx_else_clause(alternate);
+        }
+    }
+
+    #[inline]
+    fn visit_tsrx_else_clause(&mut self, it: &TSRXElseClause<'a>) {
+        self.visit_tsrx_if_alternate(&it.body);
+    }
+
+    #[inline]
+    fn visit_tsrx_switch_expression(&mut self, it: &TSRXSwitchExpression<'a>) {
+        self.visit_expression(&it.discriminant);
+        self.add_scope(&it.scope_id);
+    }
+
+    #[inline]
+    fn visit_tsrx_switch_case(&mut self, it: &TSRXSwitchCase<'a>) {
+        if let Some(test) = &it.test {
+            self.visit_expression(test);
+        }
+        self.visit_tsrx_case_block(&it.body);
+    }
+
+    #[inline]
+    fn visit_tsrx_case_block(&mut self, it: &TSRXCaseBlock<'a>) {
+        self.add_scope(&it.scope_id);
+    }
+
+    #[inline]
+    fn visit_tsrx_try_expression(&mut self, it: &TSRXTryExpression<'a>) {
+        self.visit_tsrx_render_block(&it.block);
+        if let Some(pending) = &it.pending {
+            self.visit_tsrx_pending_clause(pending);
+        }
+        if let Some(handler) = &it.handler {
+            self.visit_tsrx_catch_clause(handler);
+        }
+    }
+
+    #[inline]
+    fn visit_tsrx_pending_clause(&mut self, it: &TSRXPendingClause<'a>) {
+        self.visit_tsrx_render_block(&it.body);
+    }
+
+    #[inline]
+    fn visit_tsrx_catch_clause(&mut self, it: &TSRXCatchClause<'a>) {
+        self.add_scope(&it.scope_id);
+    }
+
+    #[inline]
+    fn visit_tsrx_case_setup(&mut self, it: &TSRXCaseSetup<'a>) {
+        self.visit_statement(&it.statement);
+    }
+
+    #[inline]
+    fn visit_tsrx_case_render(&mut self, it: &TSRXCaseRender<'a>) {
+        self.visit_jsx_child(&it.child);
+    }
+
+    #[inline]
+    fn visit_tsrx_catch_body(&mut self, it: &TSRXCatchBody<'a>) {
+        self.visit_statements(&it.setup);
+        if let Some(render) = &it.render {
+            self.visit_jsx_child(render);
+        }
+    }
+
+    #[inline]
+    fn visit_tsrx_element_statement(&mut self, it: &TSRXElementStatement<'a>) {
+        self.visit_expression(&it.element);
+    }
+
+    #[inline]
+    fn visit_tsrx_dynamic_name(&mut self, it: &TSRXDynamicName<'a>) {
+        self.visit_expression(&it.expression);
+    }
+
+    #[inline(always)]
+    fn visit_tsrx_shorthand_attribute(&mut self, it: &TSRXShorthandAttribute<'a>) {
+        // Struct does not contain a scope. Halt traversal.
+    }
+
+    #[inline(always)]
+    fn visit_tsrx_raw_text(&mut self, it: &TSRXRawText<'a>) {
+        // Struct does not contain a scope. Halt traversal.
+    }
+
+    #[inline(always)]
+    fn visit_tsrx_template_comment(&mut self, it: &TSRXTemplateComment<'a>) {
+        // Struct does not contain a scope. Halt traversal.
+    }
+
+    #[inline]
+    fn visit_tsrx_style_element(&mut self, it: &TSRXStyleElement<'a>) {
+        self.visit_jsx_opening_element(&it.opening_element);
+        if let Some(closing_element) = &it.closing_element {
+            self.visit_jsx_closing_element(closing_element);
+        }
+    }
+
+    #[inline]
+    fn visit_tsrx_script_element(&mut self, it: &TSRXScriptElement<'a>) {
+        self.visit_jsx_opening_element(&it.opening_element);
+        if let Some(closing_element) = &it.closing_element {
+            self.visit_jsx_closing_element(closing_element);
+        }
+    }
+
+    #[inline]
+    fn visit_tsrx_module_declaration(&mut self, it: &TSRXModuleDeclaration<'a>) {
+        self.add_scope(&it.scope_id);
+    }
+
+    #[inline(always)]
+    fn visit_tsrx_module_name(&mut self, it: &TSRXModuleName<'a>) {
+        // Enum does not contain a scope. Halt traversal.
+    }
+
+    #[inline(always)]
+    fn visit_tsrx_import_declaration(&mut self, it: &TSRXImportDeclaration<'a>) {
         // Struct does not contain a scope. Halt traversal.
     }
 

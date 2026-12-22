@@ -128,6 +128,7 @@ impl JsxNoTargetBlank {
                         rel_attribute = Some(attribute);
                     }
                 }
+                JSXAttributeItem::ShorthandAttribute(_) => {}
                 JSXAttributeItem::SpreadAttribute(_) => spread_index = Some(index),
             }
         }
@@ -254,6 +255,17 @@ impl Rule for JsxNoTargetBlank {
                 let mut target_span = None;
                 let mut spread_span = Span::default();
 
+                let is_link_attribute = |name: &str| {
+                    let settings = &ctx.settings().react;
+                    matches!(name, "href" | "action")
+                        || [
+                            settings.get_link_component_attrs(tag_name),
+                            settings.get_form_component_attrs(tag_name),
+                        ]
+                        .into_iter()
+                        .flatten()
+                        .any(|attrs| attrs.contains(&CompactStr::new(name)))
+                };
                 jsx_ele.attributes.iter().for_each(|attribute| match attribute {
                     JSXAttributeItem::Attribute(attribute) => {
                         if let JSXAttributeName::Identifier(identifier) = &attribute.deref().name {
@@ -263,23 +275,7 @@ impl Rule for JsxNoTargetBlank {
                                     target_blank_tuple = check_target(val);
                                     target_span = attribute.value.as_ref().map(GetSpan::span);
                                 }
-                            } else if attribute_name == "href"
-                                || attribute_name == "action"
-                                || ctx
-                                    .settings()
-                                    .react
-                                    .get_link_component_attrs(tag_name)
-                                    .is_some_and(|link_attribute| {
-                                        link_attribute.contains(&CompactStr::new(attribute_name))
-                                    })
-                                || ctx
-                                    .settings()
-                                    .react
-                                    .get_form_component_attrs(tag_name)
-                                    .is_some_and(|form_attribute| {
-                                        form_attribute.contains(&CompactStr::new(attribute_name))
-                                    })
-                            {
+                            } else if is_link_attribute(attribute_name) {
                                 if let Some(val) = attribute.value.as_ref() {
                                     has_href_value = true;
                                     is_href_valid = check_href(val, &self.enforce_dynamic_links);
@@ -289,6 +285,16 @@ impl Rule for JsxNoTargetBlank {
                             {
                                 rel_valid_tuple = check_rel(val, self.allow_referrer);
                             }
+                        }
+                    }
+                    JSXAttributeItem::ShorthandAttribute(a) => {
+                        let name = a.name.as_str();
+                        if is_link_attribute(name) {
+                            has_href_value = true;
+                            is_href_valid = matches!(
+                                self.enforce_dynamic_links,
+                                EnforceDynamicLinksEnum::Never
+                            );
                         }
                     }
                     JSXAttributeItem::SpreadAttribute(_) => {

@@ -2,9 +2,7 @@
 
 use std::slice::IterMut;
 
-use oxc_ast::ast::{
-    JSXText, PrivateIdentifier, Program, RegExpLiteral, StringLiteral, TemplateElement,
-};
+use oxc_ast::ast::{PrivateIdentifier, Program, RegExpLiteral, StringLiteral, TemplateElement};
 use oxc_ast_visit::{
     Visit,
     utf8_to_utf16::{Utf8ToUtf16, Utf8ToUtf16Converter},
@@ -211,7 +209,7 @@ impl<O: ESTreeTokenConfig> Context for RawContext<'_, O> {
     /// Handle `JSXText` token (no-op).
     /// Kind is converted to `ESTreeKind::JSXText` when skipped by `advance_to`.
     #[inline(always)]
-    fn emit_jsx_text(&mut self, _jsx_text: &JSXText<'_>) {}
+    fn emit_jsx_text(&mut self, _start: u32) {}
 
     /// Handle `RegExpLiteral` (no-op).
     /// Kind is converted to `ESTreeKind::RegularExpression` when skipped by `advance_to`.

@@ -1157,4 +1157,159 @@ impl<'a> VisitMut<'a> for Utf8ToUtf16Converter<'_> {
         walk_mut::walk_js_doc_unknown_type(self, it);
         self.convert_offset(&mut it.span.end);
     }
+
+    fn visit_tsrx_for_expression(&mut self, it: &mut TSRXForExpression<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_for_expression(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_for_iteration(&mut self, it: &mut TSRXForIteration<'a>) {
+        // Custom implementation
+        self.convert_tsrx_for_iteration(it);
+    }
+
+    fn visit_tsrx_render_block(&mut self, it: &mut TSRXRenderBlock<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_render_block(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_code_block(&mut self, it: &mut TSRXCodeBlock<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_code_block(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_function_body(&mut self, it: &mut TSRXFunctionBody<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_function_body(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_empty_clause(&mut self, it: &mut TSRXEmptyClause<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_empty_clause(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_if_expression(&mut self, it: &mut TSRXIfExpression<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_if_expression(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_else_clause(&mut self, it: &mut TSRXElseClause<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_else_clause(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_switch_expression(&mut self, it: &mut TSRXSwitchExpression<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_switch_expression(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_switch_case(&mut self, it: &mut TSRXSwitchCase<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_switch_case(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_case_block(&mut self, it: &mut TSRXCaseBlock<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_case_block(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_try_expression(&mut self, it: &mut TSRXTryExpression<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_try_expression(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_pending_clause(&mut self, it: &mut TSRXPendingClause<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_pending_clause(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_catch_clause(&mut self, it: &mut TSRXCatchClause<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_catch_clause(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_case_setup(&mut self, it: &mut TSRXCaseSetup<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_case_setup(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_case_render(&mut self, it: &mut TSRXCaseRender<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_case_render(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_catch_body(&mut self, it: &mut TSRXCatchBody<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_catch_body(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_element_statement(&mut self, it: &mut TSRXElementStatement<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_element_statement(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_dynamic_name(&mut self, it: &mut TSRXDynamicName<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_dynamic_name(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_shorthand_attribute(&mut self, it: &mut TSRXShorthandAttribute<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_shorthand_attribute(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_raw_text(&mut self, it: &mut TSRXRawText<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_raw_text(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_template_comment(&mut self, it: &mut TSRXTemplateComment<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_template_comment(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_style_element(&mut self, it: &mut TSRXStyleElement<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_style_element(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_script_element(&mut self, it: &mut TSRXScriptElement<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_script_element(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_module_declaration(&mut self, it: &mut TSRXModuleDeclaration<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_module_declaration(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
+
+    fn visit_tsrx_import_declaration(&mut self, it: &mut TSRXImportDeclaration<'a>) {
+        self.convert_offset(&mut it.span.start);
+        walk_mut::walk_tsrx_import_declaration(self, it);
+        self.convert_offset(&mut it.span.end);
+    }
 }

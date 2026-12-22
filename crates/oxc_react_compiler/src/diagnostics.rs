@@ -1460,6 +1460,12 @@ pub fn local_fbt_variable(span: Option<Span>) -> OxcDiagnostic {
 }
 
 #[cold]
+pub fn unsupported_tsrx(span: Span) -> OxcDiagnostic {
+    diagnostic(ErrorCategory::Todo, "Lower TSRX before running React Compiler")
+        .with_label(span.primary_label("This syntax requires target-specific compilation"))
+}
+
+#[cold]
 pub fn todo_member_expression_chain_too_long(span: Span, max_length: usize) -> OxcDiagnostic {
     diagnostic(
         ErrorCategory::Todo,

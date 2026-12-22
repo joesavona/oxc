@@ -1,5 +1,8 @@
 //! [JSX](https://facebook.github.io/jsx)
 
+mod elements;
+mod tsrx;
+
 use oxc_allocator::{Allocator, ArenaBox, ArenaVec, Dummy};
 use oxc_ast::ast::*;
 use oxc_span::{GetSpan, Span};
@@ -9,6 +12,7 @@ use crate::{
     Context, ParserConfig as Config, ParserImpl, cursor::ParserCheckpoint, diagnostics,
     js::Tristate, lexer::Kind,
 };
+use elements::ParsedElement;
 
 /// Represents either a closing JSX element or fragment.
 enum JSXClosing<'a> {
@@ -36,12 +40,12 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let kind = self.cur_kind();
         let expr = if kind == Kind::RAngle {
             Expression::JSXFragment(self.parse_jsx_fragment(start, false))
-        } else if kind.is_identifier_or_keyword() {
-            Expression::JSXElement(self.parse_jsx_element(start, false))
+        } else if self.at_jsx_element_name() {
+            self.parse_jsx_element(start, false).into_expression()
         } else {
             return self.unexpected();
         };
-        self.check_adjacent_jsx_elements();
+        self.check_adjacent_jsx_elements(start);
         expr
     }
 
@@ -49,8 +53,13 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     /// adjacent JSX element that isn't wrapped in an enclosing tag, e.g.
     /// `<div></div><span></span>`.
     #[inline]
-    fn check_adjacent_jsx_elements(&mut self) {
-        if self.at(Kind::LAngle) && self.fatal_error.is_none() {
+    fn check_adjacent_jsx_elements(&mut self, start: u32) {
+        if self.fatal_error.is_some() {
+            return;
+        }
+        if self.source_type.is_tsrx() {
+            self.finish_tsrx_tag(start);
+        } else if self.at(Kind::LAngle) {
             self.set_fatal_error(diagnostics::adjacent_jsx_elements(self.cur_token().span()));
         }
     }
@@ -100,8 +109,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             // It is an element name. No node has been created for it until now.
             let name = self.parse_jsx_element_name_rest(name_span, name, contains_dash);
             let element = self.parse_jsx_element_rest(start, name, false);
-            self.check_adjacent_jsx_elements();
-            return (Expression::JSXElement(element), false);
+            self.check_adjacent_jsx_elements(start);
+            return (element.into_expression(), false);
         }
 
         // `<const T,>() => …`, or an element named `const`.
@@ -168,31 +177,51 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     /// `in_jsx_child`:
     ///     used for telling `JSXClosingElement` to parse the next jsx child or not
     ///     true when inside jsx element, false when at top level expression
-    fn parse_jsx_element(
-        &mut self,
-        start: u32,
-        in_jsx_child: bool,
-    ) -> ArenaBox<'a, JSXElement<'a>> {
+    fn parse_jsx_element(&mut self, start: u32, in_jsx_child: bool) -> ParsedElement<'a> {
         let name = self.parse_jsx_element_name();
         self.parse_jsx_element_rest(start, name, in_jsx_child)
     }
 
-    /// Parse the rest of a `JSXElement` after the `JSXElementName` of its opening element.
     fn parse_jsx_element_rest(
         &mut self,
         start: u32,
         name: JSXElementName<'a>,
         in_jsx_child: bool,
-    ) -> ArenaBox<'a, JSXElement<'a>> {
-        let (opening_element, self_closing) =
-            self.parse_jsx_opening_element(start, name, in_jsx_child);
+    ) -> ParsedElement<'a> {
+        let type_arguments = if self.is_ts { self.try_parse_type_arguments() } else { None };
+        if let JSXElementName::Dynamic(dynamic) = &name {
+            if let Some(args) = &type_arguments {
+                self.error(diagnostics::tsrx_dynamic_type_arguments(args.span));
+            }
+            if let Some(span) = elements::invalid_dynamic_name(&dynamic.expression) {
+                self.error(diagnostics::tsrx_invalid_dynamic_name(span));
+            }
+        }
+        let attributes = self.parse_jsx_attributes();
+        let self_closing = self.eat(Kind::Slash);
+        let raw_tag = self.tsrx_raw_tag(&name, self_closing);
+        if let Some(tag) = raw_tag
+            && !self_closing
+            && self.at(Kind::RAngle)
+        {
+            self.advance_for_tsrx_raw_body(tag);
+        } else if !self_closing || in_jsx_child {
+            self.expect_jsx_child(Kind::RAngle);
+        } else {
+            self.expect(Kind::RAngle);
+        }
+        let opening_element =
+            JSXOpeningElement::boxed(self.end_span(start), name, type_arguments, attributes, self);
+        if let Some(tag) = raw_tag {
+            return self.parse_raw_element(opening_element, tag, self_closing, in_jsx_child);
+        }
         let (children, closing_element) = if self_closing {
             (ArenaVec::new_in(self), None)
         } else {
             let (children, closing) = self.parse_jsx_children_and_closing(in_jsx_child);
             let closing_element = match closing {
                 JSXClosing::Element(e) => {
-                    if !Self::jsx_element_name_eq(&opening_element.name, &e.name) {
+                    if !self.jsx_element_name_eq(&opening_element.name, &e.name) {
                         self.error(diagnostics::jsx_element_no_match(
                             opening_element.name.span(),
                             e.name.span(),
@@ -212,34 +241,13 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             };
             (children, Some(closing_element))
         };
-        JSXElement::boxed(self.end_span(start), opening_element, children, closing_element, self)
-    }
-
-    /// `JSXOpeningElement` :
-    /// < `JSXElementName` `JSXAttributes_opt` >
-    ///
-    /// The cursor is after `name`.
-    fn parse_jsx_opening_element(
-        &mut self,
-        start: u32,
-        name: JSXElementName<'a>,
-        in_jsx_child: bool,
-    ) -> (
-        ArenaBox<'a, JSXOpeningElement<'a>>,
-        bool, // `true` if self-closing
-    ) {
-        // <Component<TsType> for tsx
-        let type_arguments = if self.is_ts { self.try_parse_type_arguments() } else { None };
-        let attributes = self.parse_jsx_attributes();
-        let self_closing = self.eat(Kind::Slash);
-        if !self_closing || in_jsx_child {
-            self.expect_jsx_child(Kind::RAngle);
-        } else {
-            self.expect(Kind::RAngle);
-        }
-        let elem =
-            JSXOpeningElement::boxed(self.end_span(start), name, type_arguments, attributes, self);
-        (elem, self_closing)
+        ParsedElement::Element(JSXElement::boxed(
+            self.end_span(start),
+            opening_element,
+            children,
+            closing_element,
+            self,
+        ))
     }
 
     /// `JSXElementName` :
@@ -248,6 +256,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     ///   `JSXMemberExpression`
     fn parse_jsx_element_name(&mut self) -> JSXElementName<'a> {
         let kind = self.cur_kind();
+        if kind == Kind::LCurly && self.source_type.is_tsrx() {
+            return self.parse_dynamic_name();
+        }
         if kind != Kind::Ident && !kind.is_any_keyword() {
             return self.unexpected();
         }
@@ -266,6 +277,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     ) -> JSXElementName<'a> {
         // <namespace:property />
         if self.eat(Kind::Colon) {
+            if self.source_type.is_tsrx() {
+                self.error(diagnostics::tsrx_namespaced_tag(self.end_span(span.start)));
+            }
             let namespace = JSXIdentifier::new(span, name, self);
             let (property, _) = self.parse_jsx_identifier();
             return JSXElementName::new_namespaced_name(
@@ -382,9 +396,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                     // <> open nested fragment
                     if kind == Kind::RAngle {
                         JSXChild::Fragment(p.parse_jsx_fragment(start, true))
-                    } else if kind == Kind::Ident || kind.is_any_keyword() {
+                    } else if p.at_jsx_element_name() {
                         // <ident open nested element
-                        JSXChild::Element(p.parse_jsx_element(start, true))
+                        p.parse_jsx_element(start, true).into_child()
                     } else if kind == Kind::Slash {
                         // </ closing tag - parse it inline and return
                         p.bump_any(); // bump `/`
@@ -409,6 +423,13 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                             p.parse_jsx_expression_container(start, /* in_jsx_child */ true),
                         )
                     }
+                }
+                Kind::At => p.parse_tsrx_expression(true).into(),
+                Kind::TSRXComment => {
+                    let span = p.cur_token().span();
+                    let value = p.cur_src();
+                    p.advance_for_jsx_child();
+                    JSXChild::new_template_comment(span, value, p)
                 }
                 // text
                 Kind::JSXText => JSXChild::Text(p.parse_jsx_text()),
@@ -459,6 +480,15 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         start: u32,
         in_jsx_child: bool,
     ) -> ArenaBox<'a, JSXExpressionContainer<'a>> {
+        self.parse_jsx_container(start, in_jsx_child, !in_jsx_child)
+    }
+
+    fn parse_jsx_container(
+        &mut self,
+        start: u32,
+        in_jsx_child: bool,
+        attribute: bool,
+    ) -> ArenaBox<'a, JSXExpressionContainer<'a>> {
         let expr = if self.at(Kind::RCurly) {
             if in_jsx_child {
                 self.advance_for_jsx_child();
@@ -469,7 +499,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
             // Empty expression is not allowed in JSX attribute value
             // e.g. `<C attr={} />`
-            if !in_jsx_child {
+            if attribute {
                 self.error(diagnostics::jsx_attribute_value_empty_expression(span));
             }
 
@@ -478,13 +508,19 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             JSXExpression::new_empty_expression(Span::new(span.start + 1, span.end - 1), self)
         } else {
             let expr_start = self.cur_start();
-            let expr = JSXExpression::from(self.context_add(Context::In, Self::parse_expr));
+            let expr = JSXExpression::from(
+                self.context_add(Context::In | Context::TSRXBracketed, Self::parse_expr),
+            );
             // JSX expressions may not use an unparenthesized comma operator.
-            if matches!(&expr, JSXExpression::SequenceExpression(sequence) if sequence.span.start == expr_start)
+            if !self.source_type.is_tsrx()
+                && matches!(&expr, JSXExpression::SequenceExpression(sequence) if sequence.span.start == expr_start)
             {
                 self.error(diagnostics::jsx_expressions_may_not_use_the_comma_operator(
                     expr.span(),
                 ));
+            }
+            if !attribute && self.source_type.is_tsrx() {
+                self.bump(Kind::Semicolon);
             }
             if in_jsx_child {
                 self.expect_jsx_child(Kind::RCurly);
@@ -500,7 +536,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     /// `JSXChildExpression` :
     ///   { ... `AssignmentExpression` }
     fn parse_jsx_spread_child(&mut self, start: u32) -> ArenaBox<'a, JSXSpreadChild<'a>> {
-        let expr = self.context_add(Context::In, Self::parse_expr);
+        let expr = self.context_add(Context::In | Context::TSRXBracketed, Self::parse_expr);
+        if self.source_type.is_tsrx() {
+            self.bump(Kind::Semicolon);
+        }
         self.expect_jsx_child(Kind::RCurly);
         JSXSpreadChild::boxed(self.end_span(start), expr, self)
     }
@@ -516,7 +555,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 return None;
             }
             let attribute = match kind {
-                Kind::LCurly => JSXAttributeItem::SpreadAttribute(p.parse_jsx_spread_attribute()),
+                Kind::LCurly => p.parse_jsx_braced_attribute(),
                 _ => JSXAttributeItem::Attribute(p.parse_jsx_attribute()),
             };
             Some(attribute)
@@ -539,9 +578,20 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
     /// `JSXSpreadAttribute` :
     ///   { ... `AssignmentExpression` }
-    fn parse_jsx_spread_attribute(&mut self) -> ArenaBox<'a, JSXSpreadAttribute<'a>> {
+    fn parse_jsx_braced_attribute(&mut self) -> JSXAttributeItem<'a> {
         let start = self.cur_start();
         self.bump_any(); // bump `{`
+        if !self.at(Kind::Dot3) && self.source_type.is_tsrx() {
+            let id = self.parse_identifier_name();
+            let argument = IdentifierReference::new(id.span, id.name, self);
+            self.expect(Kind::RCurly);
+            return JSXAttributeItem::new_shorthand_attribute(
+                self.end_span(start),
+                id.name,
+                argument,
+                self,
+            );
+        }
         self.expect(Kind::Dot3);
         let argument = self.context(
             Context::In,
@@ -549,7 +599,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             Self::parse_assignment_expression_or_higher,
         );
         self.expect(Kind::RCurly);
-        JSXSpreadAttribute::boxed(self.end_span(start), argument, self)
+        JSXAttributeItem::new_spread_attribute(self.end_span(start), argument, self)
     }
 
     /// `JSXAttributeName` :
@@ -587,6 +637,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 JSXAttributeValue::ExpressionContainer(expr)
             }
             Kind::LAngle => match self.parse_jsx_expression() {
+                Expression::Style(style) => JSXAttributeValue::Style(style),
+                Expression::Script(script) => JSXAttributeValue::Script(script),
                 Expression::JSXFragment(fragment) => JSXAttributeValue::Fragment(fragment),
                 Expression::JSXElement(element) => JSXAttributeValue::Element(element),
                 _ => self.unexpected(),
@@ -640,11 +692,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let span = self.cur_token().span();
         // `JSXText` has no escapes, so its value is its source text.
         let raw = Str::from(self.cur_src());
-        self.advance(Kind::JSXText);
+        self.advance_for_jsx_child();
         JSXText::boxed(span, raw, Some(raw), self)
     }
 
-    fn jsx_element_name_eq(lhs: &JSXElementName<'a>, rhs: &JSXElementName<'a>) -> bool {
+    fn jsx_element_name_eq(&self, lhs: &JSXElementName<'a>, rhs: &JSXElementName<'a>) -> bool {
         match (lhs, rhs) {
             (JSXElementName::Identifier(lhs), JSXElementName::Identifier(rhs)) => {
                 lhs.name == rhs.name
@@ -658,6 +710,12 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             }
             (JSXElementName::MemberExpression(lhs), JSXElementName::MemberExpression(rhs)) => {
                 Self::jsx_member_expression_eq(lhs, rhs)
+            }
+            (JSXElementName::Dynamic(lhs), JSXElementName::Dynamic(rhs)) => {
+                // TSRX requires the expression to be spelled the same way in both tags.
+                let left = lhs.expression.without_parentheses().span();
+                let right = rhs.expression.without_parentheses().span();
+                left.source_text(self.source_text) == right.source_text(self.source_text)
             }
             (JSXElementName::ThisExpression(_), JSXElementName::ThisExpression(_)) => true,
             _ => false,

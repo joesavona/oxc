@@ -801,6 +801,26 @@ impl ESTree for ImportDeclarationWithClause<'_, '_> {
 
 #[ast_meta]
 #[estree(
+    ts_type = "Array<ImportAttribute> | null",
+    raw_deser = "
+        const withClause = DESER[Option<Box<WithClause>>](POS_OFFSET.with_clause);
+        withClause === null ? null : withClause.attributes
+    "
+)]
+pub struct TSRXImportDeclarationWithClause<'a, 'b>(pub &'b TSRXImportDeclaration<'a>);
+
+impl ESTree for TSRXImportDeclarationWithClause<'_, '_> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        if let Some(with_clause) = &self.0.with_clause {
+            with_clause.with_entries.serialize(serializer);
+        } else {
+            Null(()).serialize(serializer);
+        }
+    }
+}
+
+#[ast_meta]
+#[estree(
     ts_type = "Array<ImportAttribute>",
     raw_deser = "
         const withClause = DESER[Option<Box<WithClause>>](POS_OFFSET.with_clause);

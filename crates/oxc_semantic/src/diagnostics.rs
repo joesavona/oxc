@@ -342,6 +342,14 @@ pub fn jsdoc_type(span: Span) -> OxcDiagnostic {
 }
 
 #[cold]
+pub fn misplaced_tsrx_module_item(span: Span) -> OxcDiagnostic {
+    OxcDiagnostic::error(
+        "A submodule declaration or import must appear directly in a namespace or module.",
+    )
+    .with_label(span)
+}
+
+#[cold]
 pub fn not_allowed_namespace_declaration(span: Span) -> OxcDiagnostic {
     ts_error(
         "1235",
@@ -441,4 +449,10 @@ pub fn ts_export_assignment_cannot_be_used_with_other_exports(span: Span) -> Oxc
     ts_error("2309", "An export assignment cannot be used in a module with other exported elements")
         .with_label(span)
         .with_help("If you want to use `export =`, remove other `export`s and put all of them to the right hand value of `export =`. If you want to use `export`s, remove `export =` statement.")
+}
+
+pub fn template_var(span: Span) -> OxcDiagnostic {
+    OxcDiagnostic::error("A var declaration cannot hoist out of a template block")
+        .with_help("Use const or let inside this block.")
+        .with_label(span)
 }

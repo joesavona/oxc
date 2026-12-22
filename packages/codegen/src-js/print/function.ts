@@ -1,5 +1,6 @@
 // Functions.
 
+import { printTemplateBody } from "./tsrx.ts";
 import { debugAssert, typeAssertIs } from "../asserts.ts";
 import { printBindingPattern } from "./binding_pattern.ts";
 import { CAT_CLOSE_BRACKET, CAT_IDENT, CAT_OTHER, CAT_START_OF_STMT } from "./categories.ts";
@@ -238,6 +239,12 @@ function printParams(params: ESTree.ParamPattern[], state: State): void {
 export function printFunctionBody(body: ESTree.FunctionBody, state: State): void {
   // `body` is a BlockStatement holding directives + statements.
   const statements = body.body;
+  /* IF TS */
+  if (statements.length === 1 && statements[0].type === "TSRXFunctionBody") {
+    printTemplateBody(statements[0], state);
+    return;
+  }
+  /* END_IF */
   if (statements.length === 0) {
     writeWithMapNoLast(state, "{", body.start, body.end, body);
     writeWithMapEnd(state, "}", CAT_OTHER, body.start, body.end, body);

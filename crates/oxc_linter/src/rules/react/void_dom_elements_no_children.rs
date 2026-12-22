@@ -95,6 +95,9 @@ impl Rule for VoidDomElementsNoChildren {
                             };
                             iden.name == "children" || iden.name == "dangerouslySetInnerHTML"
                         }
+                        JSXAttributeItem::ShorthandAttribute(a) => {
+                            matches!(a.name.as_str(), "children" | "dangerouslySetInnerHTML")
+                        }
                         JSXAttributeItem::SpreadAttribute(_) => false,
                     });
 

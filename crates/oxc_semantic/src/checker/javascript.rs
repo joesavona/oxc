@@ -528,6 +528,19 @@ pub fn check_variable_declaration(decl: &VariableDeclaration, ctx: &SemanticBuil
     {
         ctx.error(diagnostics::using_declaration_not_allowed_in_script(decl.span));
     }
+    if decl.kind.is_var() && ctx.source_type.is_tsrx() {
+        // A var would hoist through the source block but not through the
+        // function a backend may emit for it.
+        for kind in ctx.ancestry().ancestor_kinds() {
+            if is_template_block(kind) {
+                ctx.error(diagnostics::template_var(decl.span));
+                break;
+            }
+            if is_jump_boundary(kind) {
+                break;
+            }
+        }
+    }
     if decl.kind.is_await_using() && is_in_class_static_block(ctx) {
         ctx.error(diagnostics::class_static_block_await_using(decl.span));
     }
@@ -764,9 +777,7 @@ pub fn check_break_statement(stmt: &BreakStatement, ctx: &SemanticBuilder<'_>) {
                     },
                 );
             }
-            AstKind::Function(_)
-            | AstKind::ArrowFunctionExpression(_)
-            | AstKind::StaticBlock(_) => {
+            kind if is_jump_boundary(kind) => {
                 return stmt.label.as_ref().map_or_else(
                     || ctx.error(diagnostics::invalid_break(stmt.span)),
                     |label| ctx.error(diagnostics::invalid_label_jump_target(label.span)),
@@ -809,9 +820,7 @@ pub fn check_continue_statement(stmt: &ContinueStatement, ctx: &SemanticBuilder<
                     },
                 );
             }
-            AstKind::Function(_)
-            | AstKind::ArrowFunctionExpression(_)
-            | AstKind::StaticBlock(_) => {
+            kind if is_jump_boundary(kind) => {
                 return stmt.label.as_ref().map_or_else(
                     || ctx.error(diagnostics::invalid_continue(stmt.span)),
                     |label| ctx.error(diagnostics::invalid_label_jump_target(label.span)),
@@ -845,7 +854,7 @@ fn collect_label_names<'a>(ctx: &'_ SemanticBuilder<'a>) -> Vec<&'a str> {
     for node_kind in ctx.ancestry().ancestor_kinds() {
         if let AstKind::LabeledStatement(labeled_statement) = node_kind {
             labels.push(labeled_statement.label.name.as_str());
-        } else if matches!(node_kind, AstKind::Function(_) | AstKind::StaticBlock(_)) {
+        } else if is_jump_boundary(node_kind) {
             break;
         }
     }
@@ -855,10 +864,7 @@ fn collect_label_names<'a>(ctx: &'_ SemanticBuilder<'a>) -> Vec<&'a str> {
 pub fn check_labeled_statement(stmt: &LabeledStatement, ctx: &SemanticBuilder<'_>) {
     for node_kind in ctx.ancestry().ancestor_kinds() {
         match node_kind {
-            // label cannot cross boundary on function or static block
-            AstKind::Function(_)
-            | AstKind::ArrowFunctionExpression(_)
-            | AstKind::StaticBlock(_) => break,
+            kind if is_jump_boundary(kind) => break,
             // check label name redeclaration
             AstKind::LabeledStatement(label_stmt) if stmt.label.name == label_stmt.label.name => {
                 return ctx.error(diagnostics::label_redeclaration(
@@ -870,6 +876,22 @@ pub fn check_labeled_statement(stmt: &LabeledStatement, ctx: &SemanticBuilder<'_
             _ => {}
         }
     }
+}
+fn is_template_block(kind: AstKind<'_>) -> bool {
+    matches!(
+        kind,
+        AstKind::TSRXRenderBlock(_) | AstKind::TSRXCatchBody(_) | AstKind::TSRXCaseBlock(_)
+    )
+}
+
+fn is_jump_boundary(kind: AstKind<'_>) -> bool {
+    matches!(
+        kind,
+        AstKind::Function(_)
+            | AstKind::ArrowFunctionExpression(_)
+            | AstKind::StaticBlock(_)
+            | AstKind::TSRXModuleDeclaration(_)
+    ) || is_template_block(kind)
 }
 
 pub fn check_for_statement_left(
@@ -900,11 +922,11 @@ pub fn check_for_statement_left(
     }
 }
 
-pub fn check_for_of_statement(stmt: &ForOfStatement, ctx: &SemanticBuilder<'_>) {
+pub fn check_for_await(span: Span, ctx: &SemanticBuilder<'_>) {
     // ClassStaticBlockBody : ClassStaticBlockStatementList
     //   It is a Syntax Error if ClassStaticBlockStatementList Contains await is true.
-    if stmt.r#await && is_in_class_static_block(ctx) {
-        ctx.error(diagnostics::class_static_block_for_await(stmt.span));
+    if is_in_class_static_block(ctx) {
+        ctx.error(diagnostics::class_static_block_for_await(span));
     }
 }
 

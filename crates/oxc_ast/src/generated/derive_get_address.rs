@@ -8,6 +8,8 @@ use oxc_allocator::{Address, GetAddress};
 use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_modules::*;
 
 impl GetAddress for Expression<'_> {
     // `#[inline]` because compiler should boil this down to a single assembly instruction
@@ -55,6 +57,13 @@ impl GetAddress for Expression<'_> {
             Self::TSNonNullExpression(it) => GetAddress::address(it),
             Self::TSInstantiationExpression(it) => GetAddress::address(it),
             Self::V8IntrinsicExpression(it) => GetAddress::address(it),
+            Self::CodeBlock(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+            Self::For(it) => GetAddress::address(it),
+            Self::Switch(it) => GetAddress::address(it),
+            Self::Try(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
             Self::ComputedMemberExpression(it) => GetAddress::address(it),
             Self::StaticMemberExpression(it) => GetAddress::address(it),
             Self::PrivateFieldExpression(it) => GetAddress::address(it),
@@ -125,6 +134,13 @@ impl GetAddress for PropertyKey<'_> {
             Self::TSNonNullExpression(it) => GetAddress::address(it),
             Self::TSInstantiationExpression(it) => GetAddress::address(it),
             Self::V8IntrinsicExpression(it) => GetAddress::address(it),
+            Self::CodeBlock(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+            Self::For(it) => GetAddress::address(it),
+            Self::Switch(it) => GetAddress::address(it),
+            Self::Try(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
             Self::ComputedMemberExpression(it) => GetAddress::address(it),
             Self::StaticMemberExpression(it) => GetAddress::address(it),
             Self::PrivateFieldExpression(it) => GetAddress::address(it),
@@ -191,6 +207,13 @@ impl GetAddress for Argument<'_> {
             Self::TSNonNullExpression(it) => GetAddress::address(it),
             Self::TSInstantiationExpression(it) => GetAddress::address(it),
             Self::V8IntrinsicExpression(it) => GetAddress::address(it),
+            Self::CodeBlock(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+            Self::For(it) => GetAddress::address(it),
+            Self::Switch(it) => GetAddress::address(it),
+            Self::Try(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
             Self::ComputedMemberExpression(it) => GetAddress::address(it),
             Self::StaticMemberExpression(it) => GetAddress::address(it),
             Self::PrivateFieldExpression(it) => GetAddress::address(it),
@@ -334,6 +357,8 @@ impl GetAddress for Statement<'_> {
             Self::TryStatement(it) => GetAddress::address(it),
             Self::WhileStatement(it) => GetAddress::address(it),
             Self::WithStatement(it) => GetAddress::address(it),
+            Self::TSRXFunctionBody(it) => GetAddress::address(it),
+            Self::TSRXElementStatement(it) => GetAddress::address(it),
             Self::VariableDeclaration(it) => GetAddress::address(it),
             Self::FunctionDeclaration(it) => GetAddress::address(it),
             Self::ClassDeclaration(it) => GetAddress::address(it),
@@ -344,6 +369,7 @@ impl GetAddress for Statement<'_> {
             Self::TSNamespaceDeclaration(it) => GetAddress::address(it),
             Self::TSGlobalDeclaration(it) => GetAddress::address(it),
             Self::TSImportEqualsDeclaration(it) => GetAddress::address(it),
+            Self::TSRXModuleDeclaration(it) => GetAddress::address(it),
             Self::ImportDeclaration(it) => GetAddress::address(it),
             Self::ExportAllDeclaration(it) => GetAddress::address(it),
             Self::ExportDefaultDeclaration(it) => GetAddress::address(it),
@@ -352,6 +378,7 @@ impl GetAddress for Statement<'_> {
             Self::ExportFromDeclaration(it) => GetAddress::address(it),
             Self::TSExportAssignment(it) => GetAddress::address(it),
             Self::TSNamespaceExportDeclaration(it) => GetAddress::address(it),
+            Self::TSRXImportDeclaration(it) => GetAddress::address(it),
         }
     }
 }
@@ -371,6 +398,7 @@ impl GetAddress for Declaration<'_> {
             Self::TSNamespaceDeclaration(it) => GetAddress::address(it),
             Self::TSGlobalDeclaration(it) => GetAddress::address(it),
             Self::TSImportEqualsDeclaration(it) => GetAddress::address(it),
+            Self::TSRXModuleDeclaration(it) => GetAddress::address(it),
         }
     }
 }
@@ -422,6 +450,13 @@ impl GetAddress for ForStatementInit<'_> {
             Self::TSNonNullExpression(it) => GetAddress::address(it),
             Self::TSInstantiationExpression(it) => GetAddress::address(it),
             Self::V8IntrinsicExpression(it) => GetAddress::address(it),
+            Self::CodeBlock(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+            Self::For(it) => GetAddress::address(it),
+            Self::Switch(it) => GetAddress::address(it),
+            Self::Try(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
             Self::ComputedMemberExpression(it) => GetAddress::address(it),
             Self::StaticMemberExpression(it) => GetAddress::address(it),
             Self::PrivateFieldExpression(it) => GetAddress::address(it),
@@ -523,6 +558,13 @@ impl GetAddress for ArrowFunctionBody<'_> {
             Self::TSNonNullExpression(it) => GetAddress::address(it),
             Self::TSInstantiationExpression(it) => GetAddress::address(it),
             Self::V8IntrinsicExpression(it) => GetAddress::address(it),
+            Self::CodeBlock(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+            Self::For(it) => GetAddress::address(it),
+            Self::Switch(it) => GetAddress::address(it),
+            Self::Try(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
             Self::ComputedMemberExpression(it) => GetAddress::address(it),
             Self::StaticMemberExpression(it) => GetAddress::address(it),
             Self::PrivateFieldExpression(it) => GetAddress::address(it),
@@ -557,6 +599,7 @@ impl GetAddress for ModuleDeclaration<'_> {
             Self::ExportFromDeclaration(it) => GetAddress::address(it),
             Self::TSExportAssignment(it) => GetAddress::address(it),
             Self::TSNamespaceExportDeclaration(it) => GetAddress::address(it),
+            Self::TSRXImportDeclaration(it) => GetAddress::address(it),
         }
     }
 }
@@ -622,6 +665,13 @@ impl GetAddress for ExportDefaultDeclarationKind<'_> {
             Self::TSNonNullExpression(it) => GetAddress::address(it),
             Self::TSInstantiationExpression(it) => GetAddress::address(it),
             Self::V8IntrinsicExpression(it) => GetAddress::address(it),
+            Self::CodeBlock(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+            Self::For(it) => GetAddress::address(it),
+            Self::Switch(it) => GetAddress::address(it),
+            Self::Try(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
             Self::ComputedMemberExpression(it) => GetAddress::address(it),
             Self::StaticMemberExpression(it) => GetAddress::address(it),
             Self::PrivateFieldExpression(it) => GetAddress::address(it),
@@ -639,6 +689,7 @@ impl GetAddress for JSXElementName<'_> {
             Self::NamespacedName(it) => GetAddress::address(it),
             Self::MemberExpression(it) => GetAddress::address(it),
             Self::ThisExpression(it) => GetAddress::address(it),
+            Self::Dynamic(it) => GetAddress::address(it),
         }
     }
 }
@@ -662,6 +713,7 @@ impl GetAddress for JSXAttributeItem<'_> {
         match self {
             Self::Attribute(it) => GetAddress::address(it),
             Self::SpreadAttribute(it) => GetAddress::address(it),
+            Self::ShorthandAttribute(it) => GetAddress::address(it),
         }
     }
 }
@@ -686,6 +738,8 @@ impl GetAddress for JSXAttributeValue<'_> {
             Self::ExpressionContainer(it) => GetAddress::address(it),
             Self::Element(it) => GetAddress::address(it),
             Self::Fragment(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
         }
     }
 }
@@ -700,6 +754,14 @@ impl GetAddress for JSXChild<'_> {
             Self::Fragment(it) => GetAddress::address(it),
             Self::ExpressionContainer(it) => GetAddress::address(it),
             Self::Spread(it) => GetAddress::address(it),
+            Self::TemplateComment(it) => GetAddress::address(it),
+            Self::CodeBlock(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+            Self::For(it) => GetAddress::address(it),
+            Self::Switch(it) => GetAddress::address(it),
+            Self::Try(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
         }
     }
 }
@@ -895,6 +957,55 @@ impl GetAddress for TSModuleReference<'_> {
             Self::ExternalModuleReference(it) => GetAddress::address(it),
             Self::IdentifierReference(it) => GetAddress::address(it),
             Self::QualifiedName(it) => GetAddress::address(it),
+        }
+    }
+}
+
+impl GetAddress for TSRXExpression<'_> {
+    // `#[inline]` because compiler should boil this down to a single assembly instruction
+    #[inline]
+    fn address(&self) -> Address {
+        match self {
+            Self::CodeBlock(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+            Self::For(it) => GetAddress::address(it),
+            Self::Switch(it) => GetAddress::address(it),
+            Self::Try(it) => GetAddress::address(it),
+            Self::Style(it) => GetAddress::address(it),
+            Self::Script(it) => GetAddress::address(it),
+        }
+    }
+}
+
+impl GetAddress for TSRXIfAlternate<'_> {
+    // `#[inline]` because compiler should boil this down to a single assembly instruction
+    #[inline]
+    fn address(&self) -> Address {
+        match self {
+            Self::Block(it) => GetAddress::address(it),
+            Self::If(it) => GetAddress::address(it),
+        }
+    }
+}
+
+impl GetAddress for TSRXSwitchItem<'_> {
+    // `#[inline]` because compiler should boil this down to a single assembly instruction
+    #[inline]
+    fn address(&self) -> Address {
+        match self {
+            Self::Setup(it) => GetAddress::address(it),
+            Self::Render(it) => GetAddress::address(it),
+        }
+    }
+}
+
+impl GetAddress for TSRXModuleBody<'_> {
+    // `#[inline]` because compiler should boil this down to a single assembly instruction
+    #[inline]
+    fn address(&self) -> Address {
+        match self {
+            Self::TSModuleBlock(it) => GetAddress::address(it),
+            Self::TSRXModuleDeclaration(it) => GetAddress::address(it),
         }
     }
 }

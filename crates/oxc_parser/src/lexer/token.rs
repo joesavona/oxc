@@ -13,7 +13,8 @@ use super::kind::Kind;
 // - Bits 72-79 (8 bits): `is_on_new_line` (`bool`)
 // - Bits 80-87 (8 bits): `escaped` (`bool`)
 // - Bits 88-95 (8 bits): `has_separator` (`bool`)
-// - Bits 96-127 (32 bits): unused
+// - Bit 96: starts a new TSRX statement after a control directive
+// - Bits 97-127: unused
 
 const START_SHIFT: usize = 0;
 const END_SHIFT: usize = 32;
@@ -82,6 +83,17 @@ impl fmt::Debug for Token {
 }
 
 impl Token {
+    const TSRX_STATEMENT_START: u128 = 1 << 96;
+
+    #[inline]
+    pub(crate) fn starts_tsrx_statement(self) -> bool {
+        self.0 & Self::TSRX_STATEMENT_START != 0
+    }
+
+    pub(crate) fn mark_tsrx_statement_start(&mut self) {
+        self.0 |= Self::TSRX_STATEMENT_START;
+    }
+
     #[inline]
     pub(super) fn new(kind: Kind, start: u32, end: u32, pending: PendingToken) -> Self {
         debug_assert!(end >= start);

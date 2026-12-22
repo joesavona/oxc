@@ -328,6 +328,54 @@ pub(crate) enum AncestorType {
     TSInstantiationExpressionTypeArguments = 304,
     JSDocNullableTypeTypeAnnotation = 305,
     JSDocNonNullableTypeTypeAnnotation = 306,
+    TSRXForExpressionIteration = 307,
+    TSRXForExpressionEmpty = 308,
+    TSRXForIterationIterable = 309,
+    TSRXForIterationBinding = 310,
+    TSRXForIterationIndex = 311,
+    TSRXForIterationKey = 312,
+    TSRXForIterationBody = 313,
+    TSRXRenderBlockSetup = 314,
+    TSRXRenderBlockRender = 315,
+    TSRXCodeBlockBody = 316,
+    TSRXFunctionBodyDirectives = 317,
+    TSRXFunctionBodySetup = 318,
+    TSRXFunctionBodyRender = 319,
+    TSRXEmptyClauseBody = 320,
+    TSRXIfExpressionTest = 321,
+    TSRXIfExpressionConsequent = 322,
+    TSRXIfExpressionAlternate = 323,
+    TSRXElseClauseBody = 324,
+    TSRXSwitchExpressionDiscriminant = 325,
+    TSRXSwitchExpressionCases = 326,
+    TSRXSwitchCaseTest = 327,
+    TSRXSwitchCaseBody = 328,
+    TSRXCaseBlockItems = 329,
+    TSRXTryExpressionBlock = 330,
+    TSRXTryExpressionPending = 331,
+    TSRXTryExpressionHandler = 332,
+    TSRXPendingClauseBody = 333,
+    TSRXCatchClauseParam = 334,
+    TSRXCatchClauseResetParam = 335,
+    TSRXCatchClauseBody = 336,
+    TSRXCaseSetupStatement = 337,
+    TSRXCaseRenderChild = 338,
+    TSRXCatchBodySetup = 339,
+    TSRXCatchBodyRender = 340,
+    TSRXElementStatementElement = 341,
+    TSRXDynamicNameExpression = 342,
+    TSRXShorthandAttributeArgument = 343,
+    TSRXStyleElementOpeningElement = 344,
+    TSRXStyleElementContent = 345,
+    TSRXStyleElementClosingElement = 346,
+    TSRXScriptElementOpeningElement = 347,
+    TSRXScriptElementContent = 348,
+    TSRXScriptElementClosingElement = 349,
+    TSRXModuleDeclarationId = 350,
+    TSRXModuleDeclarationBody = 351,
+    TSRXImportDeclarationSpecifiers = 352,
+    TSRXImportDeclarationSource = 353,
+    TSRXImportDeclarationWithClause = 354,
 }
 
 /// Ancestor type used in AST traversal.
@@ -923,6 +971,96 @@ pub enum Ancestor<'a, 't> {
         AncestorType::JSDocNullableTypeTypeAnnotation as u16,
     JSDocNonNullableTypeTypeAnnotation(JSDocNonNullableTypeWithoutTypeAnnotation<'a, 't>) =
         AncestorType::JSDocNonNullableTypeTypeAnnotation as u16,
+    TSRXForExpressionIteration(TSRXForExpressionWithoutIteration<'a, 't>) =
+        AncestorType::TSRXForExpressionIteration as u16,
+    TSRXForExpressionEmpty(TSRXForExpressionWithoutEmpty<'a, 't>) =
+        AncestorType::TSRXForExpressionEmpty as u16,
+    TSRXForIterationIterable(TSRXForIterationWithoutIterable<'a, 't>) =
+        AncestorType::TSRXForIterationIterable as u16,
+    TSRXForIterationBinding(TSRXForIterationWithoutBinding<'a, 't>) =
+        AncestorType::TSRXForIterationBinding as u16,
+    TSRXForIterationIndex(TSRXForIterationWithoutIndex<'a, 't>) =
+        AncestorType::TSRXForIterationIndex as u16,
+    TSRXForIterationKey(TSRXForIterationWithoutKey<'a, 't>) =
+        AncestorType::TSRXForIterationKey as u16,
+    TSRXForIterationBody(TSRXForIterationWithoutBody<'a, 't>) =
+        AncestorType::TSRXForIterationBody as u16,
+    TSRXRenderBlockSetup(TSRXRenderBlockWithoutSetup<'a, 't>) =
+        AncestorType::TSRXRenderBlockSetup as u16,
+    TSRXRenderBlockRender(TSRXRenderBlockWithoutRender<'a, 't>) =
+        AncestorType::TSRXRenderBlockRender as u16,
+    TSRXCodeBlockBody(TSRXCodeBlockWithoutBody<'a, 't>) = AncestorType::TSRXCodeBlockBody as u16,
+    TSRXFunctionBodyDirectives(TSRXFunctionBodyWithoutDirectives<'a, 't>) =
+        AncestorType::TSRXFunctionBodyDirectives as u16,
+    TSRXFunctionBodySetup(TSRXFunctionBodyWithoutSetup<'a, 't>) =
+        AncestorType::TSRXFunctionBodySetup as u16,
+    TSRXFunctionBodyRender(TSRXFunctionBodyWithoutRender<'a, 't>) =
+        AncestorType::TSRXFunctionBodyRender as u16,
+    TSRXEmptyClauseBody(TSRXEmptyClauseWithoutBody<'a, 't>) =
+        AncestorType::TSRXEmptyClauseBody as u16,
+    TSRXIfExpressionTest(TSRXIfExpressionWithoutTest<'a, 't>) =
+        AncestorType::TSRXIfExpressionTest as u16,
+    TSRXIfExpressionConsequent(TSRXIfExpressionWithoutConsequent<'a, 't>) =
+        AncestorType::TSRXIfExpressionConsequent as u16,
+    TSRXIfExpressionAlternate(TSRXIfExpressionWithoutAlternate<'a, 't>) =
+        AncestorType::TSRXIfExpressionAlternate as u16,
+    TSRXElseClauseBody(TSRXElseClauseWithoutBody<'a, 't>) = AncestorType::TSRXElseClauseBody as u16,
+    TSRXSwitchExpressionDiscriminant(TSRXSwitchExpressionWithoutDiscriminant<'a, 't>) =
+        AncestorType::TSRXSwitchExpressionDiscriminant as u16,
+    TSRXSwitchExpressionCases(TSRXSwitchExpressionWithoutCases<'a, 't>) =
+        AncestorType::TSRXSwitchExpressionCases as u16,
+    TSRXSwitchCaseTest(TSRXSwitchCaseWithoutTest<'a, 't>) = AncestorType::TSRXSwitchCaseTest as u16,
+    TSRXSwitchCaseBody(TSRXSwitchCaseWithoutBody<'a, 't>) = AncestorType::TSRXSwitchCaseBody as u16,
+    TSRXCaseBlockItems(TSRXCaseBlockWithoutItems<'a, 't>) = AncestorType::TSRXCaseBlockItems as u16,
+    TSRXTryExpressionBlock(TSRXTryExpressionWithoutBlock<'a, 't>) =
+        AncestorType::TSRXTryExpressionBlock as u16,
+    TSRXTryExpressionPending(TSRXTryExpressionWithoutPending<'a, 't>) =
+        AncestorType::TSRXTryExpressionPending as u16,
+    TSRXTryExpressionHandler(TSRXTryExpressionWithoutHandler<'a, 't>) =
+        AncestorType::TSRXTryExpressionHandler as u16,
+    TSRXPendingClauseBody(TSRXPendingClauseWithoutBody<'a, 't>) =
+        AncestorType::TSRXPendingClauseBody as u16,
+    TSRXCatchClauseParam(TSRXCatchClauseWithoutParam<'a, 't>) =
+        AncestorType::TSRXCatchClauseParam as u16,
+    TSRXCatchClauseResetParam(TSRXCatchClauseWithoutResetParam<'a, 't>) =
+        AncestorType::TSRXCatchClauseResetParam as u16,
+    TSRXCatchClauseBody(TSRXCatchClauseWithoutBody<'a, 't>) =
+        AncestorType::TSRXCatchClauseBody as u16,
+    TSRXCaseSetupStatement(TSRXCaseSetupWithoutStatement<'a, 't>) =
+        AncestorType::TSRXCaseSetupStatement as u16,
+    TSRXCaseRenderChild(TSRXCaseRenderWithoutChild<'a, 't>) =
+        AncestorType::TSRXCaseRenderChild as u16,
+    TSRXCatchBodySetup(TSRXCatchBodyWithoutSetup<'a, 't>) = AncestorType::TSRXCatchBodySetup as u16,
+    TSRXCatchBodyRender(TSRXCatchBodyWithoutRender<'a, 't>) =
+        AncestorType::TSRXCatchBodyRender as u16,
+    TSRXElementStatementElement(TSRXElementStatementWithoutElement<'a, 't>) =
+        AncestorType::TSRXElementStatementElement as u16,
+    TSRXDynamicNameExpression(TSRXDynamicNameWithoutExpression<'a, 't>) =
+        AncestorType::TSRXDynamicNameExpression as u16,
+    TSRXShorthandAttributeArgument(TSRXShorthandAttributeWithoutArgument<'a, 't>) =
+        AncestorType::TSRXShorthandAttributeArgument as u16,
+    TSRXStyleElementOpeningElement(TSRXStyleElementWithoutOpeningElement<'a, 't>) =
+        AncestorType::TSRXStyleElementOpeningElement as u16,
+    TSRXStyleElementContent(TSRXStyleElementWithoutContent<'a, 't>) =
+        AncestorType::TSRXStyleElementContent as u16,
+    TSRXStyleElementClosingElement(TSRXStyleElementWithoutClosingElement<'a, 't>) =
+        AncestorType::TSRXStyleElementClosingElement as u16,
+    TSRXScriptElementOpeningElement(TSRXScriptElementWithoutOpeningElement<'a, 't>) =
+        AncestorType::TSRXScriptElementOpeningElement as u16,
+    TSRXScriptElementContent(TSRXScriptElementWithoutContent<'a, 't>) =
+        AncestorType::TSRXScriptElementContent as u16,
+    TSRXScriptElementClosingElement(TSRXScriptElementWithoutClosingElement<'a, 't>) =
+        AncestorType::TSRXScriptElementClosingElement as u16,
+    TSRXModuleDeclarationId(TSRXModuleDeclarationWithoutId<'a, 't>) =
+        AncestorType::TSRXModuleDeclarationId as u16,
+    TSRXModuleDeclarationBody(TSRXModuleDeclarationWithoutBody<'a, 't>) =
+        AncestorType::TSRXModuleDeclarationBody as u16,
+    TSRXImportDeclarationSpecifiers(TSRXImportDeclarationWithoutSpecifiers<'a, 't>) =
+        AncestorType::TSRXImportDeclarationSpecifiers as u16,
+    TSRXImportDeclarationSource(TSRXImportDeclarationWithoutSource<'a, 't>) =
+        AncestorType::TSRXImportDeclarationSource as u16,
+    TSRXImportDeclarationWithClause(TSRXImportDeclarationWithoutWithClause<'a, 't>) =
+        AncestorType::TSRXImportDeclarationWithClause as u16,
 }
 
 impl<'a, 't> Ancestor<'a, 't> {
@@ -1942,6 +2080,171 @@ impl<'a, 't> Ancestor<'a, 't> {
     }
 
     #[inline]
+    pub fn is_tsrx_for_expression(self) -> bool {
+        matches!(self, Self::TSRXForExpressionIteration(_) | Self::TSRXForExpressionEmpty(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_for_iteration(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXForIterationIterable(_)
+                | Self::TSRXForIterationBinding(_)
+                | Self::TSRXForIterationIndex(_)
+                | Self::TSRXForIterationKey(_)
+                | Self::TSRXForIterationBody(_)
+        )
+    }
+
+    #[inline]
+    pub fn is_tsrx_render_block(self) -> bool {
+        matches!(self, Self::TSRXRenderBlockSetup(_) | Self::TSRXRenderBlockRender(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_code_block(self) -> bool {
+        matches!(self, Self::TSRXCodeBlockBody(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_function_body(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXFunctionBodyDirectives(_)
+                | Self::TSRXFunctionBodySetup(_)
+                | Self::TSRXFunctionBodyRender(_)
+        )
+    }
+
+    #[inline]
+    pub fn is_tsrx_empty_clause(self) -> bool {
+        matches!(self, Self::TSRXEmptyClauseBody(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_if_expression(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXIfExpressionTest(_)
+                | Self::TSRXIfExpressionConsequent(_)
+                | Self::TSRXIfExpressionAlternate(_)
+        )
+    }
+
+    #[inline]
+    pub fn is_tsrx_else_clause(self) -> bool {
+        matches!(self, Self::TSRXElseClauseBody(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_switch_expression(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXSwitchExpressionDiscriminant(_) | Self::TSRXSwitchExpressionCases(_)
+        )
+    }
+
+    #[inline]
+    pub fn is_tsrx_switch_case(self) -> bool {
+        matches!(self, Self::TSRXSwitchCaseTest(_) | Self::TSRXSwitchCaseBody(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_case_block(self) -> bool {
+        matches!(self, Self::TSRXCaseBlockItems(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_try_expression(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXTryExpressionBlock(_)
+                | Self::TSRXTryExpressionPending(_)
+                | Self::TSRXTryExpressionHandler(_)
+        )
+    }
+
+    #[inline]
+    pub fn is_tsrx_pending_clause(self) -> bool {
+        matches!(self, Self::TSRXPendingClauseBody(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_catch_clause(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXCatchClauseParam(_)
+                | Self::TSRXCatchClauseResetParam(_)
+                | Self::TSRXCatchClauseBody(_)
+        )
+    }
+
+    #[inline]
+    pub fn is_tsrx_case_setup(self) -> bool {
+        matches!(self, Self::TSRXCaseSetupStatement(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_case_render(self) -> bool {
+        matches!(self, Self::TSRXCaseRenderChild(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_catch_body(self) -> bool {
+        matches!(self, Self::TSRXCatchBodySetup(_) | Self::TSRXCatchBodyRender(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_element_statement(self) -> bool {
+        matches!(self, Self::TSRXElementStatementElement(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_dynamic_name(self) -> bool {
+        matches!(self, Self::TSRXDynamicNameExpression(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_shorthand_attribute(self) -> bool {
+        matches!(self, Self::TSRXShorthandAttributeArgument(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_style_element(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXStyleElementOpeningElement(_)
+                | Self::TSRXStyleElementContent(_)
+                | Self::TSRXStyleElementClosingElement(_)
+        )
+    }
+
+    #[inline]
+    pub fn is_tsrx_script_element(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXScriptElementOpeningElement(_)
+                | Self::TSRXScriptElementContent(_)
+                | Self::TSRXScriptElementClosingElement(_)
+        )
+    }
+
+    #[inline]
+    pub fn is_tsrx_module_declaration(self) -> bool {
+        matches!(self, Self::TSRXModuleDeclarationId(_) | Self::TSRXModuleDeclarationBody(_))
+    }
+
+    #[inline]
+    pub fn is_tsrx_import_declaration(self) -> bool {
+        matches!(
+            self,
+            Self::TSRXImportDeclarationSpecifiers(_)
+                | Self::TSRXImportDeclarationSource(_)
+                | Self::TSRXImportDeclarationWithClause(_)
+        )
+    }
+
+    #[inline]
     pub fn is_parent_of_statement(self) -> bool {
         matches!(
             self,
@@ -1960,6 +2263,10 @@ impl<'a, 't> Ancestor<'a, 't> {
                 | Self::FunctionBodyStatements(_)
                 | Self::StaticBlockBody(_)
                 | Self::TSModuleBlockBody(_)
+                | Self::TSRXRenderBlockSetup(_)
+                | Self::TSRXFunctionBodySetup(_)
+                | Self::TSRXCaseSetupStatement(_)
+                | Self::TSRXCatchBodySetup(_)
         )
     }
 
@@ -2050,6 +2357,13 @@ impl<'a, 't> Ancestor<'a, 't> {
                 | Self::DecoratorExpression(_)
                 | Self::TSExportAssignmentExpression(_)
                 | Self::TSInstantiationExpressionExpression(_)
+                | Self::TSRXForIterationIterable(_)
+                | Self::TSRXForIterationKey(_)
+                | Self::TSRXIfExpressionTest(_)
+                | Self::TSRXSwitchExpressionDiscriminant(_)
+                | Self::TSRXSwitchCaseTest(_)
+                | Self::TSRXElementStatementElement(_)
+                | Self::TSRXDynamicNameExpression(_)
         )
     }
 
@@ -2138,7 +2452,10 @@ impl<'a, 't> Ancestor<'a, 't> {
 
     #[inline]
     pub fn is_parent_of_import_declaration_specifier(self) -> bool {
-        matches!(self, Self::ImportDeclarationSpecifiers(_))
+        matches!(
+            self,
+            Self::ImportDeclarationSpecifiers(_) | Self::TSRXImportDeclarationSpecifiers(_)
+        )
     }
 
     #[inline]
@@ -2169,7 +2486,15 @@ impl<'a, 't> Ancestor<'a, 't> {
 
     #[inline]
     pub fn is_parent_of_jsx_child(self) -> bool {
-        matches!(self, Self::JSXElementChildren(_) | Self::JSXFragmentChildren(_))
+        matches!(
+            self,
+            Self::JSXElementChildren(_)
+                | Self::JSXFragmentChildren(_)
+                | Self::TSRXRenderBlockRender(_)
+                | Self::TSRXFunctionBodyRender(_)
+                | Self::TSRXCaseRenderChild(_)
+                | Self::TSRXCatchBodyRender(_)
+        )
     }
 
     #[inline]
@@ -2290,6 +2615,26 @@ impl<'a, 't> Ancestor<'a, 't> {
     #[inline]
     pub fn is_parent_of_ts_module_reference(self) -> bool {
         matches!(self, Self::TSImportEqualsDeclarationModuleReference(_))
+    }
+
+    #[inline]
+    pub fn is_parent_of_tsrx_if_alternate(self) -> bool {
+        matches!(self, Self::TSRXElseClauseBody(_))
+    }
+
+    #[inline]
+    pub fn is_parent_of_tsrx_switch_item(self) -> bool {
+        matches!(self, Self::TSRXCaseBlockItems(_))
+    }
+
+    #[inline]
+    pub fn is_parent_of_tsrx_module_name(self) -> bool {
+        matches!(self, Self::TSRXModuleDeclarationId(_))
+    }
+
+    #[inline]
+    pub fn is_parent_of_tsrx_module_body(self) -> bool {
+        matches!(self, Self::TSRXModuleDeclarationBody(_))
     }
 }
 
@@ -2606,6 +2951,54 @@ impl<'a, 't> GetAddress for Ancestor<'a, 't> {
             Self::TSInstantiationExpressionTypeArguments(a) => a.address(),
             Self::JSDocNullableTypeTypeAnnotation(a) => a.address(),
             Self::JSDocNonNullableTypeTypeAnnotation(a) => a.address(),
+            Self::TSRXForExpressionIteration(a) => a.address(),
+            Self::TSRXForExpressionEmpty(a) => a.address(),
+            Self::TSRXForIterationIterable(a) => a.address(),
+            Self::TSRXForIterationBinding(a) => a.address(),
+            Self::TSRXForIterationIndex(a) => a.address(),
+            Self::TSRXForIterationKey(a) => a.address(),
+            Self::TSRXForIterationBody(a) => a.address(),
+            Self::TSRXRenderBlockSetup(a) => a.address(),
+            Self::TSRXRenderBlockRender(a) => a.address(),
+            Self::TSRXCodeBlockBody(a) => a.address(),
+            Self::TSRXFunctionBodyDirectives(a) => a.address(),
+            Self::TSRXFunctionBodySetup(a) => a.address(),
+            Self::TSRXFunctionBodyRender(a) => a.address(),
+            Self::TSRXEmptyClauseBody(a) => a.address(),
+            Self::TSRXIfExpressionTest(a) => a.address(),
+            Self::TSRXIfExpressionConsequent(a) => a.address(),
+            Self::TSRXIfExpressionAlternate(a) => a.address(),
+            Self::TSRXElseClauseBody(a) => a.address(),
+            Self::TSRXSwitchExpressionDiscriminant(a) => a.address(),
+            Self::TSRXSwitchExpressionCases(a) => a.address(),
+            Self::TSRXSwitchCaseTest(a) => a.address(),
+            Self::TSRXSwitchCaseBody(a) => a.address(),
+            Self::TSRXCaseBlockItems(a) => a.address(),
+            Self::TSRXTryExpressionBlock(a) => a.address(),
+            Self::TSRXTryExpressionPending(a) => a.address(),
+            Self::TSRXTryExpressionHandler(a) => a.address(),
+            Self::TSRXPendingClauseBody(a) => a.address(),
+            Self::TSRXCatchClauseParam(a) => a.address(),
+            Self::TSRXCatchClauseResetParam(a) => a.address(),
+            Self::TSRXCatchClauseBody(a) => a.address(),
+            Self::TSRXCaseSetupStatement(a) => a.address(),
+            Self::TSRXCaseRenderChild(a) => a.address(),
+            Self::TSRXCatchBodySetup(a) => a.address(),
+            Self::TSRXCatchBodyRender(a) => a.address(),
+            Self::TSRXElementStatementElement(a) => a.address(),
+            Self::TSRXDynamicNameExpression(a) => a.address(),
+            Self::TSRXShorthandAttributeArgument(a) => a.address(),
+            Self::TSRXStyleElementOpeningElement(a) => a.address(),
+            Self::TSRXStyleElementContent(a) => a.address(),
+            Self::TSRXStyleElementClosingElement(a) => a.address(),
+            Self::TSRXScriptElementOpeningElement(a) => a.address(),
+            Self::TSRXScriptElementContent(a) => a.address(),
+            Self::TSRXScriptElementClosingElement(a) => a.address(),
+            Self::TSRXModuleDeclarationId(a) => a.address(),
+            Self::TSRXModuleDeclarationBody(a) => a.address(),
+            Self::TSRXImportDeclarationSpecifiers(a) => a.address(),
+            Self::TSRXImportDeclarationSource(a) => a.address(),
+            Self::TSRXImportDeclarationWithClause(a) => a.address(),
         }
     }
 }
@@ -18540,6 +18933,2295 @@ impl<'a, 't> JSDocNonNullableTypeWithoutTypeAnnotation<'a, 't> {
 }
 
 impl<'a, 't> GetAddress for JSDocNonNullableTypeWithoutTypeAnnotation<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_FOR_EXPRESSION_NODE_ID: usize = offset_of!(TSRXForExpression, node_id);
+pub(crate) const OFFSET_TSRX_FOR_EXPRESSION_SPAN: usize = offset_of!(TSRXForExpression, span);
+pub(crate) const OFFSET_TSRX_FOR_EXPRESSION_ITERATION: usize =
+    offset_of!(TSRXForExpression, iteration);
+pub(crate) const OFFSET_TSRX_FOR_EXPRESSION_EMPTY: usize = offset_of!(TSRXForExpression, empty);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXForExpressionWithoutIteration<'a, 't>(
+    pub(crate) *const TSRXForExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXForExpressionWithoutIteration<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_EXPRESSION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn empty(self) -> &'t Option<ArenaBox<'a, TSRXEmptyClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_EXPRESSION_EMPTY)
+                as *const Option<ArenaBox<'a, TSRXEmptyClause<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXForExpressionWithoutIteration<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXForExpressionWithoutEmpty<'a, 't>(
+    pub(crate) *const TSRXForExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXForExpressionWithoutEmpty<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_EXPRESSION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn iteration(self) -> &'t ArenaBox<'a, TSRXForIteration<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_EXPRESSION_ITERATION)
+                as *const ArenaBox<'a, TSRXForIteration<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXForExpressionWithoutEmpty<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_NODE_ID: usize = offset_of!(TSRXForIteration, node_id);
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_SPAN: usize = offset_of!(TSRXForIteration, span);
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_AWAIT: usize = offset_of!(TSRXForIteration, r#await);
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_ITERABLE: usize = offset_of!(TSRXForIteration, iterable);
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_BINDING: usize = offset_of!(TSRXForIteration, binding);
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_INDEX: usize = offset_of!(TSRXForIteration, index);
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_KEY: usize = offset_of!(TSRXForIteration, key);
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_BODY: usize = offset_of!(TSRXForIteration, body);
+pub(crate) const OFFSET_TSRX_FOR_ITERATION_SCOPE_ID: usize = offset_of!(TSRXForIteration, scope_id);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXForIterationWithoutIterable<'a, 't>(
+    pub(crate) *const TSRXForIteration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXForIterationWithoutIterable<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn r#await(self) -> &'t bool {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_AWAIT) as *const bool) }
+    }
+
+    #[inline]
+    pub fn binding(self) -> &'t ArenaBox<'a, VariableDeclaration<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_BINDING)
+                as *const ArenaBox<'a, VariableDeclaration<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn index(self) -> &'t Option<BindingIdentifier<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_INDEX)
+                as *const Option<BindingIdentifier<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn key(self) -> &'t Option<Expression<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_KEY)
+                as *const Option<Expression<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn body(self) -> &'t ArenaBox<'a, TSRXRenderBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_BODY)
+                as *const ArenaBox<'a, TSRXRenderBlock<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXForIterationWithoutIterable<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXForIterationWithoutBinding<'a, 't>(
+    pub(crate) *const TSRXForIteration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXForIterationWithoutBinding<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn r#await(self) -> &'t bool {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_AWAIT) as *const bool) }
+    }
+
+    #[inline]
+    pub fn iterable(self) -> &'t Expression<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_ITERABLE)
+                as *const Expression<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn index(self) -> &'t Option<BindingIdentifier<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_INDEX)
+                as *const Option<BindingIdentifier<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn key(self) -> &'t Option<Expression<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_KEY)
+                as *const Option<Expression<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn body(self) -> &'t ArenaBox<'a, TSRXRenderBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_BODY)
+                as *const ArenaBox<'a, TSRXRenderBlock<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXForIterationWithoutBinding<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXForIterationWithoutIndex<'a, 't>(
+    pub(crate) *const TSRXForIteration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXForIterationWithoutIndex<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn r#await(self) -> &'t bool {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_AWAIT) as *const bool) }
+    }
+
+    #[inline]
+    pub fn iterable(self) -> &'t Expression<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_ITERABLE)
+                as *const Expression<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn binding(self) -> &'t ArenaBox<'a, VariableDeclaration<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_BINDING)
+                as *const ArenaBox<'a, VariableDeclaration<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn key(self) -> &'t Option<Expression<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_KEY)
+                as *const Option<Expression<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn body(self) -> &'t ArenaBox<'a, TSRXRenderBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_BODY)
+                as *const ArenaBox<'a, TSRXRenderBlock<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXForIterationWithoutIndex<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXForIterationWithoutKey<'a, 't>(
+    pub(crate) *const TSRXForIteration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXForIterationWithoutKey<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn r#await(self) -> &'t bool {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_AWAIT) as *const bool) }
+    }
+
+    #[inline]
+    pub fn iterable(self) -> &'t Expression<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_ITERABLE)
+                as *const Expression<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn binding(self) -> &'t ArenaBox<'a, VariableDeclaration<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_BINDING)
+                as *const ArenaBox<'a, VariableDeclaration<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn index(self) -> &'t Option<BindingIdentifier<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_INDEX)
+                as *const Option<BindingIdentifier<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn body(self) -> &'t ArenaBox<'a, TSRXRenderBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_BODY)
+                as *const ArenaBox<'a, TSRXRenderBlock<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXForIterationWithoutKey<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXForIterationWithoutBody<'a, 't>(
+    pub(crate) *const TSRXForIteration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXForIterationWithoutBody<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn r#await(self) -> &'t bool {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_AWAIT) as *const bool) }
+    }
+
+    #[inline]
+    pub fn iterable(self) -> &'t Expression<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_ITERABLE)
+                as *const Expression<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn binding(self) -> &'t ArenaBox<'a, VariableDeclaration<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_BINDING)
+                as *const ArenaBox<'a, VariableDeclaration<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn index(self) -> &'t Option<BindingIdentifier<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_INDEX)
+                as *const Option<BindingIdentifier<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn key(self) -> &'t Option<Expression<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_KEY)
+                as *const Option<Expression<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FOR_ITERATION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXForIterationWithoutBody<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_RENDER_BLOCK_NODE_ID: usize = offset_of!(TSRXRenderBlock, node_id);
+pub(crate) const OFFSET_TSRX_RENDER_BLOCK_SPAN: usize = offset_of!(TSRXRenderBlock, span);
+pub(crate) const OFFSET_TSRX_RENDER_BLOCK_SETUP: usize = offset_of!(TSRXRenderBlock, setup);
+pub(crate) const OFFSET_TSRX_RENDER_BLOCK_RENDER: usize = offset_of!(TSRXRenderBlock, render);
+pub(crate) const OFFSET_TSRX_RENDER_BLOCK_SCOPE_ID: usize = offset_of!(TSRXRenderBlock, scope_id);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXRenderBlockWithoutSetup<'a, 't>(
+    pub(crate) *const TSRXRenderBlock<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXRenderBlockWithoutSetup<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_RENDER_BLOCK_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_RENDER_BLOCK_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn render(self) -> &'t Option<JSXChild<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_RENDER_BLOCK_RENDER)
+                as *const Option<JSXChild<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_RENDER_BLOCK_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXRenderBlockWithoutSetup<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXRenderBlockWithoutRender<'a, 't>(
+    pub(crate) *const TSRXRenderBlock<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXRenderBlockWithoutRender<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_RENDER_BLOCK_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_RENDER_BLOCK_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn setup(self) -> &'t ArenaVec<'a, Statement<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_RENDER_BLOCK_SETUP)
+                as *const ArenaVec<'a, Statement<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_RENDER_BLOCK_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXRenderBlockWithoutRender<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_CODE_BLOCK_NODE_ID: usize = offset_of!(TSRXCodeBlock, node_id);
+pub(crate) const OFFSET_TSRX_CODE_BLOCK_SPAN: usize = offset_of!(TSRXCodeBlock, span);
+pub(crate) const OFFSET_TSRX_CODE_BLOCK_BODY: usize = offset_of!(TSRXCodeBlock, body);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCodeBlockWithoutBody<'a, 't>(
+    pub(crate) *const TSRXCodeBlock<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCodeBlockWithoutBody<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CODE_BLOCK_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CODE_BLOCK_SPAN) as *const Span) }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCodeBlockWithoutBody<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_FUNCTION_BODY_NODE_ID: usize = offset_of!(TSRXFunctionBody, node_id);
+pub(crate) const OFFSET_TSRX_FUNCTION_BODY_SPAN: usize = offset_of!(TSRXFunctionBody, span);
+pub(crate) const OFFSET_TSRX_FUNCTION_BODY_DIRECTIVES: usize =
+    offset_of!(TSRXFunctionBody, directives);
+pub(crate) const OFFSET_TSRX_FUNCTION_BODY_SETUP: usize = offset_of!(TSRXFunctionBody, setup);
+pub(crate) const OFFSET_TSRX_FUNCTION_BODY_RENDER: usize = offset_of!(TSRXFunctionBody, render);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXFunctionBodyWithoutDirectives<'a, 't>(
+    pub(crate) *const TSRXFunctionBody<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXFunctionBodyWithoutDirectives<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn setup(self) -> &'t ArenaVec<'a, Statement<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_SETUP)
+                as *const ArenaVec<'a, Statement<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn render(self) -> &'t Option<JSXChild<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_RENDER)
+                as *const Option<JSXChild<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXFunctionBodyWithoutDirectives<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXFunctionBodyWithoutSetup<'a, 't>(
+    pub(crate) *const TSRXFunctionBody<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXFunctionBodyWithoutSetup<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn directives(self) -> &'t ArenaVec<'a, Directive<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_DIRECTIVES)
+                as *const ArenaVec<'a, Directive<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn render(self) -> &'t Option<JSXChild<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_RENDER)
+                as *const Option<JSXChild<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXFunctionBodyWithoutSetup<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXFunctionBodyWithoutRender<'a, 't>(
+    pub(crate) *const TSRXFunctionBody<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXFunctionBodyWithoutRender<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn directives(self) -> &'t ArenaVec<'a, Directive<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_DIRECTIVES)
+                as *const ArenaVec<'a, Directive<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn setup(self) -> &'t ArenaVec<'a, Statement<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_FUNCTION_BODY_SETUP)
+                as *const ArenaVec<'a, Statement<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXFunctionBodyWithoutRender<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_EMPTY_CLAUSE_NODE_ID: usize = offset_of!(TSRXEmptyClause, node_id);
+pub(crate) const OFFSET_TSRX_EMPTY_CLAUSE_SPAN: usize = offset_of!(TSRXEmptyClause, span);
+pub(crate) const OFFSET_TSRX_EMPTY_CLAUSE_BODY: usize = offset_of!(TSRXEmptyClause, body);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXEmptyClauseWithoutBody<'a, 't>(
+    pub(crate) *const TSRXEmptyClause<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXEmptyClauseWithoutBody<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_EMPTY_CLAUSE_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_EMPTY_CLAUSE_SPAN) as *const Span) }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXEmptyClauseWithoutBody<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_IF_EXPRESSION_NODE_ID: usize = offset_of!(TSRXIfExpression, node_id);
+pub(crate) const OFFSET_TSRX_IF_EXPRESSION_SPAN: usize = offset_of!(TSRXIfExpression, span);
+pub(crate) const OFFSET_TSRX_IF_EXPRESSION_TEST: usize = offset_of!(TSRXIfExpression, test);
+pub(crate) const OFFSET_TSRX_IF_EXPRESSION_CONSEQUENT: usize =
+    offset_of!(TSRXIfExpression, consequent);
+pub(crate) const OFFSET_TSRX_IF_EXPRESSION_ALTERNATE: usize =
+    offset_of!(TSRXIfExpression, alternate);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXIfExpressionWithoutTest<'a, 't>(
+    pub(crate) *const TSRXIfExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXIfExpressionWithoutTest<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn consequent(self) -> &'t ArenaBox<'a, TSRXRenderBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_CONSEQUENT)
+                as *const ArenaBox<'a, TSRXRenderBlock<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn alternate(self) -> &'t Option<ArenaBox<'a, TSRXElseClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_ALTERNATE)
+                as *const Option<ArenaBox<'a, TSRXElseClause<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXIfExpressionWithoutTest<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXIfExpressionWithoutConsequent<'a, 't>(
+    pub(crate) *const TSRXIfExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXIfExpressionWithoutConsequent<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn test(self) -> &'t Expression<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_TEST) as *const Expression<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn alternate(self) -> &'t Option<ArenaBox<'a, TSRXElseClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_ALTERNATE)
+                as *const Option<ArenaBox<'a, TSRXElseClause<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXIfExpressionWithoutConsequent<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXIfExpressionWithoutAlternate<'a, 't>(
+    pub(crate) *const TSRXIfExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXIfExpressionWithoutAlternate<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn test(self) -> &'t Expression<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_TEST) as *const Expression<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn consequent(self) -> &'t ArenaBox<'a, TSRXRenderBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IF_EXPRESSION_CONSEQUENT)
+                as *const ArenaBox<'a, TSRXRenderBlock<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXIfExpressionWithoutAlternate<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_ELSE_CLAUSE_NODE_ID: usize = offset_of!(TSRXElseClause, node_id);
+pub(crate) const OFFSET_TSRX_ELSE_CLAUSE_SPAN: usize = offset_of!(TSRXElseClause, span);
+pub(crate) const OFFSET_TSRX_ELSE_CLAUSE_BODY: usize = offset_of!(TSRXElseClause, body);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXElseClauseWithoutBody<'a, 't>(
+    pub(crate) *const TSRXElseClause<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXElseClauseWithoutBody<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_ELSE_CLAUSE_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_ELSE_CLAUSE_SPAN) as *const Span) }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXElseClauseWithoutBody<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_SWITCH_EXPRESSION_NODE_ID: usize =
+    offset_of!(TSRXSwitchExpression, node_id);
+pub(crate) const OFFSET_TSRX_SWITCH_EXPRESSION_SPAN: usize = offset_of!(TSRXSwitchExpression, span);
+pub(crate) const OFFSET_TSRX_SWITCH_EXPRESSION_DISCRIMINANT: usize =
+    offset_of!(TSRXSwitchExpression, discriminant);
+pub(crate) const OFFSET_TSRX_SWITCH_EXPRESSION_CASES: usize =
+    offset_of!(TSRXSwitchExpression, cases);
+pub(crate) const OFFSET_TSRX_SWITCH_EXPRESSION_SCOPE_ID: usize =
+    offset_of!(TSRXSwitchExpression, scope_id);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXSwitchExpressionWithoutDiscriminant<'a, 't>(
+    pub(crate) *const TSRXSwitchExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXSwitchExpressionWithoutDiscriminant<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_EXPRESSION_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn cases(self) -> &'t ArenaVec<'a, TSRXSwitchCase<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_EXPRESSION_CASES)
+                as *const ArenaVec<'a, TSRXSwitchCase<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_EXPRESSION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXSwitchExpressionWithoutDiscriminant<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXSwitchExpressionWithoutCases<'a, 't>(
+    pub(crate) *const TSRXSwitchExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXSwitchExpressionWithoutCases<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_EXPRESSION_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn discriminant(self) -> &'t Expression<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_EXPRESSION_DISCRIMINANT)
+                as *const Expression<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_EXPRESSION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXSwitchExpressionWithoutCases<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_SWITCH_CASE_NODE_ID: usize = offset_of!(TSRXSwitchCase, node_id);
+pub(crate) const OFFSET_TSRX_SWITCH_CASE_SPAN: usize = offset_of!(TSRXSwitchCase, span);
+pub(crate) const OFFSET_TSRX_SWITCH_CASE_TEST: usize = offset_of!(TSRXSwitchCase, test);
+pub(crate) const OFFSET_TSRX_SWITCH_CASE_BODY: usize = offset_of!(TSRXSwitchCase, body);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXSwitchCaseWithoutTest<'a, 't>(
+    pub(crate) *const TSRXSwitchCase<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXSwitchCaseWithoutTest<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_CASE_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_CASE_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn body(self) -> &'t ArenaBox<'a, TSRXCaseBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_CASE_BODY)
+                as *const ArenaBox<'a, TSRXCaseBlock<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXSwitchCaseWithoutTest<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXSwitchCaseWithoutBody<'a, 't>(
+    pub(crate) *const TSRXSwitchCase<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXSwitchCaseWithoutBody<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_CASE_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_CASE_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn test(self) -> &'t Option<Expression<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SWITCH_CASE_TEST)
+                as *const Option<Expression<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXSwitchCaseWithoutBody<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_CASE_BLOCK_NODE_ID: usize = offset_of!(TSRXCaseBlock, node_id);
+pub(crate) const OFFSET_TSRX_CASE_BLOCK_SPAN: usize = offset_of!(TSRXCaseBlock, span);
+pub(crate) const OFFSET_TSRX_CASE_BLOCK_ITEMS: usize = offset_of!(TSRXCaseBlock, items);
+pub(crate) const OFFSET_TSRX_CASE_BLOCK_SCOPE_ID: usize = offset_of!(TSRXCaseBlock, scope_id);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCaseBlockWithoutItems<'a, 't>(
+    pub(crate) *const TSRXCaseBlock<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCaseBlockWithoutItems<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CASE_BLOCK_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CASE_BLOCK_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CASE_BLOCK_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCaseBlockWithoutItems<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_TRY_EXPRESSION_NODE_ID: usize = offset_of!(TSRXTryExpression, node_id);
+pub(crate) const OFFSET_TSRX_TRY_EXPRESSION_SPAN: usize = offset_of!(TSRXTryExpression, span);
+pub(crate) const OFFSET_TSRX_TRY_EXPRESSION_BLOCK: usize = offset_of!(TSRXTryExpression, block);
+pub(crate) const OFFSET_TSRX_TRY_EXPRESSION_PENDING: usize = offset_of!(TSRXTryExpression, pending);
+pub(crate) const OFFSET_TSRX_TRY_EXPRESSION_HANDLER: usize = offset_of!(TSRXTryExpression, handler);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXTryExpressionWithoutBlock<'a, 't>(
+    pub(crate) *const TSRXTryExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXTryExpressionWithoutBlock<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn pending(self) -> &'t Option<ArenaBox<'a, TSRXPendingClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_PENDING)
+                as *const Option<ArenaBox<'a, TSRXPendingClause<'a>>>)
+        }
+    }
+
+    #[inline]
+    pub fn handler(self) -> &'t Option<ArenaBox<'a, TSRXCatchClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_HANDLER)
+                as *const Option<ArenaBox<'a, TSRXCatchClause<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXTryExpressionWithoutBlock<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXTryExpressionWithoutPending<'a, 't>(
+    pub(crate) *const TSRXTryExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXTryExpressionWithoutPending<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn block(self) -> &'t ArenaBox<'a, TSRXRenderBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_BLOCK)
+                as *const ArenaBox<'a, TSRXRenderBlock<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn handler(self) -> &'t Option<ArenaBox<'a, TSRXCatchClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_HANDLER)
+                as *const Option<ArenaBox<'a, TSRXCatchClause<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXTryExpressionWithoutPending<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXTryExpressionWithoutHandler<'a, 't>(
+    pub(crate) *const TSRXTryExpression<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXTryExpressionWithoutHandler<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn block(self) -> &'t ArenaBox<'a, TSRXRenderBlock<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_BLOCK)
+                as *const ArenaBox<'a, TSRXRenderBlock<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn pending(self) -> &'t Option<ArenaBox<'a, TSRXPendingClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_TRY_EXPRESSION_PENDING)
+                as *const Option<ArenaBox<'a, TSRXPendingClause<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXTryExpressionWithoutHandler<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_PENDING_CLAUSE_NODE_ID: usize = offset_of!(TSRXPendingClause, node_id);
+pub(crate) const OFFSET_TSRX_PENDING_CLAUSE_SPAN: usize = offset_of!(TSRXPendingClause, span);
+pub(crate) const OFFSET_TSRX_PENDING_CLAUSE_BODY: usize = offset_of!(TSRXPendingClause, body);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXPendingClauseWithoutBody<'a, 't>(
+    pub(crate) *const TSRXPendingClause<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXPendingClauseWithoutBody<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_PENDING_CLAUSE_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_PENDING_CLAUSE_SPAN) as *const Span) }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXPendingClauseWithoutBody<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_CATCH_CLAUSE_NODE_ID: usize = offset_of!(TSRXCatchClause, node_id);
+pub(crate) const OFFSET_TSRX_CATCH_CLAUSE_SPAN: usize = offset_of!(TSRXCatchClause, span);
+pub(crate) const OFFSET_TSRX_CATCH_CLAUSE_PARAM: usize = offset_of!(TSRXCatchClause, param);
+pub(crate) const OFFSET_TSRX_CATCH_CLAUSE_RESET_PARAM: usize =
+    offset_of!(TSRXCatchClause, reset_param);
+pub(crate) const OFFSET_TSRX_CATCH_CLAUSE_BODY: usize = offset_of!(TSRXCatchClause, body);
+pub(crate) const OFFSET_TSRX_CATCH_CLAUSE_SCOPE_ID: usize = offset_of!(TSRXCatchClause, scope_id);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCatchClauseWithoutParam<'a, 't>(
+    pub(crate) *const TSRXCatchClause<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCatchClauseWithoutParam<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn reset_param(self) -> &'t Option<CatchParameter<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_RESET_PARAM)
+                as *const Option<CatchParameter<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn body(self) -> &'t ArenaBox<'a, TSRXCatchBody<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_BODY)
+                as *const ArenaBox<'a, TSRXCatchBody<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCatchClauseWithoutParam<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCatchClauseWithoutResetParam<'a, 't>(
+    pub(crate) *const TSRXCatchClause<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCatchClauseWithoutResetParam<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn param(self) -> &'t Option<CatchParameter<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_PARAM)
+                as *const Option<CatchParameter<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn body(self) -> &'t ArenaBox<'a, TSRXCatchBody<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_BODY)
+                as *const ArenaBox<'a, TSRXCatchBody<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCatchClauseWithoutResetParam<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCatchClauseWithoutBody<'a, 't>(
+    pub(crate) *const TSRXCatchClause<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCatchClauseWithoutBody<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn param(self) -> &'t Option<CatchParameter<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_PARAM)
+                as *const Option<CatchParameter<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn reset_param(self) -> &'t Option<CatchParameter<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_RESET_PARAM)
+                as *const Option<CatchParameter<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_CLAUSE_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCatchClauseWithoutBody<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_CASE_SETUP_NODE_ID: usize = offset_of!(TSRXCaseSetup, node_id);
+pub(crate) const OFFSET_TSRX_CASE_SETUP_SPAN: usize = offset_of!(TSRXCaseSetup, span);
+pub(crate) const OFFSET_TSRX_CASE_SETUP_STATEMENT: usize = offset_of!(TSRXCaseSetup, statement);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCaseSetupWithoutStatement<'a, 't>(
+    pub(crate) *const TSRXCaseSetup<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCaseSetupWithoutStatement<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CASE_SETUP_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CASE_SETUP_SPAN) as *const Span) }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCaseSetupWithoutStatement<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_CASE_RENDER_NODE_ID: usize = offset_of!(TSRXCaseRender, node_id);
+pub(crate) const OFFSET_TSRX_CASE_RENDER_SPAN: usize = offset_of!(TSRXCaseRender, span);
+pub(crate) const OFFSET_TSRX_CASE_RENDER_CHILD: usize = offset_of!(TSRXCaseRender, child);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCaseRenderWithoutChild<'a, 't>(
+    pub(crate) *const TSRXCaseRender<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCaseRenderWithoutChild<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CASE_RENDER_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CASE_RENDER_SPAN) as *const Span) }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCaseRenderWithoutChild<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_CATCH_BODY_NODE_ID: usize = offset_of!(TSRXCatchBody, node_id);
+pub(crate) const OFFSET_TSRX_CATCH_BODY_SPAN: usize = offset_of!(TSRXCatchBody, span);
+pub(crate) const OFFSET_TSRX_CATCH_BODY_SETUP: usize = offset_of!(TSRXCatchBody, setup);
+pub(crate) const OFFSET_TSRX_CATCH_BODY_RENDER: usize = offset_of!(TSRXCatchBody, render);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCatchBodyWithoutSetup<'a, 't>(
+    pub(crate) *const TSRXCatchBody<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCatchBodyWithoutSetup<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_BODY_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_BODY_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn render(self) -> &'t Option<JSXChild<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_BODY_RENDER)
+                as *const Option<JSXChild<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCatchBodyWithoutSetup<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXCatchBodyWithoutRender<'a, 't>(
+    pub(crate) *const TSRXCatchBody<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXCatchBodyWithoutRender<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_BODY_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_BODY_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn setup(self) -> &'t ArenaVec<'a, Statement<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_CATCH_BODY_SETUP)
+                as *const ArenaVec<'a, Statement<'a>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXCatchBodyWithoutRender<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_ELEMENT_STATEMENT_NODE_ID: usize =
+    offset_of!(TSRXElementStatement, node_id);
+pub(crate) const OFFSET_TSRX_ELEMENT_STATEMENT_SPAN: usize = offset_of!(TSRXElementStatement, span);
+pub(crate) const OFFSET_TSRX_ELEMENT_STATEMENT_ELEMENT: usize =
+    offset_of!(TSRXElementStatement, element);
+pub(crate) const OFFSET_TSRX_ELEMENT_STATEMENT_TERMINATED: usize =
+    offset_of!(TSRXElementStatement, terminated);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXElementStatementWithoutElement<'a, 't>(
+    pub(crate) *const TSRXElementStatement<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXElementStatementWithoutElement<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_ELEMENT_STATEMENT_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_ELEMENT_STATEMENT_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn terminated(self) -> &'t bool {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_ELEMENT_STATEMENT_TERMINATED) as *const bool)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXElementStatementWithoutElement<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_DYNAMIC_NAME_NODE_ID: usize = offset_of!(TSRXDynamicName, node_id);
+pub(crate) const OFFSET_TSRX_DYNAMIC_NAME_SPAN: usize = offset_of!(TSRXDynamicName, span);
+pub(crate) const OFFSET_TSRX_DYNAMIC_NAME_EXPRESSION: usize =
+    offset_of!(TSRXDynamicName, expression);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXDynamicNameWithoutExpression<'a, 't>(
+    pub(crate) *const TSRXDynamicName<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXDynamicNameWithoutExpression<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_DYNAMIC_NAME_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_DYNAMIC_NAME_SPAN) as *const Span) }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXDynamicNameWithoutExpression<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_SHORTHAND_ATTRIBUTE_NODE_ID: usize =
+    offset_of!(TSRXShorthandAttribute, node_id);
+pub(crate) const OFFSET_TSRX_SHORTHAND_ATTRIBUTE_SPAN: usize =
+    offset_of!(TSRXShorthandAttribute, span);
+pub(crate) const OFFSET_TSRX_SHORTHAND_ATTRIBUTE_NAME: usize =
+    offset_of!(TSRXShorthandAttribute, name);
+pub(crate) const OFFSET_TSRX_SHORTHAND_ATTRIBUTE_ARGUMENT: usize =
+    offset_of!(TSRXShorthandAttribute, argument);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXShorthandAttributeWithoutArgument<'a, 't>(
+    pub(crate) *const TSRXShorthandAttribute<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXShorthandAttributeWithoutArgument<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SHORTHAND_ATTRIBUTE_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SHORTHAND_ATTRIBUTE_SPAN) as *const Span)
+        }
+    }
+
+    #[inline]
+    pub fn name(self) -> &'t Str<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SHORTHAND_ATTRIBUTE_NAME) as *const Str<'a>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXShorthandAttributeWithoutArgument<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_STYLE_ELEMENT_NODE_ID: usize = offset_of!(TSRXStyleElement, node_id);
+pub(crate) const OFFSET_TSRX_STYLE_ELEMENT_SPAN: usize = offset_of!(TSRXStyleElement, span);
+pub(crate) const OFFSET_TSRX_STYLE_ELEMENT_OPENING_ELEMENT: usize =
+    offset_of!(TSRXStyleElement, opening_element);
+pub(crate) const OFFSET_TSRX_STYLE_ELEMENT_CONTENT: usize = offset_of!(TSRXStyleElement, content);
+pub(crate) const OFFSET_TSRX_STYLE_ELEMENT_CLOSING_ELEMENT: usize =
+    offset_of!(TSRXStyleElement, closing_element);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXStyleElementWithoutOpeningElement<'a, 't>(
+    pub(crate) *const TSRXStyleElement<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXStyleElementWithoutOpeningElement<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn content(self) -> &'t Option<ArenaBox<'a, TSRXRawText<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_CONTENT)
+                as *const Option<ArenaBox<'a, TSRXRawText<'a>>>)
+        }
+    }
+
+    #[inline]
+    pub fn closing_element(self) -> &'t Option<ArenaBox<'a, JSXClosingElement<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_CLOSING_ELEMENT)
+                as *const Option<ArenaBox<'a, JSXClosingElement<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXStyleElementWithoutOpeningElement<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXStyleElementWithoutContent<'a, 't>(
+    pub(crate) *const TSRXStyleElement<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXStyleElementWithoutContent<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn opening_element(self) -> &'t ArenaBox<'a, JSXOpeningElement<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_OPENING_ELEMENT)
+                as *const ArenaBox<'a, JSXOpeningElement<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn closing_element(self) -> &'t Option<ArenaBox<'a, JSXClosingElement<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_CLOSING_ELEMENT)
+                as *const Option<ArenaBox<'a, JSXClosingElement<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXStyleElementWithoutContent<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXStyleElementWithoutClosingElement<'a, 't>(
+    pub(crate) *const TSRXStyleElement<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXStyleElementWithoutClosingElement<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn opening_element(self) -> &'t ArenaBox<'a, JSXOpeningElement<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_OPENING_ELEMENT)
+                as *const ArenaBox<'a, JSXOpeningElement<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn content(self) -> &'t Option<ArenaBox<'a, TSRXRawText<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_STYLE_ELEMENT_CONTENT)
+                as *const Option<ArenaBox<'a, TSRXRawText<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXStyleElementWithoutClosingElement<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_SCRIPT_ELEMENT_NODE_ID: usize = offset_of!(TSRXScriptElement, node_id);
+pub(crate) const OFFSET_TSRX_SCRIPT_ELEMENT_SPAN: usize = offset_of!(TSRXScriptElement, span);
+pub(crate) const OFFSET_TSRX_SCRIPT_ELEMENT_OPENING_ELEMENT: usize =
+    offset_of!(TSRXScriptElement, opening_element);
+pub(crate) const OFFSET_TSRX_SCRIPT_ELEMENT_CONTENT: usize = offset_of!(TSRXScriptElement, content);
+pub(crate) const OFFSET_TSRX_SCRIPT_ELEMENT_CLOSING_ELEMENT: usize =
+    offset_of!(TSRXScriptElement, closing_element);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXScriptElementWithoutOpeningElement<'a, 't>(
+    pub(crate) *const TSRXScriptElement<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXScriptElementWithoutOpeningElement<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn content(self) -> &'t Option<ArenaBox<'a, TSRXRawText<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_CONTENT)
+                as *const Option<ArenaBox<'a, TSRXRawText<'a>>>)
+        }
+    }
+
+    #[inline]
+    pub fn closing_element(self) -> &'t Option<ArenaBox<'a, JSXClosingElement<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_CLOSING_ELEMENT)
+                as *const Option<ArenaBox<'a, JSXClosingElement<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXScriptElementWithoutOpeningElement<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXScriptElementWithoutContent<'a, 't>(
+    pub(crate) *const TSRXScriptElement<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXScriptElementWithoutContent<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn opening_element(self) -> &'t ArenaBox<'a, JSXOpeningElement<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_OPENING_ELEMENT)
+                as *const ArenaBox<'a, JSXOpeningElement<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn closing_element(self) -> &'t Option<ArenaBox<'a, JSXClosingElement<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_CLOSING_ELEMENT)
+                as *const Option<ArenaBox<'a, JSXClosingElement<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXScriptElementWithoutContent<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXScriptElementWithoutClosingElement<'a, 't>(
+    pub(crate) *const TSRXScriptElement<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXScriptElementWithoutClosingElement<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_NODE_ID) as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn opening_element(self) -> &'t ArenaBox<'a, JSXOpeningElement<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_OPENING_ELEMENT)
+                as *const ArenaBox<'a, JSXOpeningElement<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn content(self) -> &'t Option<ArenaBox<'a, TSRXRawText<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_SCRIPT_ELEMENT_CONTENT)
+                as *const Option<ArenaBox<'a, TSRXRawText<'a>>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXScriptElementWithoutClosingElement<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_MODULE_DECLARATION_NODE_ID: usize =
+    offset_of!(TSRXModuleDeclaration, node_id);
+pub(crate) const OFFSET_TSRX_MODULE_DECLARATION_SPAN: usize =
+    offset_of!(TSRXModuleDeclaration, span);
+pub(crate) const OFFSET_TSRX_MODULE_DECLARATION_ID: usize = offset_of!(TSRXModuleDeclaration, id);
+pub(crate) const OFFSET_TSRX_MODULE_DECLARATION_BODY: usize =
+    offset_of!(TSRXModuleDeclaration, body);
+pub(crate) const OFFSET_TSRX_MODULE_DECLARATION_SCOPE_ID: usize =
+    offset_of!(TSRXModuleDeclaration, scope_id);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXModuleDeclarationWithoutId<'a, 't>(
+    pub(crate) *const TSRXModuleDeclaration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXModuleDeclarationWithoutId<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_MODULE_DECLARATION_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_MODULE_DECLARATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn body(self) -> &'t Option<TSRXModuleBody<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_MODULE_DECLARATION_BODY)
+                as *const Option<TSRXModuleBody<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_MODULE_DECLARATION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXModuleDeclarationWithoutId<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXModuleDeclarationWithoutBody<'a, 't>(
+    pub(crate) *const TSRXModuleDeclaration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXModuleDeclarationWithoutBody<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_MODULE_DECLARATION_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_MODULE_DECLARATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn id(self) -> &'t TSRXModuleName<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_MODULE_DECLARATION_ID)
+                as *const TSRXModuleName<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn scope_id(self) -> &'t Cell<Option<ScopeId>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_MODULE_DECLARATION_SCOPE_ID)
+                as *const Cell<Option<ScopeId>>)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXModuleDeclarationWithoutBody<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+pub(crate) const OFFSET_TSRX_IMPORT_DECLARATION_NODE_ID: usize =
+    offset_of!(TSRXImportDeclaration, node_id);
+pub(crate) const OFFSET_TSRX_IMPORT_DECLARATION_SPAN: usize =
+    offset_of!(TSRXImportDeclaration, span);
+pub(crate) const OFFSET_TSRX_IMPORT_DECLARATION_SPECIFIERS: usize =
+    offset_of!(TSRXImportDeclaration, specifiers);
+pub(crate) const OFFSET_TSRX_IMPORT_DECLARATION_SOURCE: usize =
+    offset_of!(TSRXImportDeclaration, source);
+pub(crate) const OFFSET_TSRX_IMPORT_DECLARATION_WITH_CLAUSE: usize =
+    offset_of!(TSRXImportDeclaration, with_clause);
+pub(crate) const OFFSET_TSRX_IMPORT_DECLARATION_IMPORT_KIND: usize =
+    offset_of!(TSRXImportDeclaration, import_kind);
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXImportDeclarationWithoutSpecifiers<'a, 't>(
+    pub(crate) *const TSRXImportDeclaration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXImportDeclarationWithoutSpecifiers<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn source(self) -> &'t IdentifierReference<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_SOURCE)
+                as *const IdentifierReference<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn with_clause(self) -> &'t Option<ArenaBox<'a, WithClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_WITH_CLAUSE)
+                as *const Option<ArenaBox<'a, WithClause<'a>>>)
+        }
+    }
+
+    #[inline]
+    pub fn import_kind(self) -> &'t ImportOrExportKind {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_IMPORT_KIND)
+                as *const ImportOrExportKind)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXImportDeclarationWithoutSpecifiers<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXImportDeclarationWithoutSource<'a, 't>(
+    pub(crate) *const TSRXImportDeclaration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXImportDeclarationWithoutSource<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn specifiers(self) -> &'t ArenaVec<'a, ImportDeclarationSpecifier<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_SPECIFIERS)
+                as *const ArenaVec<'a, ImportDeclarationSpecifier<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn with_clause(self) -> &'t Option<ArenaBox<'a, WithClause<'a>>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_WITH_CLAUSE)
+                as *const Option<ArenaBox<'a, WithClause<'a>>>)
+        }
+    }
+
+    #[inline]
+    pub fn import_kind(self) -> &'t ImportOrExportKind {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_IMPORT_KIND)
+                as *const ImportOrExportKind)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXImportDeclarationWithoutSource<'a, 't> {
+    #[inline]
+    fn address(&self) -> Address {
+        unsafe { Address::from_ptr(self.0) }
+    }
+}
+
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug)]
+pub struct TSRXImportDeclarationWithoutWithClause<'a, 't>(
+    pub(crate) *const TSRXImportDeclaration<'a>,
+    pub(crate) PhantomData<&'t ()>,
+);
+
+impl<'a, 't> TSRXImportDeclarationWithoutWithClause<'a, 't> {
+    #[inline]
+    pub fn node_id(self) -> &'t Cell<NodeId> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_NODE_ID)
+                as *const Cell<NodeId>)
+        }
+    }
+
+    #[inline]
+    pub fn span(self) -> &'t Span {
+        unsafe { &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_SPAN) as *const Span) }
+    }
+
+    #[inline]
+    pub fn specifiers(self) -> &'t ArenaVec<'a, ImportDeclarationSpecifier<'a>> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_SPECIFIERS)
+                as *const ArenaVec<'a, ImportDeclarationSpecifier<'a>>)
+        }
+    }
+
+    #[inline]
+    pub fn source(self) -> &'t IdentifierReference<'a> {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_SOURCE)
+                as *const IdentifierReference<'a>)
+        }
+    }
+
+    #[inline]
+    pub fn import_kind(self) -> &'t ImportOrExportKind {
+        unsafe {
+            &*((self.0 as *const u8).add(OFFSET_TSRX_IMPORT_DECLARATION_IMPORT_KIND)
+                as *const ImportOrExportKind)
+        }
+    }
+}
+
+impl<'a, 't> GetAddress for TSRXImportDeclarationWithoutWithClause<'a, 't> {
     #[inline]
     fn address(&self) -> Address {
         unsafe { Address::from_ptr(self.0) }

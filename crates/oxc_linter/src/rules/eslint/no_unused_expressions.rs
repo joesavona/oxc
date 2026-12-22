@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use oxc_ast::{
     AstKind,
-    ast::{ChainElement, Expression, UnaryOperator},
+    ast::{ChainElement, Expression, UnaryOperator, match_tsrx_expression},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -148,6 +148,9 @@ impl NoUnusedExpressions {
             | Expression::UpdateExpression(_)
             | Expression::TSSatisfiesExpression(_)
             | Expression::YieldExpression(_) => false,
+            // Setup and rendered child evaluation can have side effects.
+            #[expect(clippy::match_same_arms, reason = "keep the inherited TSRX variants together")]
+            match_tsrx_expression!(Expression) => false,
             Expression::ConditionalExpression(conditional_expression) => {
                 if self.0.allow_ternary {
                     return self.is_disallowed(&conditional_expression.alternate)

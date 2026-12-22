@@ -200,6 +200,14 @@ impl<'a> BinaryExpressionVisitor<'a> {
         self.right_precedence = operator_precedence;
 
         match operator {
+            // Adding parens around a render operand must not turn
+            // `f < T > <p/>` into a generic call `f<T>(<p/>)`.
+            BinaryishOperator::Binary(BinaryOperator::GreaterThan)
+                if p.is_tsrx
+                    && matches!(e.left().without_parentheses(), Expression::BinaryExpression(n) if n.operator == BinaryOperator::LessThan) =>
+            {
+                self.left_precedence = Precedence::Compare;
+            }
             BinaryishOperator::Logical(LogicalOperator::Coalesce) => {
                 if let Expression::LogicalExpression(logical_expr) = e.left()
                     && matches!(logical_expr.operator, LogicalOperator::And | LogicalOperator::Or)

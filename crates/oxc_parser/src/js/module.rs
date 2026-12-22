@@ -41,9 +41,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         }
         let has_in = self.ctx.has_in();
         self.ctx = self.ctx.and_in(true);
-        let expression = self.parse_import_argument();
+        let expression = self.with_tsrx_brackets(true, Self::parse_import_argument);
         let arguments = if self.eat(Kind::Comma) && !self.at(Kind::RParen) {
-            Some(self.parse_import_argument())
+            Some(self.with_tsrx_brackets(true, Self::parse_import_argument))
         } else {
             None
         };
@@ -69,6 +69,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         self.parse_assignment_expression_or_higher()
     }
 
+    fn at_lexical_import_source(&self) -> bool {
+        self.source_type.is_tsrx() && self.cur_kind().is_identifier_reference(false, false)
+    }
+
     /// Section 16.2.2 Import Declaration
     pub(crate) fn parse_import_declaration(
         &mut self,
@@ -85,7 +89,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 None
             };
         let mut has_default_specifier = identifier_after_import.is_some();
-        let mut should_parse_specifiers = true;
+        let mut consumed_from = false;
 
         let mut phase = None;
         let mut import_kind = ImportOrExportKind::Value;
@@ -116,14 +120,17 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 // `import type something ...`
                 let token = self.cur_token();
                 let identifier_after_type = self.parse_known_binding_identifier();
-                if token.kind() == Kind::From && self.at(Kind::Str) {
+                if token.kind() == Kind::From
+                    && (self.at(Kind::Str)
+                        || (!self.at(Kind::From) && self.at_lexical_import_source()))
+                {
                     // `import type from 'source'`
                     if token.escaped() {
                         self.error(diagnostics::escaped_keyword(token.span()));
                     }
                     has_default_specifier = true;
                     import_kind = ImportOrExportKind::Value;
-                    should_parse_specifiers = false;
+                    consumed_from = true;
                 } else {
                     if token_after_import.escaped() {
                         self.error(diagnostics::escaped_keyword(token_after_import.span()));
@@ -139,10 +146,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                             start,
                         );
                         return Statement::from(decl);
-                    } else if self.at(Kind::From) {
-                        // `import type something from ...`
-                        has_default_specifier = true;
-                        should_parse_specifiers = false;
                     }
                 }
             }
@@ -159,7 +162,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 phase = Some(ImportPhase::Defer);
                 has_default_specifier = false;
             } else if self.cur_kind().is_binding_identifier()
-                && self.cur_kind() != Kind::From
+                && (self.cur_kind() != Kind::From
+                    || (self.source_type.is_tsrx() && self.lexer.peek_token().kind() == Kind::From))
                 && self.cur_kind() != Kind::As
             {
                 // `import defer x from 'source'`
@@ -183,13 +187,13 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                         identifier_after_import = Some(identifier_after_source);
                         phase = Some(ImportPhase::Source);
                         has_default_specifier = true;
-                    } else if self.at(Kind::Str) {
+                    } else if self.at(Kind::Str) || self.at_lexical_import_source() {
                         // `import source from 'source'`
                         if token.escaped() {
                             self.error(diagnostics::escaped_keyword(token.span()));
                         }
                         has_default_specifier = true;
-                        should_parse_specifiers = false;
+                        consumed_from = true;
                     }
                 } else {
                     self.expect_without_advance(Kind::From);
@@ -221,36 +225,39 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             self.error(diagnostics::escaped_keyword(token_after_import.span()));
         }
 
-        let specifiers = if self.at(Kind::Str) {
-            if has_default_specifier && !should_parse_specifiers {
-                match identifier_after_import {
-                    Some(identifier_after_import) => {
-                        // Special case: `import type from 'source'` where we already consumed `type` and `from`
-                        Some(ArenaVec::from_value_in(
-                            ImportDeclarationSpecifier::new_import_default_specifier(
-                                identifier_after_import.span,
-                                identifier_after_import,
-                                self,
-                            ),
-                            self,
-                        ))
-                    }
-                    None => unreachable!(),
-                }
-            } else {
-                if has_default_specifier {
-                    // `import something 'source'`
-                    self.expect_without_advance(Kind::From);
-                }
-                None
+        let specifiers = if consumed_from {
+            // In `import type from ...` and `import source from ...`, the contextual
+            // keyword is the default binding and the entire clause has been consumed.
+            let local = identifier_after_import.unwrap();
+            let specifier =
+                ImportDeclarationSpecifier::new_import_default_specifier(local.span, local, self);
+            Some(ArenaVec::from_value_in(specifier, self))
+        } else if self.at(Kind::Str) {
+            if has_default_specifier {
+                self.expect_without_advance(Kind::From);
             }
+            None
         } else {
-            let default_specifier =
-                if has_default_specifier { identifier_after_import } else { None };
-
-            Some(self.parse_import_declaration_specifiers(default_specifier, import_kind))
+            let default = if has_default_specifier { identifier_after_import } else { None };
+            Some(self.parse_import_declaration_specifiers(default, import_kind))
         };
 
+        if phase.is_none() && self.at_lexical_import_source() {
+            let source = self.parse_identifier_reference();
+            let attributes = self.parse_import_attributes();
+            self.asi();
+            if should_record_module_record {
+                self.module_record_builder.set_module_syntax();
+            }
+            return Statement::TSRXImportDeclaration(TSRXImportDeclaration::boxed(
+                self.end_span(start),
+                specifiers.unwrap(),
+                source,
+                attributes,
+                import_kind,
+                self,
+            ));
+        }
         let source = self.parse_literal_string();
         let with_clause = self.parse_import_attributes();
         self.asi();
@@ -740,7 +747,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             self.lexer.trivia_builder.previous_token_no_side_effects_comments();
 
         // export default @decorator ...
-        if self.at(Kind::At) {
+        if self.at(Kind::At) && !self.at_tsrx_expression() {
             let after_export_decorators = self.parse_decorators();
             // @decorator export default @decorator ...
             if !decorators.is_empty() {

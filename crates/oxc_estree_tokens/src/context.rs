@@ -1,6 +1,6 @@
 //! [`Context`] trait.
 
-use oxc_ast::ast::{JSXText, PrivateIdentifier, RegExpLiteral, StringLiteral, TemplateElement};
+use oxc_ast::ast::{PrivateIdentifier, RegExpLiteral, StringLiteral, TemplateElement};
 
 use crate::{jsx_state::JSXState, visitor::Visitor};
 
@@ -75,7 +75,7 @@ pub trait Context: Sized {
     ///
     /// * JSON mode: Serialize with JSON encoding.
     /// * Raw transfer mode: No-op (token already has `Kind::JSXText`).
-    fn emit_jsx_text(&mut self, jsx_text: &JSXText<'_>);
+    fn emit_jsx_text(&mut self, start: u32);
 
     /// Emit a `RegularExpression` token.
     ///

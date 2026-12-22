@@ -5,7 +5,7 @@ use serde::{Deserialize, Deserializer, Serialize, de};
 
 use oxc_ast::{
     AstKind,
-    ast::{JSXAttributeItem, JSXAttributeValue, JSXChild, JSXElement},
+    ast::{JSXAttributeItem, JSXAttributeValue, JSXChild, JSXElement, match_tsrx_expression},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -215,6 +215,10 @@ impl ControlHasAssociatedLabel {
         let labelling_props: &[&str] = &["alt", "aria-label", "aria-labelledby"];
 
         attributes.iter().any(|attribute| match attribute {
+            JSXAttributeItem::ShorthandAttribute(a) => {
+                labelling_props.contains(&a.name.as_str())
+                    || self.label_attributes.iter().any(|name| name.as_str() == a.name.as_str())
+            }
             JSXAttributeItem::SpreadAttribute(_) => true,
             JSXAttributeItem::Attribute(attr) => {
                 let attr_name = get_jsx_attribute_name(&attr.name);
@@ -278,7 +282,10 @@ impl ControlHasAssociatedLabel {
                 }
                 false
             }
-            JSXChild::Spread(_) => false,
+            match_tsrx_expression!(JSXChild) => node
+                .to_tsrx_expression()
+                .any_render_output(|child| self.check_child_for_label(child, depth + 1, ctx)),
+            JSXChild::TemplateComment(_) | JSXChild::Spread(_) => false,
         }
     }
 }

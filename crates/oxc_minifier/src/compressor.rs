@@ -8,6 +8,8 @@ use crate::{
     state::{CompressionMode, MinifierState},
 };
 
+/// Compresses lowered code. Raw TSRX is preserved because evaluation order
+/// and liveness depend on the template backend.
 pub struct Compressor<'a> {
     allocator: &'a Allocator,
 }
@@ -47,6 +49,9 @@ impl<'a> Compressor<'a> {
         scoping: Scoping,
         options: CompressOptions,
     ) -> u8 {
+        if program.source_type.is_tsrx() {
+            return 0;
+        }
         let max_iterations = options.max_iterations;
         let state = MinifierState::new(
             program.source_type,
@@ -84,6 +89,9 @@ impl<'a> Compressor<'a> {
         scoping: Scoping,
         options: CompressOptions,
     ) -> u8 {
+        if program.source_type.is_tsrx() {
+            return 0;
+        }
         let max_iterations = options.max_iterations;
         let state = MinifierState::new(
             program.source_type,

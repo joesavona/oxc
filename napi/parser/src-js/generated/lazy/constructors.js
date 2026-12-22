@@ -153,6 +153,20 @@ function constructExpression(pos, ast) {
       return constructBoxTSInstantiationExpression(pos + 8, ast);
     case 40:
       return constructBoxV8IntrinsicExpression(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     case 48:
       return constructBoxComputedMemberExpression(pos + 8, ast);
     case 49:
@@ -531,6 +545,20 @@ function constructArrayExpressionElement(pos, ast) {
       return constructBoxTSInstantiationExpression(pos + 8, ast);
     case 40:
       return constructBoxV8IntrinsicExpression(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     case 48:
       return constructBoxComputedMemberExpression(pos + 8, ast);
     case 49:
@@ -878,6 +906,20 @@ function constructPropertyKey(pos, ast) {
       return constructBoxTSInstantiationExpression(pos + 8, ast);
     case 40:
       return constructBoxV8IntrinsicExpression(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     case 48:
       return constructBoxComputedMemberExpression(pos + 8, ast);
     case 49:
@@ -1630,6 +1672,20 @@ function constructArgument(pos, ast) {
       return constructBoxTSInstantiationExpression(pos + 8, ast);
     case 40:
       return constructBoxV8IntrinsicExpression(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     case 48:
       return constructBoxComputedMemberExpression(pos + 8, ast);
     case 49:
@@ -2764,6 +2820,10 @@ function constructStatement(pos, ast) {
       return constructBoxWhileStatement(pos + 8, ast);
     case 17:
       return constructBoxWithStatement(pos + 8, ast);
+    case 18:
+      return constructBoxTSRXFunctionBody(pos + 8, ast);
+    case 19:
+      return constructBoxTSRXElementStatement(pos + 8, ast);
     case 32:
       return constructBoxVariableDeclaration(pos + 8, ast);
     case 33:
@@ -2784,6 +2844,8 @@ function constructStatement(pos, ast) {
       return constructBoxTSGlobalDeclaration(pos + 8, ast);
     case 41:
       return constructBoxTSImportEqualsDeclaration(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXModuleDeclaration(pos + 8, ast);
     case 64:
       return constructBoxImportDeclaration(pos + 8, ast);
     case 65:
@@ -2800,6 +2862,8 @@ function constructStatement(pos, ast) {
       return constructBoxTSExportAssignment(pos + 8, ast);
     case 71:
       return constructBoxTSNamespaceExportDeclaration(pos + 8, ast);
+    case 72:
+      return constructBoxTSRXImportDeclaration(pos + 8, ast);
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for Statement`);
   }
@@ -2977,6 +3041,8 @@ function constructDeclaration(pos, ast) {
       return constructBoxTSGlobalDeclaration(pos + 8, ast);
     case 41:
       return constructBoxTSImportEqualsDeclaration(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXModuleDeclaration(pos + 8, ast);
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for Declaration`);
   }
@@ -3516,6 +3582,20 @@ function constructForStatementInit(pos, ast) {
       return constructBoxTSInstantiationExpression(pos + 8, ast);
     case 40:
       return constructBoxV8IntrinsicExpression(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     case 48:
       return constructBoxComputedMemberExpression(pos + 8, ast);
     case 49:
@@ -4938,6 +5018,20 @@ function constructArrowFunctionBody(pos, ast) {
       return constructBoxTSInstantiationExpression(pos + 8, ast);
     case 40:
       return constructBoxV8IntrinsicExpression(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     case 48:
       return constructBoxComputedMemberExpression(pos + 8, ast);
     case 49:
@@ -5608,6 +5702,8 @@ function constructModuleDeclaration(pos, ast) {
       return constructBoxTSExportAssignment(pos + 8, ast);
     case 71:
       return constructBoxTSNamespaceExportDeclaration(pos + 8, ast);
+    case 72:
+      return constructBoxTSRXImportDeclaration(pos + 8, ast);
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for ModuleDeclaration`);
   }
@@ -6546,6 +6642,20 @@ function constructExportDefaultDeclarationKind(pos, ast) {
       return constructBoxTSInstantiationExpression(pos + 8, ast);
     case 40:
       return constructBoxV8IntrinsicExpression(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     case 48:
       return constructBoxComputedMemberExpression(pos + 8, ast);
     case 49:
@@ -7354,6 +7464,8 @@ function constructJSXElementName(pos, ast) {
       return constructBoxJSXMemberExpression(pos + 8, ast);
     case 4:
       return constructBoxThisExpression(pos + 8, ast);
+    case 5:
+      return constructBoxTSRXDynamicName(pos + 8, ast);
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for JSXElementName`);
   }
@@ -7606,6 +7718,20 @@ function constructJSXExpression(pos, ast) {
       return constructBoxTSInstantiationExpression(pos + 8, ast);
     case 40:
       return constructBoxV8IntrinsicExpression(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     case 48:
       return constructBoxComputedMemberExpression(pos + 8, ast);
     case 49:
@@ -7665,6 +7791,8 @@ function constructJSXAttributeItem(pos, ast) {
       return constructBoxJSXAttribute(pos + 8, ast);
     case 1:
       return constructBoxJSXSpreadAttribute(pos + 8, ast);
+    case 2:
+      return constructBoxTSRXShorthandAttribute(pos + 8, ast);
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for JSXAttributeItem`);
   }
@@ -7789,6 +7917,10 @@ function constructJSXAttributeValue(pos, ast) {
       return constructBoxJSXElement(pos + 8, ast);
     case 3:
       return constructBoxJSXFragment(pos + 8, ast);
+    case 4:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 5:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for JSXAttributeValue`);
   }
@@ -7854,6 +7986,22 @@ function constructJSXChild(pos, ast) {
       return constructBoxJSXExpressionContainer(pos + 8, ast);
     case 4:
       return constructBoxJSXSpreadChild(pos + 8, ast);
+    case 6:
+      return constructBoxTSRXTemplateComment(pos + 8, ast);
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
     default:
       throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for JSXChild`);
   }
@@ -12197,6 +12345,1458 @@ export class Comment {
 
 const DebugComment = class Comment {};
 
+export class TSRXForExpression {
+  type = "TSRXForExpression";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get iteration() {
+    const internal = this.#internal;
+    return constructBoxTSRXForIteration(internal.pos + 16, internal.ast);
+  }
+
+  get empty() {
+    const internal = this.#internal;
+    return constructOptionBoxTSRXEmptyClause(internal.pos + 24, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXForExpression",
+      start: this.start,
+      end: this.end,
+      iteration: this.iteration,
+      empty: this.empty,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXForExpression.prototype);
+  }
+}
+
+const DebugTSRXForExpression = class TSRXForExpression {};
+
+export class TSRXForIteration {
+  type = "TSRXForIteration";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get await() {
+    const internal = this.#internal;
+    return constructBool(internal.pos + 96, internal.ast);
+  }
+
+  get iterable() {
+    const internal = this.#internal;
+    return constructExpression(internal.pos + 16, internal.ast);
+  }
+
+  get binding() {
+    const internal = this.#internal;
+    return constructBoxVariableDeclaration(internal.pos + 32, internal.ast);
+  }
+
+  get index() {
+    const internal = this.#internal;
+    return constructOptionBindingIdentifier(internal.pos + 40, internal.ast);
+  }
+
+  get key() {
+    const internal = this.#internal;
+    return constructOptionExpression(internal.pos + 72, internal.ast);
+  }
+
+  get body() {
+    const internal = this.#internal;
+    return constructBoxTSRXRenderBlock(internal.pos + 88, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXForIteration",
+      start: this.start,
+      end: this.end,
+      await: this.await,
+      iterable: this.iterable,
+      binding: this.binding,
+      index: this.index,
+      key: this.key,
+      body: this.body,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXForIteration.prototype);
+  }
+}
+
+const DebugTSRXForIteration = class TSRXForIteration {};
+
+export class TSRXRenderBlock {
+  type = "TSRXRenderBlock";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $setup: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get setup() {
+    const internal = this.#internal,
+      cached = internal.$setup;
+    if (cached !== void 0) return cached;
+    return (internal.$setup = constructVecStatement(internal.pos + 16, internal.ast));
+  }
+
+  get render() {
+    const internal = this.#internal;
+    return constructOptionJSXChild(internal.pos + 40, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXRenderBlock",
+      start: this.start,
+      end: this.end,
+      setup: this.setup,
+      render: this.render,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXRenderBlock.prototype);
+  }
+}
+
+const DebugTSRXRenderBlock = class TSRXRenderBlock {};
+
+function constructTSRXExpression(pos, ast) {
+  switch (ast.buffer[pos]) {
+    case 41:
+      return constructBoxTSRXCodeBlock(pos + 8, ast);
+    case 42:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    case 43:
+      return constructBoxTSRXForExpression(pos + 8, ast);
+    case 44:
+      return constructBoxTSRXSwitchExpression(pos + 8, ast);
+    case 45:
+      return constructBoxTSRXTryExpression(pos + 8, ast);
+    case 46:
+      return constructBoxTSRXStyleElement(pos + 8, ast);
+    case 47:
+      return constructBoxTSRXScriptElement(pos + 8, ast);
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXExpression`);
+  }
+}
+
+export class TSRXCodeBlock {
+  type = "TSRXCodeBlock";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get body() {
+    const internal = this.#internal;
+    return constructBoxTSRXRenderBlock(internal.pos + 16, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXCodeBlock",
+      start: this.start,
+      end: this.end,
+      body: this.body,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXCodeBlock.prototype);
+  }
+}
+
+const DebugTSRXCodeBlock = class TSRXCodeBlock {};
+
+export class TSRXFunctionBody {
+  type = "TSRXFunctionBody";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $directives: void 0, $setup: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get directives() {
+    const internal = this.#internal,
+      cached = internal.$directives;
+    if (cached !== void 0) return cached;
+    return (internal.$directives = constructVecDirective(internal.pos + 16, internal.ast));
+  }
+
+  get setup() {
+    const internal = this.#internal,
+      cached = internal.$setup;
+    if (cached !== void 0) return cached;
+    return (internal.$setup = constructVecStatement(internal.pos + 40, internal.ast));
+  }
+
+  get render() {
+    const internal = this.#internal;
+    return constructOptionJSXChild(internal.pos + 64, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXFunctionBody",
+      start: this.start,
+      end: this.end,
+      directives: this.directives,
+      setup: this.setup,
+      render: this.render,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXFunctionBody.prototype);
+  }
+}
+
+const DebugTSRXFunctionBody = class TSRXFunctionBody {};
+
+export class TSRXEmptyClause {
+  type = "TSRXEmptyClause";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get body() {
+    const internal = this.#internal;
+    return constructBoxTSRXRenderBlock(internal.pos + 16, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXEmptyClause",
+      start: this.start,
+      end: this.end,
+      body: this.body,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXEmptyClause.prototype);
+  }
+}
+
+const DebugTSRXEmptyClause = class TSRXEmptyClause {};
+
+export class TSRXIfExpression {
+  type = "TSRXIfExpression";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get test() {
+    const internal = this.#internal;
+    return constructExpression(internal.pos + 16, internal.ast);
+  }
+
+  get consequent() {
+    const internal = this.#internal;
+    return constructBoxTSRXRenderBlock(internal.pos + 32, internal.ast);
+  }
+
+  get alternate() {
+    const internal = this.#internal;
+    return constructOptionBoxTSRXElseClause(internal.pos + 40, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXIfExpression",
+      start: this.start,
+      end: this.end,
+      test: this.test,
+      consequent: this.consequent,
+      alternate: this.alternate,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXIfExpression.prototype);
+  }
+}
+
+const DebugTSRXIfExpression = class TSRXIfExpression {};
+
+export class TSRXElseClause {
+  type = "TSRXElseClause";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get body() {
+    const internal = this.#internal;
+    return constructTSRXIfAlternate(internal.pos + 16, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXElseClause",
+      start: this.start,
+      end: this.end,
+      body: this.body,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXElseClause.prototype);
+  }
+}
+
+const DebugTSRXElseClause = class TSRXElseClause {};
+
+function constructTSRXIfAlternate(pos, ast) {
+  switch (ast.buffer[pos]) {
+    case 0:
+      return constructBoxTSRXRenderBlock(pos + 8, ast);
+    case 1:
+      return constructBoxTSRXIfExpression(pos + 8, ast);
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXIfAlternate`);
+  }
+}
+
+export class TSRXSwitchExpression {
+  type = "TSRXSwitchExpression";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $cases: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get discriminant() {
+    const internal = this.#internal;
+    return constructExpression(internal.pos + 16, internal.ast);
+  }
+
+  get cases() {
+    const internal = this.#internal,
+      cached = internal.$cases;
+    if (cached !== void 0) return cached;
+    return (internal.$cases = constructVecTSRXSwitchCase(internal.pos + 32, internal.ast));
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXSwitchExpression",
+      start: this.start,
+      end: this.end,
+      discriminant: this.discriminant,
+      cases: this.cases,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXSwitchExpression.prototype);
+  }
+}
+
+const DebugTSRXSwitchExpression = class TSRXSwitchExpression {};
+
+export class TSRXSwitchCase {
+  type = "TSRXSwitchCase";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get test() {
+    const internal = this.#internal;
+    return constructOptionExpression(internal.pos + 16, internal.ast);
+  }
+
+  get body() {
+    const internal = this.#internal;
+    return constructBoxTSRXCaseBlock(internal.pos + 32, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXSwitchCase",
+      start: this.start,
+      end: this.end,
+      test: this.test,
+      body: this.body,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXSwitchCase.prototype);
+  }
+}
+
+const DebugTSRXSwitchCase = class TSRXSwitchCase {};
+
+export class TSRXCaseBlock {
+  type = "TSRXCaseBlock";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $items: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get items() {
+    const internal = this.#internal,
+      cached = internal.$items;
+    if (cached !== void 0) return cached;
+    return (internal.$items = constructVecTSRXSwitchItem(internal.pos + 16, internal.ast));
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXCaseBlock",
+      start: this.start,
+      end: this.end,
+      items: this.items,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXCaseBlock.prototype);
+  }
+}
+
+const DebugTSRXCaseBlock = class TSRXCaseBlock {};
+
+function constructTSRXSwitchItem(pos, ast) {
+  switch (ast.buffer[pos]) {
+    case 0:
+      return constructBoxTSRXCaseSetup(pos + 8, ast);
+    case 1:
+      return constructBoxTSRXCaseRender(pos + 8, ast);
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXSwitchItem`);
+  }
+}
+
+export class TSRXTryExpression {
+  type = "TSRXTryExpression";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get block() {
+    const internal = this.#internal;
+    return constructBoxTSRXRenderBlock(internal.pos + 16, internal.ast);
+  }
+
+  get pending() {
+    const internal = this.#internal;
+    return constructOptionBoxTSRXPendingClause(internal.pos + 24, internal.ast);
+  }
+
+  get handler() {
+    const internal = this.#internal;
+    return constructOptionBoxTSRXCatchClause(internal.pos + 32, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXTryExpression",
+      start: this.start,
+      end: this.end,
+      block: this.block,
+      pending: this.pending,
+      handler: this.handler,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXTryExpression.prototype);
+  }
+}
+
+const DebugTSRXTryExpression = class TSRXTryExpression {};
+
+export class TSRXPendingClause {
+  type = "TSRXPendingClause";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get body() {
+    const internal = this.#internal;
+    return constructBoxTSRXRenderBlock(internal.pos + 16, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXPendingClause",
+      start: this.start,
+      end: this.end,
+      body: this.body,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXPendingClause.prototype);
+  }
+}
+
+const DebugTSRXPendingClause = class TSRXPendingClause {};
+
+export class TSRXCatchClause {
+  type = "TSRXCatchClause";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get param() {
+    const internal = this.#internal;
+    return constructOptionCatchParameter(internal.pos + 16, internal.ast);
+  }
+
+  get resetParam() {
+    const internal = this.#internal;
+    return constructOptionCatchParameter(internal.pos + 56, internal.ast);
+  }
+
+  get body() {
+    const internal = this.#internal;
+    return constructBoxTSRXCatchBody(internal.pos + 96, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXCatchClause",
+      start: this.start,
+      end: this.end,
+      param: this.param,
+      resetParam: this.resetParam,
+      body: this.body,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXCatchClause.prototype);
+  }
+}
+
+const DebugTSRXCatchClause = class TSRXCatchClause {};
+
+export class TSRXCaseSetup {
+  type = "TSRXCaseSetup";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get statement() {
+    const internal = this.#internal;
+    return constructStatement(internal.pos + 16, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXCaseSetup",
+      start: this.start,
+      end: this.end,
+      statement: this.statement,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXCaseSetup.prototype);
+  }
+}
+
+const DebugTSRXCaseSetup = class TSRXCaseSetup {};
+
+export class TSRXCaseRender {
+  type = "TSRXCaseRender";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get child() {
+    const internal = this.#internal;
+    return constructJSXChild(internal.pos + 16, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXCaseRender",
+      start: this.start,
+      end: this.end,
+      child: this.child,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXCaseRender.prototype);
+  }
+}
+
+const DebugTSRXCaseRender = class TSRXCaseRender {};
+
+export class TSRXCatchBody {
+  type = "TSRXCatchBody";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $setup: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get setup() {
+    const internal = this.#internal,
+      cached = internal.$setup;
+    if (cached !== void 0) return cached;
+    return (internal.$setup = constructVecStatement(internal.pos + 16, internal.ast));
+  }
+
+  get render() {
+    const internal = this.#internal;
+    return constructOptionJSXChild(internal.pos + 40, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXCatchBody",
+      start: this.start,
+      end: this.end,
+      setup: this.setup,
+      render: this.render,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXCatchBody.prototype);
+  }
+}
+
+const DebugTSRXCatchBody = class TSRXCatchBody {};
+
+export class TSRXElementStatement {
+  type = "TSRXElementStatement";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get element() {
+    const internal = this.#internal;
+    return constructExpression(internal.pos + 16, internal.ast);
+  }
+
+  get terminated() {
+    const internal = this.#internal;
+    return constructBool(internal.pos + 12, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXElementStatement",
+      start: this.start,
+      end: this.end,
+      element: this.element,
+      terminated: this.terminated,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXElementStatement.prototype);
+  }
+}
+
+const DebugTSRXElementStatement = class TSRXElementStatement {};
+
+export class TSRXDynamicName {
+  type = "TSRXDynamicName";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get expression() {
+    const internal = this.#internal;
+    return constructExpression(internal.pos + 16, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXDynamicName",
+      start: this.start,
+      end: this.end,
+      expression: this.expression,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXDynamicName.prototype);
+  }
+}
+
+const DebugTSRXDynamicName = class TSRXDynamicName {};
+
+export class TSRXShorthandAttribute {
+  type = "TSRXShorthandAttribute";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $name: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get name() {
+    const internal = this.#internal,
+      cached = internal.$name;
+    if (cached !== void 0) return cached;
+    return (internal.$name = constructStr(internal.pos + 16, internal.ast));
+  }
+
+  get argument() {
+    const internal = this.#internal;
+    return new IdentifierReference(internal.pos + 32, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXShorthandAttribute",
+      start: this.start,
+      end: this.end,
+      name: this.name,
+      argument: this.argument,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXShorthandAttribute.prototype);
+  }
+}
+
+const DebugTSRXShorthandAttribute = class TSRXShorthandAttribute {};
+
+export class TSRXRawText {
+  type = "TSRXRawText";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $value: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get value() {
+    const internal = this.#internal,
+      cached = internal.$value;
+    if (cached !== void 0) return cached;
+    return (internal.$value = constructStr(internal.pos + 16, internal.ast));
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXRawText",
+      start: this.start,
+      end: this.end,
+      value: this.value,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXRawText.prototype);
+  }
+}
+
+const DebugTSRXRawText = class TSRXRawText {};
+
+export class TSRXTemplateComment {
+  type = "TSRXTemplateComment";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $value: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get value() {
+    const internal = this.#internal,
+      cached = internal.$value;
+    if (cached !== void 0) return cached;
+    return (internal.$value = constructStr(internal.pos + 16, internal.ast));
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXTemplateComment",
+      start: this.start,
+      end: this.end,
+      value: this.value,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXTemplateComment.prototype);
+  }
+}
+
+const DebugTSRXTemplateComment = class TSRXTemplateComment {};
+
+export class TSRXStyleElement {
+  type = "TSRXStyleElement";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get openingElement() {
+    const internal = this.#internal;
+    return constructBoxJSXOpeningElement(internal.pos + 16, internal.ast);
+  }
+
+  get content() {
+    const internal = this.#internal;
+    return constructOptionBoxTSRXRawText(internal.pos + 24, internal.ast);
+  }
+
+  get closingElement() {
+    const internal = this.#internal;
+    return constructOptionBoxJSXClosingElement(internal.pos + 32, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXStyleElement",
+      start: this.start,
+      end: this.end,
+      openingElement: this.openingElement,
+      content: this.content,
+      closingElement: this.closingElement,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXStyleElement.prototype);
+  }
+}
+
+const DebugTSRXStyleElement = class TSRXStyleElement {};
+
+export class TSRXScriptElement {
+  type = "TSRXScriptElement";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get openingElement() {
+    const internal = this.#internal;
+    return constructBoxJSXOpeningElement(internal.pos + 16, internal.ast);
+  }
+
+  get content() {
+    const internal = this.#internal;
+    return constructOptionBoxTSRXRawText(internal.pos + 24, internal.ast);
+  }
+
+  get closingElement() {
+    const internal = this.#internal;
+    return constructOptionBoxJSXClosingElement(internal.pos + 32, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXScriptElement",
+      start: this.start,
+      end: this.end,
+      openingElement: this.openingElement,
+      content: this.content,
+      closingElement: this.closingElement,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXScriptElement.prototype);
+  }
+}
+
+const DebugTSRXScriptElement = class TSRXScriptElement {};
+
+export class TSRXModuleDeclaration {
+  type = "TSRXModuleDeclaration";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get id() {
+    const internal = this.#internal;
+    return constructTSRXModuleName(internal.pos + 16, internal.ast);
+  }
+
+  get body() {
+    const internal = this.#internal;
+    return constructOptionTSRXModuleBody(internal.pos + 72, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXModuleDeclaration",
+      start: this.start,
+      end: this.end,
+      id: this.id,
+      body: this.body,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXModuleDeclaration.prototype);
+  }
+}
+
+const DebugTSRXModuleDeclaration = class TSRXModuleDeclaration {};
+
+function constructTSRXModuleName(pos, ast) {
+  switch (ast.buffer[pos]) {
+    case 0:
+      return new BindingIdentifier(pos + 8, ast);
+    case 1:
+      return new StringLiteral(pos + 8, ast);
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXModuleName`);
+  }
+}
+
+function constructTSRXModuleBody(pos, ast) {
+  switch (ast.buffer[pos]) {
+    case 0:
+      return constructBoxTSModuleBlock(pos + 8, ast);
+    case 1:
+      return constructBoxTSRXModuleDeclaration(pos + 8, ast);
+    default:
+      throw new Error(`Unexpected discriminant ${ast.buffer[pos]} for TSRXModuleBody`);
+  }
+}
+
+export class TSRXImportDeclaration {
+  type = "TSRXImportDeclaration";
+  #internal;
+
+  constructor(pos, ast) {
+    if (ast?.token !== TOKEN) constructorError();
+
+    const { nodes } = ast;
+    const cached = nodes.get(pos);
+    if (cached !== void 0) return cached;
+
+    this.#internal = { pos, ast, $specifiers: void 0 };
+    nodes.set(pos, this);
+  }
+
+  get start() {
+    const internal = this.#internal;
+    return constructI32(internal.pos, internal.ast);
+  }
+
+  get end() {
+    const internal = this.#internal;
+    return constructI32(internal.pos + 4, internal.ast);
+  }
+
+  get specifiers() {
+    const internal = this.#internal,
+      cached = internal.$specifiers;
+    if (cached !== void 0) return cached;
+    return (internal.$specifiers = constructVecImportDeclarationSpecifier(
+      internal.pos + 16,
+      internal.ast,
+    ));
+  }
+
+  get source() {
+    const internal = this.#internal;
+    return new IdentifierReference(internal.pos + 40, internal.ast);
+  }
+
+  get attributes() {
+    const internal = this.#internal;
+    return constructOptionBoxWithClause(internal.pos + 72, internal.ast);
+  }
+
+  get importKind() {
+    const internal = this.#internal;
+    return constructImportOrExportKind(internal.pos + 12, internal.ast);
+  }
+
+  toJSON() {
+    return {
+      type: "TSRXImportDeclaration",
+      start: this.start,
+      end: this.end,
+      specifiers: this.specifiers,
+      source: this.source,
+      attributes: this.attributes,
+      importKind: this.importKind,
+    };
+  }
+
+  [inspectSymbol]() {
+    return Object.setPrototypeOf(this.toJSON(), DebugTSRXImportDeclaration.prototype);
+  }
+}
+
+const DebugTSRXImportDeclaration = class TSRXImportDeclaration {};
+
 export class SourceType {
   #internal;
 
@@ -13550,6 +15150,14 @@ function constructBoxWithStatement(pos, ast) {
   return new WithStatement(ast.buffer.int32[pos >> 2], ast);
 }
 
+function constructBoxTSRXFunctionBody(pos, ast) {
+  return new TSRXFunctionBody(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXElementStatement(pos, ast) {
+  return new TSRXElementStatement(ast.buffer.int32[pos >> 2], ast);
+}
+
 function constructBoxVariableDeclaration(pos, ast) {
   return new VariableDeclaration(ast.buffer.int32[pos >> 2], ast);
 }
@@ -13580,6 +15188,10 @@ function constructBoxTSGlobalDeclaration(pos, ast) {
 
 function constructBoxTSImportEqualsDeclaration(pos, ast) {
   return new TSImportEqualsDeclaration(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXModuleDeclaration(pos, ast) {
+  return new TSRXModuleDeclaration(ast.buffer.int32[pos >> 2], ast);
 }
 
 function constructVecVariableDeclarator(pos, ast) {
@@ -13828,6 +15440,10 @@ function constructBoxTSNamespaceExportDeclaration(pos, ast) {
   return new TSNamespaceExportDeclaration(ast.buffer.int32[pos >> 2], ast);
 }
 
+function constructBoxTSRXImportDeclaration(pos, ast) {
+  return new TSRXImportDeclaration(ast.buffer.int32[pos >> 2], ast);
+}
+
 function constructOptionImportPhase(pos, ast) {
   if (ast.buffer[pos] === 2) return null;
   return constructImportPhase(pos, ast);
@@ -13946,6 +15562,10 @@ function constructBoxJSXMemberExpression(pos, ast) {
   return new JSXMemberExpression(ast.buffer.int32[pos >> 2], ast);
 }
 
+function constructBoxTSRXDynamicName(pos, ast) {
+  return new TSRXDynamicName(ast.buffer.int32[pos >> 2], ast);
+}
+
 function constructBoxJSXEmptyExpression(pos, ast) {
   return new JSXEmptyExpression(ast.buffer.int32[pos >> 2], ast);
 }
@@ -13958,6 +15578,10 @@ function constructBoxJSXSpreadAttribute(pos, ast) {
   return new JSXSpreadAttribute(ast.buffer.int32[pos >> 2], ast);
 }
 
+function constructBoxTSRXShorthandAttribute(pos, ast) {
+  return new TSRXShorthandAttribute(ast.buffer.int32[pos >> 2], ast);
+}
+
 function constructOptionJSXAttributeValue(pos, ast) {
   if (ast.buffer[pos] === 255) return null;
   return constructJSXAttributeValue(pos, ast);
@@ -13967,12 +15591,24 @@ function constructBoxJSXExpressionContainer(pos, ast) {
   return new JSXExpressionContainer(ast.buffer.int32[pos >> 2], ast);
 }
 
+function constructBoxTSRXStyleElement(pos, ast) {
+  return new TSRXStyleElement(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXScriptElement(pos, ast) {
+  return new TSRXScriptElement(ast.buffer.int32[pos >> 2], ast);
+}
+
 function constructBoxJSXText(pos, ast) {
   return new JSXText(ast.buffer.int32[pos >> 2], ast);
 }
 
 function constructBoxJSXSpreadChild(pos, ast) {
   return new JSXSpreadChild(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXTemplateComment(pos, ast) {
+  return new TSRXTemplateComment(ast.buffer.int32[pos >> 2], ast);
 }
 
 function constructVecTSEnumMember(pos, ast) {
@@ -14246,6 +15882,121 @@ function constructBoxTSExternalModuleReference(pos, ast) {
 
 function constructU32(pos, ast) {
   return ast.buffer.int32[pos >> 2] >>> 0;
+}
+
+function constructBoxTSRXForIteration(pos, ast) {
+  return new TSRXForIteration(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXEmptyClause(pos, ast) {
+  return new TSRXEmptyClause(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructOptionBoxTSRXEmptyClause(pos, ast) {
+  if (ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0) return null;
+  return constructBoxTSRXEmptyClause(pos, ast);
+}
+
+function constructBoxTSRXRenderBlock(pos, ast) {
+  return new TSRXRenderBlock(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructOptionJSXChild(pos, ast) {
+  if (ast.buffer[pos] === 255) return null;
+  return constructJSXChild(pos, ast);
+}
+
+function constructBoxTSRXCodeBlock(pos, ast) {
+  return new TSRXCodeBlock(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXIfExpression(pos, ast) {
+  return new TSRXIfExpression(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXForExpression(pos, ast) {
+  return new TSRXForExpression(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXSwitchExpression(pos, ast) {
+  return new TSRXSwitchExpression(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXTryExpression(pos, ast) {
+  return new TSRXTryExpression(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXElseClause(pos, ast) {
+  return new TSRXElseClause(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructOptionBoxTSRXElseClause(pos, ast) {
+  if (ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0) return null;
+  return constructBoxTSRXElseClause(pos, ast);
+}
+
+function constructVecTSRXSwitchCase(pos, ast) {
+  const { int32 } = ast.buffer,
+    pos32 = pos >> 2;
+  return new NodeArray(int32[pos32], int32[pos32 + 2], 40, constructTSRXSwitchCase, ast);
+}
+
+function constructTSRXSwitchCase(pos, ast) {
+  return new TSRXSwitchCase(pos, ast);
+}
+
+function constructBoxTSRXCaseBlock(pos, ast) {
+  return new TSRXCaseBlock(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructVecTSRXSwitchItem(pos, ast) {
+  const { int32 } = ast.buffer,
+    pos32 = pos >> 2;
+  return new NodeArray(int32[pos32], int32[pos32 + 2], 16, constructTSRXSwitchItem, ast);
+}
+
+function constructBoxTSRXCaseSetup(pos, ast) {
+  return new TSRXCaseSetup(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXCaseRender(pos, ast) {
+  return new TSRXCaseRender(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXPendingClause(pos, ast) {
+  return new TSRXPendingClause(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructOptionBoxTSRXPendingClause(pos, ast) {
+  if (ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0) return null;
+  return constructBoxTSRXPendingClause(pos, ast);
+}
+
+function constructBoxTSRXCatchClause(pos, ast) {
+  return new TSRXCatchClause(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructOptionBoxTSRXCatchClause(pos, ast) {
+  if (ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0) return null;
+  return constructBoxTSRXCatchClause(pos, ast);
+}
+
+function constructBoxTSRXCatchBody(pos, ast) {
+  return new TSRXCatchBody(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructBoxTSRXRawText(pos, ast) {
+  return new TSRXRawText(ast.buffer.int32[pos >> 2], ast);
+}
+
+function constructOptionBoxTSRXRawText(pos, ast) {
+  if (ast.buffer.int32[pos >> 2] === 0 && ast.buffer.int32[(pos >> 2) + 1] === 0) return null;
+  return constructBoxTSRXRawText(pos, ast);
+}
+
+function constructOptionTSRXModuleBody(pos, ast) {
+  if (ast.buffer[pos] === 2) return null;
+  return constructTSRXModuleBody(pos, ast);
 }
 
 function constructU64(pos, ast) {

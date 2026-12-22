@@ -16,7 +16,7 @@ use oxc_str::Ident;
 
 use super::{FunctionKind, grammar::CoverGrammar};
 use crate::{
-    ParserConfig as Config, ParserImpl,
+    Context, ParserConfig as Config, ParserImpl,
     diagnostics::{self, ParserDiagnostic},
     lexer::Kind,
 };
@@ -126,7 +126,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         mut first_identifier: Option<CoverIdentifier<'a>>,
     ) -> CoverList<'a> {
         let ctx = self.ctx;
-        self.ctx = ctx.and_in(true).and_decorator(false);
+        self.ctx = ctx.union(Context::In | Context::TSRXBracketed).and_decorator(false);
         self.state.cover_depth += 1;
 
         let mut trailing_comma = None;

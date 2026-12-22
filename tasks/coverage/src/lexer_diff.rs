@@ -116,6 +116,8 @@ pub fn run_lexer_misc(files: &[MiscFile]) -> Vec<CoverageResult> {
 
     files
         .par_iter()
+        // The standalone lexer has no TSRX mode.
+        .filter(|file| !file.source_type.is_tsrx())
         .filter(|file| !SKIP.iter().any(|skip| file.path.ends_with(skip)))
         .map(|file| {
             let result = lex_diff(&file.code, file.source_type);

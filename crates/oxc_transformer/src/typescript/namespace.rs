@@ -264,6 +264,9 @@ impl<'a> TypeScriptNamespace<'a> {
                                 Self::handle_variable_declaration(var_decl, &uid_binding, ctx);
                             new_stmts.extend(stmts);
                         }
+                        Declaration::TSRXModuleDeclaration(_) => {
+                            new_stmts.push(Statement::from(decl));
+                        }
                         Declaration::TSExternalModuleDeclaration(module_decl) => {
                             Self::handle_external(&module_decl, ctx);
                         }

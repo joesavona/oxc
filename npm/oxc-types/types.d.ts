@@ -50,6 +50,7 @@ export type Expression =
   | TSNonNullExpression
   | TSInstantiationExpression
   | V8IntrinsicExpression
+  | TSRXExpression
   | MemberExpression;
 
 export interface IdentifierName extends Span {
@@ -422,6 +423,8 @@ export type Statement =
   | TryStatement
   | WhileStatement
   | WithStatement
+  | TSRXFunctionBody
+  | TSRXElementStatement
   | Declaration
   | ModuleDeclaration;
 
@@ -453,7 +456,8 @@ export type Declaration =
   | TSEnumDeclaration
   | TSModuleDeclaration
   | TSGlobalDeclaration
-  | TSImportEqualsDeclaration;
+  | TSImportEqualsDeclaration
+  | TSRXModuleDeclaration;
 
 export interface VariableDeclaration extends Span {
   type: "VariableDeclaration";
@@ -820,7 +824,8 @@ export type ModuleDeclaration =
   | ExportDefaultDeclaration
   | ExportNamedDeclaration
   | TSExportAssignment
-  | TSNamespaceExportDeclaration;
+  | TSNamespaceExportDeclaration
+  | TSRXImportDeclaration;
 
 export type AccessorPropertyType = "AccessorProperty" | "TSAbstractAccessorProperty";
 
@@ -1027,7 +1032,11 @@ export interface JSXClosingFragment extends Span {
   parent?: Node;
 }
 
-export type JSXElementName = JSXIdentifier | JSXNamespacedName | JSXMemberExpression;
+export type JSXElementName =
+  | JSXIdentifier
+  | JSXNamespacedName
+  | JSXMemberExpression
+  | TSRXDynamicName;
 
 export interface JSXNamespacedName extends Span {
   type: "JSXNamespacedName";
@@ -1058,7 +1067,7 @@ export interface JSXEmptyExpression extends Span {
   parent?: Node;
 }
 
-export type JSXAttributeItem = JSXAttribute | JSXSpreadAttribute;
+export type JSXAttributeItem = JSXAttribute | JSXSpreadAttribute | TSRXShorthandAttribute;
 
 export interface JSXAttribute extends Span {
   type: "JSXAttribute";
@@ -1075,7 +1084,13 @@ export interface JSXSpreadAttribute extends Span {
 
 export type JSXAttributeName = JSXIdentifier | JSXNamespacedName;
 
-export type JSXAttributeValue = StringLiteral | JSXExpressionContainer | JSXElement | JSXFragment;
+export type JSXAttributeValue =
+  | StringLiteral
+  | JSXExpressionContainer
+  | JSXElement
+  | JSXFragment
+  | TSRXStyleElement
+  | TSRXScriptElement;
 
 export interface JSXIdentifier extends Span {
   type: "JSXIdentifier";
@@ -1083,7 +1098,14 @@ export interface JSXIdentifier extends Span {
   parent?: Node;
 }
 
-export type JSXChild = JSXText | JSXElement | JSXFragment | JSXExpressionContainer | JSXSpreadChild;
+export type JSXChild =
+  | JSXText
+  | JSXElement
+  | JSXFragment
+  | JSXExpressionContainer
+  | JSXSpreadChild
+  | TSRXTemplateComment
+  | TSRXExpression;
 
 export interface JSXSpreadChild extends Span {
   type: "JSXSpreadChild";
@@ -1693,6 +1715,207 @@ export interface JSDocUnknownType extends Span {
   parent?: Node;
 }
 
+export interface TSRXForExpression extends Span {
+  type: "TSRXForExpression";
+  iteration: TSRXForIteration;
+  empty: TSRXEmptyClause | null;
+  parent?: Node;
+}
+
+export interface TSRXForIteration extends Span {
+  type: "TSRXForIteration";
+  await: boolean;
+  iterable: Expression;
+  binding: VariableDeclaration;
+  index: BindingIdentifier | null;
+  key: Expression | null;
+  body: TSRXRenderBlock;
+  parent?: Node;
+}
+
+export interface TSRXRenderBlock extends Span {
+  type: "TSRXRenderBlock";
+  setup: Array<Statement>;
+  render: JSXChild | null;
+  parent?: Node;
+}
+
+export type TSRXExpression =
+  | TSRXCodeBlock
+  | TSRXIfExpression
+  | TSRXForExpression
+  | TSRXSwitchExpression
+  | TSRXTryExpression
+  | TSRXStyleElement
+  | TSRXScriptElement;
+
+export interface TSRXCodeBlock extends Span {
+  type: "TSRXCodeBlock";
+  body: TSRXRenderBlock;
+  parent?: Node;
+}
+
+export interface TSRXFunctionBody extends Span {
+  type: "TSRXFunctionBody";
+  directives: Array<Directive>;
+  setup: Array<Statement>;
+  render: JSXChild | null;
+  parent?: Node;
+}
+
+export interface TSRXEmptyClause extends Span {
+  type: "TSRXEmptyClause";
+  body: TSRXRenderBlock;
+  parent?: Node;
+}
+
+export interface TSRXIfExpression extends Span {
+  type: "TSRXIfExpression";
+  test: Expression;
+  consequent: TSRXRenderBlock;
+  alternate: TSRXElseClause | null;
+  parent?: Node;
+}
+
+export interface TSRXElseClause extends Span {
+  type: "TSRXElseClause";
+  body: TSRXIfAlternate;
+  parent?: Node;
+}
+
+export type TSRXIfAlternate = TSRXRenderBlock | TSRXIfExpression;
+
+export interface TSRXSwitchExpression extends Span {
+  type: "TSRXSwitchExpression";
+  discriminant: Expression;
+  cases: Array<TSRXSwitchCase>;
+  parent?: Node;
+}
+
+export interface TSRXSwitchCase extends Span {
+  type: "TSRXSwitchCase";
+  test: Expression | null;
+  body: TSRXCaseBlock;
+  parent?: Node;
+}
+
+export interface TSRXCaseBlock extends Span {
+  type: "TSRXCaseBlock";
+  items: Array<TSRXSwitchItem>;
+  parent?: Node;
+}
+
+export type TSRXSwitchItem = TSRXCaseSetup | TSRXCaseRender;
+
+export interface TSRXTryExpression extends Span {
+  type: "TSRXTryExpression";
+  block: TSRXRenderBlock;
+  pending: TSRXPendingClause | null;
+  handler: TSRXCatchClause | null;
+  parent?: Node;
+}
+
+export interface TSRXPendingClause extends Span {
+  type: "TSRXPendingClause";
+  body: TSRXRenderBlock;
+  parent?: Node;
+}
+
+export interface TSRXCatchClause extends Span {
+  type: "TSRXCatchClause";
+  param: BindingPattern | null;
+  resetParam: BindingPattern | null;
+  body: TSRXCatchBody;
+  parent?: Node;
+}
+
+export interface TSRXCaseSetup extends Span {
+  type: "TSRXCaseSetup";
+  statement: Statement;
+  parent?: Node;
+}
+
+export interface TSRXCaseRender extends Span {
+  type: "TSRXCaseRender";
+  child: JSXChild;
+  parent?: Node;
+}
+
+export interface TSRXCatchBody extends Span {
+  type: "TSRXCatchBody";
+  setup: Array<Statement>;
+  render: JSXChild | null;
+  parent?: Node;
+}
+
+export interface TSRXElementStatement extends Span {
+  type: "TSRXElementStatement";
+  element: Expression;
+  terminated: boolean;
+  parent?: Node;
+}
+
+export interface TSRXDynamicName extends Span {
+  type: "TSRXDynamicName";
+  expression: Expression;
+  parent?: Node;
+}
+
+export interface TSRXShorthandAttribute extends Span {
+  type: "TSRXShorthandAttribute";
+  name: string;
+  argument: IdentifierReference;
+  parent?: Node;
+}
+
+export interface TSRXRawText extends Span {
+  type: "TSRXRawText";
+  value: string;
+  parent?: Node;
+}
+
+export interface TSRXTemplateComment extends Span {
+  type: "TSRXTemplateComment";
+  value: string;
+  parent?: Node;
+}
+
+export interface TSRXStyleElement extends Span {
+  type: "TSRXStyleElement";
+  openingElement: JSXOpeningElement;
+  content: TSRXRawText | null;
+  closingElement: JSXClosingElement | null;
+  parent?: Node;
+}
+
+export interface TSRXScriptElement extends Span {
+  type: "TSRXScriptElement";
+  openingElement: JSXOpeningElement;
+  content: TSRXRawText | null;
+  closingElement: JSXClosingElement | null;
+  parent?: Node;
+}
+
+export interface TSRXModuleDeclaration extends Span {
+  type: "TSRXModuleDeclaration";
+  id: TSRXModuleName;
+  body: TSRXModuleBody | null;
+  parent?: Node;
+}
+
+export type TSRXModuleName = BindingIdentifier | StringLiteral;
+
+export type TSRXModuleBody = TSModuleBlock | TSRXModuleDeclaration;
+
+export interface TSRXImportDeclaration extends Span {
+  type: "TSRXImportDeclaration";
+  specifiers: Array<ImportDeclarationSpecifier>;
+  source: IdentifierReference;
+  attributes: Array<ImportAttribute> | null;
+  importKind: ImportOrExportKind;
+  parent?: Node;
+}
+
 export type ModuleKind = "script" | "module" | "commonjs";
 
 export interface Span {
@@ -1933,4 +2156,30 @@ export type Node =
   | JSDocNullableType
   | JSDocNonNullableType
   | JSDocUnknownType
+  | TSRXForExpression
+  | TSRXForIteration
+  | TSRXRenderBlock
+  | TSRXCodeBlock
+  | TSRXFunctionBody
+  | TSRXEmptyClause
+  | TSRXIfExpression
+  | TSRXElseClause
+  | TSRXSwitchExpression
+  | TSRXSwitchCase
+  | TSRXCaseBlock
+  | TSRXTryExpression
+  | TSRXPendingClause
+  | TSRXCatchClause
+  | TSRXCaseSetup
+  | TSRXCaseRender
+  | TSRXCatchBody
+  | TSRXElementStatement
+  | TSRXDynamicName
+  | TSRXShorthandAttribute
+  | TSRXRawText
+  | TSRXTemplateComment
+  | TSRXStyleElement
+  | TSRXScriptElement
+  | TSRXModuleDeclaration
+  | TSRXImportDeclaration
   | ParamPattern;

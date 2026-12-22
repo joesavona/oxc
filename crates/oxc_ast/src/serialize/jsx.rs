@@ -18,22 +18,51 @@ use crate::ast::*;
         openingElement
     "
 )]
-pub struct JSXElementOpeningElement<'a, 'b>(pub &'b JSXElement<'a>);
+pub struct JSXElementOpeningElement<T>(pub T);
 
-impl ESTree for JSXElementOpeningElement<'_, '_> {
+impl ESTree for JSXElementOpeningElement<&JSXElement<'_>> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let element = self.0;
-        let opening_element = element.opening_element.as_ref();
-
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXOpeningElement"));
-        state.serialize_field("name", &opening_element.name);
-        state.serialize_ts_field("typeArguments", &opening_element.type_arguments);
-        state.serialize_field("attributes", &opening_element.attributes);
-        state.serialize_field("selfClosing", &element.closing_element.is_none());
-        state.serialize_span(opening_element.span);
-        state.end();
+        serialize_opening_element(
+            serializer,
+            &self.0.opening_element,
+            self.0.closing_element.is_none(),
+        );
     }
+}
+
+impl ESTree for JSXElementOpeningElement<&TSRXStyleElement<'_>> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        serialize_opening_element(
+            serializer,
+            &self.0.opening_element,
+            self.0.closing_element.is_none(),
+        );
+    }
+}
+
+impl ESTree for JSXElementOpeningElement<&TSRXScriptElement<'_>> {
+    fn serialize<S: Serializer>(&self, serializer: S) {
+        serialize_opening_element(
+            serializer,
+            &self.0.opening_element,
+            self.0.closing_element.is_none(),
+        );
+    }
+}
+
+fn serialize_opening_element<S: Serializer>(
+    serializer: S,
+    opening_element: &JSXOpeningElement<'_>,
+    self_closing: bool,
+) {
+    let mut state = serializer.serialize_struct();
+    state.serialize_field("type", &JsonSafeString("JSXOpeningElement"));
+    state.serialize_field("name", &opening_element.name);
+    state.serialize_ts_field("typeArguments", &opening_element.type_arguments);
+    state.serialize_field("attributes", &opening_element.attributes);
+    state.serialize_field("selfClosing", &self_closing);
+    state.serialize_span(opening_element.span);
+    state.end();
 }
 
 /// Converter for `selfClosing` field of `JSXOpeningElement`.

@@ -37,7 +37,7 @@ pub enum ESTreeKind {
 const KINDS_LEN: usize = Kind::VARIANTS.len();
 
 // Verify number of `Kind` variants, so we catch if new variants are added
-const _: () = assert!(KINDS_LEN == 169);
+const _: () = assert!(KINDS_LEN == 170);
 
 // Verify that the `Kind` discriminants we rely on for `to_kind` haven't shifted.
 // If any of these assertions fail, the `to_kind` mapping needs updating.
@@ -108,7 +108,7 @@ static CONVERSION_TABLE: [ESTreeKind; KINDS_LEN] = {
             | Kind::TemplateMiddle
             | Kind::TemplateTail => ESTreeKind::Template,
             Kind::PrivateIdentifier => ESTreeKind::PrivateIdentifier,
-            Kind::JSXText => ESTreeKind::JSXText,
+            Kind::TSRXComment | Kind::JSXText => ESTreeKind::JSXText,
             _ if kind.is_number() => ESTreeKind::Numeric,
             _ if kind.is_contextual_keyword() => ESTreeKind::Identifier,
             _ if kind.is_any_keyword() => ESTreeKind::Keyword,

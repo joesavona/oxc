@@ -2,13 +2,15 @@ use std::mem;
 
 use napi_derive::napi;
 
-use oxc_napi::{Comment, OxcError};
+use oxc::span::SourceType;
+use oxc_napi::{Comment, OxcError, apply_source_type_override, get_source_type};
 
 #[napi(object)]
 #[derive(Default)]
 pub struct ParserOptions {
-    /// Treat the source text as `js`, `jsx`, `ts`, `tsx` or `dts`.
-    #[napi(ts_type = "'js' | 'jsx' | 'ts' | 'tsx' | 'dts'")]
+    /// Treat the source text as `js`, `jsx`, `ts`, `tsx`, `tsrx` or `dts`.
+    /// Use `tsrx` explicitly to parse TSRX. The filename alone does not enable it.
+    #[napi(ts_type = "'js' | 'jsx' | 'ts' | 'tsx' | 'tsrx' | 'dts'")]
     pub lang: Option<String>,
 
     /// Treat the source text as `script` or `module` code.
@@ -18,7 +20,7 @@ pub struct ParserOptions {
     /// Return an AST which includes TypeScript-related properties, or excludes them.
     ///
     /// `'js'` is default for JS / JSX files.
-    /// `'ts'` is default for TS / TSX files.
+    /// `'ts'` is default for TS, TSX and TSRX files.
     /// The type of the file is determined from `lang` option, or extension of provided `filename`.
     #[napi(ts_type = "'js' | 'ts'")]
     pub ast_type: Option<String>,
@@ -54,6 +56,16 @@ pub struct ParserOptions {
     ///
     /// @default false
     pub show_semantic_errors: Option<bool>,
+}
+
+impl ParserOptions {
+    pub(crate) fn source_type_for(&self, filename: &str) -> SourceType {
+        let goal = self.source_type.as_deref();
+        match self.lang.as_deref() {
+            Some("tsrx") => apply_source_type_override(SourceType::tsrx(), goal),
+            lang => get_source_type(filename, lang, goal),
+        }
+    }
 }
 
 #[napi]

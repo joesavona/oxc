@@ -76,7 +76,7 @@ fn check_and_diagnose(attr: &JSXAttributeItem, ctx: &LintContext<'_>) {
                 );
             }
         }),
-        JSXAttributeItem::SpreadAttribute(_) => {}
+        JSXAttributeItem::ShorthandAttribute(_) | JSXAttributeItem::SpreadAttribute(_) => {}
     }
 }
 

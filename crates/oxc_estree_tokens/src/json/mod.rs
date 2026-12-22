@@ -2,9 +2,7 @@
 
 use std::slice::Iter;
 
-use oxc_ast::ast::{
-    JSXText, PrivateIdentifier, Program, RegExpLiteral, StringLiteral, TemplateElement,
-};
+use oxc_ast::ast::{PrivateIdentifier, Program, RegExpLiteral, StringLiteral, TemplateElement};
 use oxc_ast_visit::utf8_to_utf16::Utf8ToUtf16;
 use oxc_ast_visit::{Visit, utf8_to_utf16::Utf8ToUtf16Converter};
 use oxc_estree::{
@@ -233,6 +231,7 @@ impl<'b, O: ESTreeTokenConfig, S: SequenceSerializer> JsonContext<'b, O, S> {
                 kind,
                 Kind::Str
                     | Kind::RegExp
+                    | Kind::TSRXComment
                     | Kind::JSXText
                     | Kind::PrivateIdentifier
                     | Kind::NoSubstitutionTemplate
@@ -428,8 +427,8 @@ impl<O: ESTreeTokenConfig, S: SequenceSerializer> Context for JsonContext<'_, O,
     }
 
     /// Emit a `JSXText` token.
-    fn emit_jsx_text(&mut self, jsx_text: &JSXText<'_>) {
-        self.emit_unsafe_token_at(jsx_text.span.start, TokenType::new("JSXText"));
+    fn emit_jsx_text(&mut self, start: u32) {
+        self.emit_unsafe_token_at(start, TokenType::new("JSXText"));
     }
 
     /// Emit token for `RegExpLiteral`.

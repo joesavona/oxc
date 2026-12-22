@@ -29,3 +29,6 @@ oxc_parser = { workspace = true, features = ["mutate_tokens"] }
 oxc_span = { workspace = true, features = ["serialize"] }
 oxc_syntax = { workspace = true }
 itoa = { workspace = true }
+
+[dev-dependencies]
+oxc_allocator = { workspace = true }

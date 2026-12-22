@@ -367,6 +367,11 @@ fn check_jsx_element_is_key_before_spread<'a>(jsx_elem: &JSXElement<'a>, ctx: &L
                     key_idx_span = Some((i, attr.name.span()));
                 }
             }
+            JSXAttributeItem::ShorthandAttribute(a) => {
+                if a.name == "key" {
+                    key_idx_span = Some((i, a.argument.span));
+                }
+            }
             JSXAttributeItem::SpreadAttribute(_) => spread_idx = Some(i),
         }
         if key_idx_span.map(|x| x.0).is_some() && spread_idx.is_some() {

@@ -257,6 +257,8 @@ impl<'a> SemanticBuilder<'a> {
 
     /// Enable or disable building a [`ControlFlowGraph`].
     ///
+    /// No CFG is produced in experimental TSRX mode.
+    ///
     /// [`ControlFlowGraph`]: oxc_cfg::ControlFlowGraph
     #[must_use]
     #[cfg(feature = "cfg")]
@@ -315,6 +317,13 @@ impl<'a> SemanticBuilder<'a> {
     /// # Panics
     pub fn build(mut self, program: &'a Program<'a>) -> SemanticBuilderReturn<'a> {
         self.source_text = program.source_text;
+        // The ordinary visitor would serialize the iteration and fallback
+        // into one path. Leave the graph absent until template control flow
+        // is modeled.
+        #[cfg(feature = "cfg")]
+        if program.source_type.is_tsrx() {
+            self.cfg = None;
+        }
         self.source_type = program.source_type;
         #[cfg(feature = "jsdoc")]
         {
@@ -925,6 +934,19 @@ impl<'a> SemanticBuilder<'a> {
             true
         });
         self.unresolved_references = unresolved_references;
+    }
+
+    fn bind_and_visit_catch_parameter(&mut self, param: &CatchParameter<'a>) {
+        let kind = AstKind::CatchParameter(self.alloc(param));
+        self.enter_node(kind);
+        param.bind(self);
+
+        self.visit_span(&param.span);
+        self.visit_binding_pattern(&param.pattern);
+        if let Some(type_annotation) = &param.type_annotation {
+            self.visit_ts_type_annotation(type_annotation);
+        }
+        self.leave_node(kind);
     }
 
     pub(crate) fn add_redeclare_variable(
@@ -1612,6 +1634,32 @@ impl<'a> Visit<'a> for SemanticBuilder<'a> {
         });
         /* cfg */
 
+        self.leave_scope();
+        self.leave_node(kind);
+    }
+
+    fn visit_tsrx_for_iteration(&mut self, it: &TSRXForIteration<'a>) {
+        let kind = AstKind::TSRXForIteration(self.alloc(it));
+        self.enter_node(kind);
+        self.visit_span(&it.span);
+        self.visit_expression(&it.iterable);
+
+        self.enter_scope(ScopeFlags::empty(), &it.scope_id);
+        self.visit_variable_declaration(&it.binding);
+        if let Some(index) = &it.index {
+            let symbol = self.declare_symbol(
+                index.span,
+                index.name,
+                SymbolFlags::BlockScopedVariable,
+                SymbolFlags::BlockScopedVariableExcludes,
+            );
+            index.symbol_id.set(Some(symbol));
+            self.visit_binding_identifier(index);
+        }
+        if let Some(key) = &it.key {
+            self.visit_expression(key);
+        }
+        self.visit_tsrx_render_block(&it.body);
         self.leave_scope();
         self.leave_node(kind);
     }
@@ -2568,18 +2616,26 @@ impl<'a> Visit<'a> for SemanticBuilder<'a> {
     }
 
     fn visit_catch_parameter(&mut self, param: &CatchParameter<'a>) {
-        let kind = AstKind::CatchParameter(self.alloc(param));
-        self.enter_node(kind);
-        param.bind(self);
-
         let unresolved_start = self.unresolved_references.len();
-
-        self.visit_span(&param.span);
-        self.visit_binding_pattern(&param.pattern);
-        if let Some(type_annotation) = &param.type_annotation {
-            self.visit_ts_type_annotation(type_annotation);
-        }
+        self.bind_and_visit_catch_parameter(param);
         self.resolve_references_for_current_scope(unresolved_start);
+    }
+
+    fn visit_tsrx_catch_clause(&mut self, it: &TSRXCatchClause<'a>) {
+        let kind = AstKind::TSRXCatchClause(self.alloc(it));
+        self.enter_node(kind);
+        self.enter_scope(ScopeFlags::CatchClause, &it.scope_id);
+        self.visit_span(&it.span);
+
+        // Pattern defaults can see both parameters (including a later
+        // parameter in its TDZ), but cannot see body declarations.
+        let start = self.unresolved_references.len();
+        for param in it.param.iter().chain(&it.reset_param) {
+            self.bind_and_visit_catch_parameter(param);
+        }
+        self.resolve_references_for_current_scope(start);
+        self.visit_tsrx_catch_body(&it.body);
+        self.leave_scope();
         self.leave_node(kind);
     }
 
@@ -2841,6 +2897,20 @@ impl<'a> Visit<'a> for SemanticBuilder<'a> {
         self.leave_scope();
         self.leave_node(kind);
         self.leave_ambient_context(decl.declare);
+    }
+
+    fn visit_tsrx_module_declaration(&mut self, decl: &TSRXModuleDeclaration<'a>) {
+        let kind = AstKind::TSRXModuleDeclaration(self.alloc(decl));
+        self.enter_node(kind);
+        decl.bind(self);
+        self.visit_span(&decl.span);
+        self.visit_tsrx_module_name(&decl.id);
+        self.enter_scope(ScopeFlags::TsModuleBlock | ScopeFlags::StrictMode, &decl.scope_id);
+        if let Some(body) = &decl.body {
+            self.visit_tsrx_module_body(body);
+        }
+        self.leave_scope();
+        self.leave_node(kind);
     }
 
     fn visit_ts_namespace_declaration(&mut self, decl: &TSNamespaceDeclaration<'a>) {

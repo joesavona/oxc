@@ -42,12 +42,14 @@ mod string;
 mod template;
 mod token;
 mod trivia_builder;
+mod tsrx;
 mod typescript;
 mod unicode;
 mod whitespace;
 
 #[cfg_attr(not(feature = "benchmarking"), expect(clippy::redundant_pub_crate))]
 pub(crate) use byte_handlers::{ByteHandler, ByteHandlers, byte_handler_tables};
+pub(crate) use jsx::{RawTag, can_start_tag};
 pub use kind::Kind;
 pub use number::{parse_big_int, parse_float, parse_int};
 pub use token::Token;
@@ -103,6 +105,8 @@ pub struct Lexer<'a, C: Config> {
     source: LexerSource<'a>,
 
     source_type: SourceType,
+
+    tsrx_comments: Option<&'a tsrx::CommentContinuations<'a>>,
 
     /// Start of the token currently being lexed.
     token_start: u32,
@@ -178,6 +182,7 @@ impl<'a, C: Config> Lexer<'a, C> {
         Self {
             allocator,
             source,
+            tsrx_comments: None,
             source_type,
             token_start: 0,
             // The first token is at the start of file, so is always on a new line

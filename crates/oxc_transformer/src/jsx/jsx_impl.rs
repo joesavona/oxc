@@ -91,7 +91,7 @@
 use oxc_allocator::{ArenaBox, ArenaVec, GetAllocator, ReplaceWith};
 use oxc_ast::{ast::*, builder::AstBuilder};
 use oxc_ecmascript::PropName;
-use oxc_span::{SPAN, Span};
+use oxc_span::{GetSpan, SPAN, Span};
 use oxc_str::{Ident, JSStr, JSStrBuilder, Str};
 use oxc_syntax::{
     identifier::{is_identifier_name, is_white_space_single_line},
@@ -650,6 +650,9 @@ impl<'a> JsxImpl<'a> {
                             ObjectPropertyKind::new_object_property(span, key, value, false, ctx);
                         properties.push(object_property);
                     }
+                    JSXAttributeItem::ShorthandAttribute(a) => {
+                        ctx.state.error(diagnostics::unlowered_tsrx(a.span));
+                    }
                     // optimize `{...prop}` to `prop` in static mode
                     JSXAttributeItem::SpreadAttribute(spread) => {
                         let JSXSpreadAttribute { argument, span, .. } = spread.unbox();
@@ -826,6 +829,10 @@ impl<'a> JsxImpl<'a> {
                 );
                 Expression::new_string_literal(namespaced.span, namespace_name, None, ctx)
             }
+            JSXElementName::Dynamic(name) => {
+                ctx.state.error(diagnostics::unlowered_tsrx(name.span));
+                Expression::new_null_literal(name.span, ctx)
+            }
             JSXElementName::ThisExpression(expr) => Expression::new_this_expression(expr.span, ctx),
         }
     }
@@ -920,6 +927,10 @@ impl<'a> JsxImpl<'a> {
                 Expression::new_string_literal(s.span, jsx_text, None, ctx)
             }
             Some(JSXAttributeValue::Element(e)) => self.transform_jsx_element(e, ctx),
+            Some(el @ (JSXAttributeValue::Style(_) | JSXAttributeValue::Script(_))) => {
+                ctx.state.error(diagnostics::unlowered_tsrx(el.span()));
+                Expression::new_null_literal(el.span(), ctx)
+            }
             Some(JSXAttributeValue::Fragment(e)) => {
                 self.transform_jsx(e.span, None, e.unbox().children, ctx)
             }
@@ -980,6 +991,13 @@ impl<'a> JsxImpl<'a> {
             JSXChild::Fragment(e) => {
                 Some(self.transform_jsx(e.span, None, e.unbox().children, ctx))
             }
+            node @ match_tsrx_expression!(JSXChild) => {
+                // A programmatically constructed tree can contain a TSRX node
+                // without a TSRX source type.
+                ctx.state.error(diagnostics::unlowered_tsrx(node.span()));
+                None
+            }
+            JSXChild::TemplateComment(_) => None,
             JSXChild::Spread(_) => unreachable!(),
         }
     }

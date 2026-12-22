@@ -2083,10 +2083,13 @@ impl<'a, 'b, 'ast> DiscoveryWalker<'a, 'b, 'ast> {
                             JSXAttributeValue::ExpressionContainer(c) => self.walk_jsx_container(c),
                             JSXAttributeValue::Element(el) => self.walk_jsx_element(el),
                             JSXAttributeValue::Fragment(f) => self.walk_jsx_children(&f.children),
-                            JSXAttributeValue::StringLiteral(_) => {}
+                            JSXAttributeValue::Style(_)
+                            | JSXAttributeValue::Script(_)
+                            | JSXAttributeValue::StringLiteral(_) => {}
                         }
                     }
                 }
+                JSXAttributeItem::ShorthandAttribute(_) => {}
                 JSXAttributeItem::SpreadAttribute(a) => self.walk_expression(&a.argument),
             }
         }
@@ -2100,7 +2103,11 @@ impl<'a, 'b, 'ast> DiscoveryWalker<'a, 'b, 'ast> {
                 JSXChild::Fragment(f) => self.walk_jsx_children(&f.children),
                 JSXChild::ExpressionContainer(c) => self.walk_jsx_container(c),
                 JSXChild::Spread(s) => self.walk_expression(&s.expression),
-                JSXChild::Text(_) => {}
+                // Do not discover independent compilation candidates inside a
+                // template whose execution model this compiler cannot lower.
+                match_tsrx_expression!(JSXChild)
+                | JSXChild::TemplateComment(_)
+                | JSXChild::Text(_) => {}
             }
         }
     }

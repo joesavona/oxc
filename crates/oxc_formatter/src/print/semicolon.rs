@@ -314,6 +314,10 @@ pub fn write_suppressed_statement<'a>(
         AstNodeKind::ExpressionStatement(stmt) => {
             write_leading_comments_with_asi_guard(stmt, true, f);
         }
+        AstNodeKind::TSRXElementStatement(stmt) => {
+            format_leading_comments(span).fmt(f);
+            super::write_element_asi_guard(span, stmt.parent(), f);
+        }
         _ => format_leading_comments(span).fmt(f),
     }
     let content_end = suppressed_statement_content_end(stmt.as_ref(), f);

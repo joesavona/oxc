@@ -259,6 +259,7 @@ fn has_jsx_prop(ctx: &LintContext, node: &AstNode, prop_name: &'static str) -> b
             };
             ident.name == prop_name
         }
+        JSXAttributeItem::ShorthandAttribute(a) => a.name == prop_name,
         JSXAttributeItem::SpreadAttribute(attr) => {
             let Some(ident) = attr.argument.get_identifier_reference() else {
                 return false;

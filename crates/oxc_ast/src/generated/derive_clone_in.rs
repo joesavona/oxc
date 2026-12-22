@@ -12,6 +12,9 @@ use crate::ast::js::*;
 use crate::ast::jsx::*;
 use crate::ast::literal::*;
 use crate::ast::ts::*;
+use crate::ast::tsrx::*;
+use crate::ast::tsrx_elements::*;
+use crate::ast::tsrx_modules::*;
 
 impl<'new_alloc> CloneIn<'new_alloc> for Program<'_> {
     type Cloned = Program<'new_alloc>;
@@ -200,6 +203,17 @@ impl<'new_alloc> CloneIn<'new_alloc> for Expression<'_> {
             Self::V8IntrinsicExpression(it) => Expression::V8IntrinsicExpression(
                 CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
             ),
+            Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_) => Expression::from(CloneIn::clone_in_impl(
+                self.to_tsrx_expression(),
+                with_semantic_ids,
+                allocator,
+            )),
             Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => Expression::from(CloneIn::clone_in_impl(
@@ -376,6 +390,13 @@ impl<'new_alloc> CloneIn<'new_alloc> for ArrayExpressionElement<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => ArrayExpressionElement::from(
@@ -562,6 +583,13 @@ impl<'new_alloc> CloneIn<'new_alloc> for PropertyKey<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => PropertyKey::from(CloneIn::clone_in_impl(
@@ -866,6 +894,13 @@ impl<'new_alloc> CloneIn<'new_alloc> for Argument<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => Argument::from(CloneIn::clone_in_impl(
@@ -1460,6 +1495,14 @@ impl<'new_alloc> CloneIn<'new_alloc> for Statement<'_> {
             Self::WithStatement(it) => {
                 Statement::WithStatement(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
             }
+            Self::TSRXFunctionBody(it) => Statement::TSRXFunctionBody(CloneIn::clone_in_impl(
+                it,
+                with_semantic_ids,
+                allocator,
+            )),
+            Self::TSRXElementStatement(it) => Statement::TSRXElementStatement(
+                CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
+            ),
             Self::VariableDeclaration(_)
             | Self::FunctionDeclaration(_)
             | Self::ClassDeclaration(_)
@@ -1469,7 +1512,8 @@ impl<'new_alloc> CloneIn<'new_alloc> for Statement<'_> {
             | Self::TSExternalModuleDeclaration(_)
             | Self::TSNamespaceDeclaration(_)
             | Self::TSGlobalDeclaration(_)
-            | Self::TSImportEqualsDeclaration(_) => Statement::from(CloneIn::clone_in_impl(
+            | Self::TSImportEqualsDeclaration(_)
+            | Self::TSRXModuleDeclaration(_) => Statement::from(CloneIn::clone_in_impl(
                 self.to_declaration(),
                 with_semantic_ids,
                 allocator,
@@ -1481,7 +1525,8 @@ impl<'new_alloc> CloneIn<'new_alloc> for Statement<'_> {
             | Self::ExportNamedDeclaration(_)
             | Self::ExportFromDeclaration(_)
             | Self::TSExportAssignment(_)
-            | Self::TSNamespaceExportDeclaration(_) => Statement::from(CloneIn::clone_in_impl(
+            | Self::TSNamespaceExportDeclaration(_)
+            | Self::TSRXImportDeclaration(_) => Statement::from(CloneIn::clone_in_impl(
                 self.to_module_declaration(),
                 with_semantic_ids,
                 allocator,
@@ -1584,6 +1629,9 @@ impl<'new_alloc> CloneIn<'new_alloc> for Declaration<'_> {
                 CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
             ),
             Self::TSImportEqualsDeclaration(it) => Declaration::TSImportEqualsDeclaration(
+                CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
+            ),
+            Self::TSRXModuleDeclaration(it) => Declaration::TSRXModuleDeclaration(
                 CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
             ),
         }
@@ -1803,6 +1851,13 @@ impl<'new_alloc> CloneIn<'new_alloc> for ForStatementInit<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => ForStatementInit::from(CloneIn::clone_in_impl(
@@ -2448,6 +2503,13 @@ impl<'new_alloc> CloneIn<'new_alloc> for ArrowFunctionBody<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => ArrowFunctionBody::from(CloneIn::clone_in_impl(
@@ -2795,6 +2857,9 @@ impl<'new_alloc> CloneIn<'new_alloc> for ModuleDeclaration<'_> {
                     allocator,
                 ))
             }
+            Self::TSRXImportDeclaration(it) => ModuleDeclaration::TSRXImportDeclaration(
+                CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
+            ),
         }
     }
 }
@@ -3209,6 +3274,13 @@ impl<'new_alloc> CloneIn<'new_alloc> for ExportDefaultDeclarationKind<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => ExportDefaultDeclarationKind::from(
@@ -3553,6 +3625,9 @@ impl<'new_alloc> CloneIn<'new_alloc> for JSXElementName<'_> {
                 with_semantic_ids,
                 allocator,
             )),
+            Self::Dynamic(it) => {
+                JSXElementName::Dynamic(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
         }
     }
 }
@@ -3684,6 +3759,13 @@ impl<'new_alloc> CloneIn<'new_alloc> for JSXExpression<'_> {
             | Self::TSNonNullExpression(_)
             | Self::TSInstantiationExpression(_)
             | Self::V8IntrinsicExpression(_)
+            | Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_)
             | Self::ComputedMemberExpression(_)
             | Self::StaticMemberExpression(_)
             | Self::PrivateFieldExpression(_) => JSXExpression::from(CloneIn::clone_in_impl(
@@ -3729,6 +3811,9 @@ impl<'new_alloc> CloneIn<'new_alloc> for JSXAttributeItem<'_> {
                 with_semantic_ids,
                 allocator,
             )),
+            Self::ShorthandAttribute(it) => JSXAttributeItem::ShorthandAttribute(
+                CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
+            ),
         }
     }
 }
@@ -3814,6 +3899,12 @@ impl<'new_alloc> CloneIn<'new_alloc> for JSXAttributeValue<'_> {
                 with_semantic_ids,
                 allocator,
             )),
+            Self::Style(it) => {
+                JSXAttributeValue::Style(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::Script(it) => {
+                JSXAttributeValue::Script(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
         }
     }
 }
@@ -3860,6 +3951,20 @@ impl<'new_alloc> CloneIn<'new_alloc> for JSXChild<'_> {
             Self::Spread(it) => {
                 JSXChild::Spread(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
             }
+            Self::TemplateComment(it) => {
+                JSXChild::TemplateComment(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::CodeBlock(_)
+            | Self::If(_)
+            | Self::For(_)
+            | Self::Switch(_)
+            | Self::Try(_)
+            | Self::Style(_)
+            | Self::Script(_) => JSXChild::from(CloneIn::clone_in_impl(
+                self.to_tsrx_expression(),
+                with_semantic_ids,
+                allocator,
+            )),
         }
     }
 }
@@ -5916,6 +6021,604 @@ impl<'new_alloc> CloneIn<'new_alloc> for Comment {
             position: CloneIn::clone_in_impl(&self.position, with_semantic_ids, allocator),
             newlines: CloneIn::clone_in_impl(&self.newlines, with_semantic_ids, allocator),
             content: CloneIn::clone_in_impl(&self.content, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXForExpression<'_> {
+    type Cloned = TSRXForExpression<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXForExpression {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            iteration: CloneIn::clone_in_impl(&self.iteration, with_semantic_ids, allocator),
+            empty: CloneIn::clone_in_impl(&self.empty, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXForIteration<'_> {
+    type Cloned = TSRXForIteration<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXForIteration {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            r#await: CloneIn::clone_in_impl(&self.r#await, with_semantic_ids, allocator),
+            iterable: CloneIn::clone_in_impl(&self.iterable, with_semantic_ids, allocator),
+            binding: CloneIn::clone_in_impl(&self.binding, with_semantic_ids, allocator),
+            index: CloneIn::clone_in_impl(&self.index, with_semantic_ids, allocator),
+            key: CloneIn::clone_in_impl(&self.key, with_semantic_ids, allocator),
+            body: CloneIn::clone_in_impl(&self.body, with_semantic_ids, allocator),
+            scope_id: oxc_syntax::semantic_id::SemanticId::clone_cell_option_id(
+                &self.scope_id,
+                with_semantic_ids,
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXRenderBlock<'_> {
+    type Cloned = TSRXRenderBlock<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXRenderBlock {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            setup: CloneIn::clone_in_impl(&self.setup, with_semantic_ids, allocator),
+            render: CloneIn::clone_in_impl(&self.render, with_semantic_ids, allocator),
+            scope_id: oxc_syntax::semantic_id::SemanticId::clone_cell_option_id(
+                &self.scope_id,
+                with_semantic_ids,
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXExpression<'_> {
+    type Cloned = TSRXExpression<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        match self {
+            Self::CodeBlock(it) => {
+                TSRXExpression::CodeBlock(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::If(it) => {
+                TSRXExpression::If(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::For(it) => {
+                TSRXExpression::For(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::Switch(it) => {
+                TSRXExpression::Switch(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::Try(it) => {
+                TSRXExpression::Try(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::Style(it) => {
+                TSRXExpression::Style(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::Script(it) => {
+                TSRXExpression::Script(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXCodeBlock<'_> {
+    type Cloned = TSRXCodeBlock<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXCodeBlock {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            body: CloneIn::clone_in_impl(&self.body, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXFunctionBody<'_> {
+    type Cloned = TSRXFunctionBody<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXFunctionBody {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            directives: CloneIn::clone_in_impl(&self.directives, with_semantic_ids, allocator),
+            setup: CloneIn::clone_in_impl(&self.setup, with_semantic_ids, allocator),
+            render: CloneIn::clone_in_impl(&self.render, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXEmptyClause<'_> {
+    type Cloned = TSRXEmptyClause<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXEmptyClause {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            body: CloneIn::clone_in_impl(&self.body, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXIfExpression<'_> {
+    type Cloned = TSRXIfExpression<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXIfExpression {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            test: CloneIn::clone_in_impl(&self.test, with_semantic_ids, allocator),
+            consequent: CloneIn::clone_in_impl(&self.consequent, with_semantic_ids, allocator),
+            alternate: CloneIn::clone_in_impl(&self.alternate, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXElseClause<'_> {
+    type Cloned = TSRXElseClause<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXElseClause {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            body: CloneIn::clone_in_impl(&self.body, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXIfAlternate<'_> {
+    type Cloned = TSRXIfAlternate<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        match self {
+            Self::Block(it) => {
+                TSRXIfAlternate::Block(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::If(it) => {
+                TSRXIfAlternate::If(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXSwitchExpression<'_> {
+    type Cloned = TSRXSwitchExpression<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXSwitchExpression {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            discriminant: CloneIn::clone_in_impl(&self.discriminant, with_semantic_ids, allocator),
+            cases: CloneIn::clone_in_impl(&self.cases, with_semantic_ids, allocator),
+            scope_id: oxc_syntax::semantic_id::SemanticId::clone_cell_option_id(
+                &self.scope_id,
+                with_semantic_ids,
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXSwitchCase<'_> {
+    type Cloned = TSRXSwitchCase<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXSwitchCase {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            test: CloneIn::clone_in_impl(&self.test, with_semantic_ids, allocator),
+            body: CloneIn::clone_in_impl(&self.body, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXCaseBlock<'_> {
+    type Cloned = TSRXCaseBlock<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXCaseBlock {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            items: CloneIn::clone_in_impl(&self.items, with_semantic_ids, allocator),
+            scope_id: oxc_syntax::semantic_id::SemanticId::clone_cell_option_id(
+                &self.scope_id,
+                with_semantic_ids,
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXSwitchItem<'_> {
+    type Cloned = TSRXSwitchItem<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        match self {
+            Self::Setup(it) => {
+                TSRXSwitchItem::Setup(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+            Self::Render(it) => {
+                TSRXSwitchItem::Render(CloneIn::clone_in_impl(it, with_semantic_ids, allocator))
+            }
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXTryExpression<'_> {
+    type Cloned = TSRXTryExpression<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXTryExpression {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            block: CloneIn::clone_in_impl(&self.block, with_semantic_ids, allocator),
+            pending: CloneIn::clone_in_impl(&self.pending, with_semantic_ids, allocator),
+            handler: CloneIn::clone_in_impl(&self.handler, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXPendingClause<'_> {
+    type Cloned = TSRXPendingClause<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXPendingClause {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            body: CloneIn::clone_in_impl(&self.body, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXCatchClause<'_> {
+    type Cloned = TSRXCatchClause<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXCatchClause {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            param: CloneIn::clone_in_impl(&self.param, with_semantic_ids, allocator),
+            reset_param: CloneIn::clone_in_impl(&self.reset_param, with_semantic_ids, allocator),
+            body: CloneIn::clone_in_impl(&self.body, with_semantic_ids, allocator),
+            scope_id: oxc_syntax::semantic_id::SemanticId::clone_cell_option_id(
+                &self.scope_id,
+                with_semantic_ids,
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXCaseSetup<'_> {
+    type Cloned = TSRXCaseSetup<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXCaseSetup {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            statement: CloneIn::clone_in_impl(&self.statement, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXCaseRender<'_> {
+    type Cloned = TSRXCaseRender<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXCaseRender {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            child: CloneIn::clone_in_impl(&self.child, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXCatchBody<'_> {
+    type Cloned = TSRXCatchBody<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXCatchBody {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            setup: CloneIn::clone_in_impl(&self.setup, with_semantic_ids, allocator),
+            render: CloneIn::clone_in_impl(&self.render, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXElementStatement<'_> {
+    type Cloned = TSRXElementStatement<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXElementStatement {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            element: CloneIn::clone_in_impl(&self.element, with_semantic_ids, allocator),
+            terminated: CloneIn::clone_in_impl(&self.terminated, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXDynamicName<'_> {
+    type Cloned = TSRXDynamicName<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXDynamicName {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            expression: CloneIn::clone_in_impl(&self.expression, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXShorthandAttribute<'_> {
+    type Cloned = TSRXShorthandAttribute<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXShorthandAttribute {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            name: CloneIn::clone_in_impl(&self.name, with_semantic_ids, allocator),
+            argument: CloneIn::clone_in_impl(&self.argument, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXRawText<'_> {
+    type Cloned = TSRXRawText<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXRawText {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            value: CloneIn::clone_in_impl(&self.value, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXTemplateComment<'_> {
+    type Cloned = TSRXTemplateComment<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXTemplateComment {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            value: CloneIn::clone_in_impl(&self.value, with_semantic_ids, allocator),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXStyleElement<'_> {
+    type Cloned = TSRXStyleElement<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXStyleElement {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            opening_element: CloneIn::clone_in_impl(
+                &self.opening_element,
+                with_semantic_ids,
+                allocator,
+            ),
+            content: CloneIn::clone_in_impl(&self.content, with_semantic_ids, allocator),
+            closing_element: CloneIn::clone_in_impl(
+                &self.closing_element,
+                with_semantic_ids,
+                allocator,
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXScriptElement<'_> {
+    type Cloned = TSRXScriptElement<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXScriptElement {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            opening_element: CloneIn::clone_in_impl(
+                &self.opening_element,
+                with_semantic_ids,
+                allocator,
+            ),
+            content: CloneIn::clone_in_impl(&self.content, with_semantic_ids, allocator),
+            closing_element: CloneIn::clone_in_impl(
+                &self.closing_element,
+                with_semantic_ids,
+                allocator,
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXModuleDeclaration<'_> {
+    type Cloned = TSRXModuleDeclaration<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXModuleDeclaration {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            id: CloneIn::clone_in_impl(&self.id, with_semantic_ids, allocator),
+            body: CloneIn::clone_in_impl(&self.body, with_semantic_ids, allocator),
+            scope_id: oxc_syntax::semantic_id::SemanticId::clone_cell_option_id(
+                &self.scope_id,
+                with_semantic_ids,
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXModuleName<'_> {
+    type Cloned = TSRXModuleName<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        match self {
+            Self::BindingIdentifier(it) => TSRXModuleName::BindingIdentifier(
+                CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
+            ),
+            Self::StringLiteral(it) => TSRXModuleName::StringLiteral(CloneIn::clone_in_impl(
+                it,
+                with_semantic_ids,
+                allocator,
+            )),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXModuleBody<'_> {
+    type Cloned = TSRXModuleBody<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        match self {
+            Self::TSModuleBlock(it) => TSRXModuleBody::TSModuleBlock(CloneIn::clone_in_impl(
+                it,
+                with_semantic_ids,
+                allocator,
+            )),
+            Self::TSRXModuleDeclaration(it) => TSRXModuleBody::TSRXModuleDeclaration(
+                CloneIn::clone_in_impl(it, with_semantic_ids, allocator),
+            ),
+        }
+    }
+}
+
+impl<'new_alloc> CloneIn<'new_alloc> for TSRXImportDeclaration<'_> {
+    type Cloned = TSRXImportDeclaration<'new_alloc>;
+
+    fn clone_in_impl(
+        &self,
+        with_semantic_ids: CloneInSemanticIds,
+        allocator: &'new_alloc Allocator,
+    ) -> Self::Cloned {
+        TSRXImportDeclaration {
+            node_id: CloneIn::clone_in_impl(&self.node_id, with_semantic_ids, allocator),
+            span: CloneIn::clone_in_impl(&self.span, with_semantic_ids, allocator),
+            specifiers: CloneIn::clone_in_impl(&self.specifiers, with_semantic_ids, allocator),
+            source: CloneIn::clone_in_impl(&self.source, with_semantic_ids, allocator),
+            with_clause: CloneIn::clone_in_impl(&self.with_clause, with_semantic_ids, allocator),
+            import_kind: CloneIn::clone_in_impl(&self.import_kind, with_semantic_ids, allocator),
         }
     }
 }

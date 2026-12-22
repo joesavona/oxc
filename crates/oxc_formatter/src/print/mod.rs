@@ -523,28 +523,47 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, EmptyStatement> {
     }
 }
 
-/// Returns `true` if the expression needs a leading semicolon to prevent ASI issues.
-///
-/// `verbatim` is set for a suppressed statement, whose printed form is the source text:
-/// that keeps source parens the reprint would drop, so a leading `(` is a hazard the AST checks below cannot see.
-fn expression_statement_needs_semicolon<'a>(
-    stmt: &AstNode<'_, 'a, ExpressionStatement<'a>>,
-    f: &JsFormatter<'_, 'a>,
-    verbatim: bool,
+/// A leading semicolon in TSRX can become an empty statement or attach to
+/// a preceding bare tag in a single-statement body. Only emit a guard where
+/// it terminates the preceding statement, including a directive prologue.
+fn has_statement_to_terminate(
+    span: Span,
+    parent: &AstNodes<'_, '_>,
+    f: &JsFormatter<'_, '_>,
 ) -> bool {
+    let (body, prologue) = match parent {
+        AstNodes::Program(p) => (&p.body, !p.directives.is_empty()),
+        AstNodes::FunctionBody(p) => (&p.statements, !p.directives.is_empty()),
+        AstNodes::TSModuleBlock(p) => (&p.body, !p.directives.is_empty()),
+        AstNodes::BlockStatement(p) => (&p.body, false),
+        AstNodes::StaticBlock(p) => (&p.body, false),
+        AstNodes::SwitchCase(p) => (&p.consequent, false),
+        _ => return true,
+    };
+    let index = body.partition_point(|stmt| stmt.span().start < span.start);
+    body[..index]
+        .iter()
+        .rfind(|s| !crate::utils::is_dropped_statement(s))
+        .map_or(prologue, |prev| semicolon::suppressed_statement_content_end(prev, f).is_some())
+}
+
+fn can_prefix_asi_guard(span: Span, parent: &AstNodes<'_, '_>, f: &JsFormatter<'_, '_>) -> bool {
     // The embedded program omits its semicolon (`TopLevelSemicolons::Omitted`): no ASI guard either
-    if f.context().top_level_semicolons() == TopLevelSemicolons::Omitted(stmt.span) {
+    if f.context().top_level_semicolons() == TopLevelSemicolons::Omitted(span) {
         return false;
     }
     // The program writes the `;` that ends the previous statement (`TopLevelSemicolons::Separated`)
     if f.context().top_level_semicolons() == TopLevelSemicolons::Separated
-        && matches!(stmt.parent(), AstNodes::Program(_))
+        && matches!(parent, AstNodes::Program(_))
     {
         return false;
     }
 
-    if matches!(
-        stmt.parent(),
+    if f.context().source_type().is_tsrx() && !has_statement_to_terminate(span, parent, f) {
+        return false;
+    }
+    !matches!(
+        parent,
         // `if (true) (() => {})`
         AstNodes::IfStatement(_)
         // `do ({} => {}) while (true)`
@@ -561,10 +580,27 @@ fn expression_statement_needs_semicolon<'a>(
         | AstNodes::WithStatement(_)
         // `label: (() => {})`
         | AstNodes::LabeledStatement(_)
-    ) {
+    )
+}
+
+fn write_element_asi_guard(span: Span, parent: &AstNodes<'_, '_>, f: &mut JsFormatter<'_, '_>) {
+    if f.options().semicolons == Semicolons::AsNeeded && can_prefix_asi_guard(span, parent, f) {
+        write!(f, ";");
+    }
+}
+
+/// Returns `true` if the expression needs a leading semicolon to prevent ASI issues.
+///
+/// `verbatim` is set for a suppressed statement, whose printed form is the source text:
+/// that keeps source parens the reprint would drop, so a leading `(` is a hazard the AST checks below cannot see.
+fn expression_statement_needs_semicolon<'a>(
+    stmt: &AstNode<'_, 'a, ExpressionStatement<'a>>,
+    f: &JsFormatter<'_, 'a>,
+    verbatim: bool,
+) -> bool {
+    if !can_prefix_asi_guard(stmt.span, stmt.parent(), f) {
         return false;
     }
-
     if verbatim && f.source_text().as_bytes()[stmt.span().start as usize] == b'(' {
         return true;
     }
